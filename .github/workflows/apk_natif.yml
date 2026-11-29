@@ -84,7 +84,7 @@ jobs:
           for f in manifest.webmanifest ic192.png ic512.png ui-img.js i18n.js i18n-en.js i18n-ar.js i18n-es.js i18n-pt.js i18n-de.js i18n-zh.js; do [ -f "$f" ] && cp "$f" /tmp/natif/www/ || true; done
           # traductions, dictionnaire de correction, lecture PDF et détection de visage : aussi dans l'APK
           mkdir -p /tmp/natif/www/lib /tmp/natif/www/models
-          for d in lib/spell lib/pdf.min.mjs lib/pdf.worker.min.mjs; do [ -e "$d" ] && cp -r "$d" /tmp/natif/www/lib/ || true; done
+          for d in lib/spell lib/pdf.min.mjs lib/pdf.worker.min.mjs lib/mediapipe; do [ -e "$d" ] && cp -r "$d" /tmp/natif/www/lib/ || true; done
           [ -d models/mediapipe ] && cp -r models/mediapipe /tmp/natif/www/models/ || true
           cd /tmp/natif
           cat > package.json <<'JSON'

@@ -938,7 +938,7 @@ function brandVal(b){
 var SET_DEF={fxMig:0,theme:"auto",ts:100,q:93,wm:false,wmt:"Créé avec YiriDesign",devise:"FCFA",mention:"",ind:"226",tpl:0,fmt:"A4",fit:"contain",vmode:"ad",vfmt:"v",vdur:4,vfx:"zoom",vend:true,vfps:30,vres:720,vtr:0.55,vvol:90,vbr:"auto",vwake:true,marge:0,wmpos:"bas",wmop:35,cols:2,hide:[],datefmt:"num",invPre:"",invNext:1,autosave:true,pin:"",perf:"auto"};var SET=(function(){var o={},sv=lsGet("ac_set",{}),k;for(k in SET_DEF)o[k]=SET_DEF[k];if(sv&&typeof sv==="object")for(k in sv)o[k]=sv[k];return o;})();
 SET.hide=SET.hide||[];if(SET.vfps==null){SET.vfps=30;SET.vres=720;SET.vtr=0.55;SET.vvol=90;SET.vbr="auto";SET.vwake=true;SET.marge=0;SET.wmpos="bas";SET.wmop=35;SET.cols=2;SET.datefmt="num";SET.invPre="";SET.invNext=1;SET.autosave=true;SET.pin="";SET.vmode="ad";SET.vfmt="v";SET.vdur=4;SET.vfx="zoom";SET.vend=true;}
 var UIIMG={st:0,q:[]};function uiImg(cb){if(window.UI_IMG){cb();return;}UIIMG.q.push(cb);if(UIIMG.st)return;UIIMG.st=1;var sc=document.createElement("script");sc.src="ui-img.js?v="+(window.VER||0);sc.onload=function(){var q=UIIMG.q;UIIMG.q=[];q.forEach(function(f){try{f();}catch(e){}});};sc.onerror=function(){UIIMG.st=0;UIIMG.q=[];};document.head.appendChild(sc);}
-var VER=429;function verTxt(){return Math.floor(VER/100)+"."+(VER-380)+".0";}window.addEventListener('online',function(){document.body.classList.remove('off');});window.addEventListener('offline',function(){document.body.classList.add('off');});if(!navigator.onLine)document.addEventListener('DOMContentLoaded',function(){document.body.classList.add('off');});var BACK=null;var CP=0,XP="img";
+var VER=430;function verTxt(){return Math.floor(VER/100)+"."+(VER-380)+".0";}window.addEventListener('online',function(){document.body.classList.remove('off');});window.addEventListener('offline',function(){document.body.classList.add('off');});if(!navigator.onLine)document.addEventListener('DOMContentLoaded',function(){document.body.classList.add('off');});var BACK=null;var CP=0,XP="img";
 function saveSet(){lsSet("ac_set",SET);}
 /* Retour au style simple : les brouillons enregistrés en ambiance « Stylé » repassent une fois en « Sobre » */
 (function(){try{if(SET.fxMig!==29){Object.keys(localStorage).filter(function(k){return k.indexOf("ac_d_")===0;}).forEach(function(k){var o=JSON.parse(localStorage.getItem(k));if(o&&o._st&&(o._st.fx===1||o._st.fx===0)){o._st.fx=3;localStorage.setItem(k,JSON.stringify(o));}});SET.fxMig=29;saveSet();}}catch(e){}})();
@@ -12048,6 +12048,26 @@ var IA=(function(){
           if(e2||!r||r.ok!==true){b.disabled=false;m.textContent=e2==="reseau"?msg("reseau"):"Offre indisponible pour le moment.";return;}
           z.innerHTML='<div class="card" style="padding:10px;margin:8px 0">🎁 1 crédit offert ! '+esc(okTxt)+'</div>';toast("🎁 1 crédit offert");
           solde(function(v){after(v);});});};});}
+  /* v430 : paiement automatique Orange Money / Moov Money (optionnel : le bouton n'apparaît que si l'administrateur l'a activé) */
+  function apPay(w,k,after){
+    var kind=k==="abo"?"abo":"pack",idx=k==="abo"?0:+k.slice(1),net="",stop=false;
+    var o=modal('<h2 style="margin-top:0">📲 '+esc(TT("Payer avec Orange / Moov Money"))+'</h2><div class="row"><button class="btn sec" data-n="orange_bf" style="flex:1">Orange Money</button><button class="btn sec" data-n="moov_bf" style="flex:1">Moov Money</button></div><label>'+esc(TT("Ton numéro Mobile Money"))+'</label><input type="text" id="ap_tel" inputmode="tel" placeholder="70 12 34 56" style="width:100%"><button class="btn full" id="ap_go" style="margin-top:10px" disabled>'+esc(TT("Payer"))+'</button><div class="hint" id="ap_m" style="margin-top:8px"></div><button class="btn sec full" id="ap_x" style="margin-top:8px">'+esc(TT("Fermer"))+'</button>');
+    var go=o.querySelector("#ap_go"),m=o.querySelector("#ap_m"),tel=o.querySelector("#ap_tel");
+    function close(){stop=true;o.remove();}
+    o.querySelector("#ap_x").onclick=close;
+    Array.prototype.forEach.call(o.querySelectorAll("[data-n]"),function(b){b.onclick=function(){net=b.getAttribute("data-n");Array.prototype.forEach.call(o.querySelectorAll("[data-n]"),function(x){x.className="btn "+(x===b?"":"sec");});go.disabled=false;};});
+    function poll(ref,n){if(stop)return;if(n>45){m.textContent=TT("Pas encore de confirmation. Si tu as payé, tes crédits arrivent dans quelques minutes.");go.disabled=false;return;}
+      rpc("ap_statut",{p_device:did(),p_ref:ref},function(e,st){if(stop)return;if(!e&&st==="ok"){toast(TT("Paiement reçu ✅"));close();after&&after();return;}if(!e&&st==="echec"){m.textContent=TT("Le paiement n'a pas abouti.");go.disabled=false;return;}setTimeout(function(){poll(ref,n+1);},4000);});}
+    go.onclick=function(){var ph=(tel.value||"").replace(/[^0-9+]/g,"");if(!net||ph.replace(/[^0-9]/g,"").length<8){m.textContent=TT("Écris un numéro valide (8 chiffres).");return;}
+      go.disabled=true;m.textContent=TT("Envoi de la demande…");
+      var ac=window.AbortController?new AbortController():null,tm=setTimeout(function(){try{ac&&ac.abort();}catch(e){}},25000);
+      fetch(BASE+"/functions/v1/alphapay-pay",{method:"POST",headers:{"Content-Type":"application/json","apikey":KEY,"Authorization":"Bearer "+KEY},body:JSON.stringify({device:did(),kind:kind,idx:idx,network:net,phone:ph}),signal:ac?ac.signal:undefined})
+      .then(function(r){return r.json().catch(function(){return null;});}).then(function(j){clearTimeout(tm);
+        if(!j||!j.ok||!j.ref){go.disabled=false;m.textContent=j&&j.error==="numero_invalide"?TT("Écris un numéro valide (8 chiffres)."):TT("Le paiement est indisponible pour le moment.");return;}
+        if(j.checkout_url&&/^https:\/\//.test(j.checkout_url)){m.textContent=TT("Termine le paiement sur la page qui vient de s'ouvrir.");try{window.open(j.checkout_url,"_blank");}catch(e){}}
+        else m.textContent=TT("Regarde ton téléphone et confirme le paiement avec ton code secret.");
+        pfLog&&pfLog("ap_pay",kind);poll(j.ref,0);})
+      .catch(function(){clearTimeout(tm);go.disabled=false;m.textContent=TT("Le paiement est indisponible pour le moment.");});};}
   function wallet(){var of=offres(),pay=(d&&d.v&&d.v.paiement)||{};
     var h='<h2 style="margin-top:0">💎 Premium</h2><div style="font-size:26px;font-weight:800" id="ia_bal">…</div><div class="hint" id="ia_abo"></div><div class="hint">Les crédits et l\'abonnement sont liés à ce téléphone.</div><div id="ia_es"></div>';
     if(of&&((of.packs&&of.packs.length)||of.abo)){
@@ -12062,7 +12082,8 @@ var IA=(function(){
     function refresh(){stat(function(v){if(v)paint(v.solde,v.abo);});}
     o.querySelector("#ia_px").innerHTML='Prix à l\'unité : texte <b>'+price("text")+'</b> · fond de photo <b>'+price("bg")+'</b> · voix off <b>'+price("voix")+'</b> crédit(s)';
     o.querySelectorAll("[data-o]").forEach(function(b){b.onclick=function(){var k=b.getAttribute("data-o"),t=k==="abo"?"Bonjour, je veux l'abonnement mensuel YiriDesign Premium ("+((of.abo&&of.abo.prix)||"")+")":"Bonjour, je veux acheter "+(of.packs[+k.slice(1)].nom?"le "+of.packs[+k.slice(1)].nom+" : ":"")+of.packs[+k.slice(1)].credits+" crédits YiriDesign ("+of.packs[+k.slice(1)].prix+")";var l=waLink(t);if(l)window.open(l,"_blank");else toast("Contact indisponible pour le moment.");};});
-    o.querySelector("#ia_x").onclick=function(){o.remove();};var cg=o.querySelector("#ia_cgu");if(cg)cg.onclick=function(ev){ev.preventDefault();var l=(window.I18N&&I18N.cur&&I18N.cur()!=="fr")?"#en":"#fr";window.open(APP_LINK+"conditions.html"+l,"_blank");};paint(null,null);refresh();redeemUI(o,refresh);if(live())essaiUI(o,function(){refresh();},"Essaie la voix off ou l\'écriture IA. Tu as aimé ? Choisis un pack.");}
+    o.querySelector("#ia_x").onclick=function(){o.remove();};var cg=o.querySelector("#ia_cgu");if(cg)cg.onclick=function(ev){ev.preventDefault();var l=(window.I18N&&I18N.cur&&I18N.cur()!=="fr")?"#en":"#fr";window.open(APP_LINK+"conditions.html"+l,"_blank");};rpc("ap_dispo",{},function(e,v){if(e||v!==true)return;Array.prototype.forEach.call(o.querySelectorAll("[data-o]"),function(b){var nb=document.createElement("button");nb.className="btn full";nb.style.marginBottom="6px";nb.textContent="📲 "+TT("Payer avec Orange / Moov Money");nb.onclick=function(){apPay(o,b.getAttribute("data-o"),refresh);};b.parentNode.insertBefore(nb,b);});});
+    paint(null,null);refresh();redeemUI(o,refresh);if(live())essaiUI(o,function(){refresh();},"Essaie la voix off ou l\'écriture IA. Tu as aimé ? Choisis un pack.");}
   /* v278 : la voix off IA est réservée aux adultes (18 ans ou plus) : confirmation demandée une seule fois */
   function age18(){try{return localStorage.getItem("yiri_age18")==="1";}catch(e){return false;}}
   function ageGate(go){

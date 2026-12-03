@@ -692,7 +692,7 @@ function mpSeg(){
   return MPSEG_P;
 }
 /* Nettoyage du contour : retire les îlots isolés, resserre le bord d'1 px et remplace la couleur des pixels de bord par celle de l'intérieur (plus de liseré blanc ou de tache sombre venant de l'ancien fond) */
-function cutClean(cv,hk,rawIn,generic){
+function cutClean(cv,hk,rawIn,generic,earSafe){
   if(window.CLEANOFF)return cv;
   if(hk==null)hk=1;
   try{
@@ -744,7 +744,7 @@ function cutClean(cv,hk,rawIn,generic){
           var fe1=Math.max(4,Math.round(wh*0.05));
           if(hk>0.05){
             zone(yt,yt+0.30*hh2,Math.max(2,Math.round(wh*0.030*hk)),1,3);
-            zone(yt+0.24*hh2,yt+0.50*hh2,Math.max(2,Math.round(wh*0.026*hk)),fe1,3);
+            if(!earSafe)zone(yt+0.24*hh2,yt+0.50*hh2,Math.max(2,Math.round(wh*0.026*hk)),fe1,3);/* v444 : photo d'identité = on ne lisse pas la zone des oreilles (elles se collaient à la tête) */
           }
           zone(yt+0.42*hh2,yt+0.90*hh2,Math.max(2,Math.round(wh*0.011)),fe1,2);
         }}
@@ -939,7 +939,7 @@ function brandVal(b){
 var SET_DEF={fxMig:0,theme:"auto",ts:100,q:93,wm:false,wmt:"Créé avec YiriDesign",devise:"FCFA",mention:"",ind:"226",tpl:0,fmt:"A4",fit:"contain",vmode:"ad",vfmt:"v",vdur:4,vfx:"zoom",vend:true,vfps:30,vres:720,vtr:0.55,vvol:90,vbr:"auto",vwake:true,marge:0,wmpos:"bas",wmop:35,cols:2,hide:[],datefmt:"num",invPre:"",invNext:1,autosave:true,pin:"",perf:"auto"};var SET=(function(){var o={},sv=lsGet("ac_set",{}),k;for(k in SET_DEF)o[k]=SET_DEF[k];if(sv&&typeof sv==="object")for(k in sv)o[k]=sv[k];return o;})();
 SET.hide=SET.hide||[];if(SET.vfps==null){SET.vfps=30;SET.vres=720;SET.vtr=0.55;SET.vvol=90;SET.vbr="auto";SET.vwake=true;SET.marge=0;SET.wmpos="bas";SET.wmop=35;SET.cols=2;SET.datefmt="num";SET.invPre="";SET.invNext=1;SET.autosave=true;SET.pin="";SET.vmode="ad";SET.vfmt="v";SET.vdur=4;SET.vfx="zoom";SET.vend=true;}
 var UIIMG={st:0,q:[]};function uiImg(cb){if(window.UI_IMG){cb();return;}UIIMG.q.push(cb);if(UIIMG.st)return;UIIMG.st=1;var sc=document.createElement("script");sc.src="ui-img.js?v="+(window.VER||0);sc.onload=function(){var q=UIIMG.q;UIIMG.q=[];q.forEach(function(f){try{f();}catch(e){}});};sc.onerror=function(){UIIMG.st=0;UIIMG.q=[];};document.head.appendChild(sc);}
-var VER=443;function verTxt(){return Math.floor(VER/100)+"."+(VER-380)+".0";}window.addEventListener('online',function(){document.body.classList.remove('off');});window.addEventListener('offline',function(){document.body.classList.add('off');});if(!navigator.onLine)document.addEventListener('DOMContentLoaded',function(){document.body.classList.add('off');});var BACK=null;var CP=0,XP="img";
+var VER=444;function verTxt(){return Math.floor(VER/100)+"."+(VER-380)+".0";}window.addEventListener('online',function(){document.body.classList.remove('off');});window.addEventListener('offline',function(){document.body.classList.add('off');});if(!navigator.onLine)document.addEventListener('DOMContentLoaded',function(){document.body.classList.add('off');});var BACK=null;var CP=0,XP="img";
 function saveSet(){lsSet("ac_set",SET);}
 /* Retour au style simple : les brouillons enregistrés en ambiance « Stylé » repassent une fois en « Sobre » */
 (function(){try{if(SET.fxMig!==29){Object.keys(localStorage).filter(function(k){return k.indexOf("ac_d_")===0;}).forEach(function(k){var o=JSON.parse(localStorage.getItem(k));if(o&&o._st&&(o._st.fx===1||o._st.fx===0)){o._st.fx=3;localStorage.setItem(k,JSON.stringify(o));}});SET.fxMig=29;saveSet();}}catch(e){}})();
@@ -10563,7 +10563,7 @@ function idpLocal(done){
   IDP.busy=true;idpStat(TT("Détourage du fond en cours…")+" 0 %");
   segRobust(IDP.src,function(p){idpStat(TT("Détourage du fond en cours…")+" "+p+" %");},function(raw){
     IDP.busy=false;var sol=raw&&segSolid(raw);
-    if(sol){IDP.head=sol.head;IDP.cut=idpRefine(IDP.src,sol)||idpMakeCut(IDP.src,sol);IDP.cut=idpEarFix(IDP.cut,IDP.src);IDP.cut=idpFinish(cutClean(IDP.cut),IDP.rd)||IDP.cut;IDP.cutOn=true;IDP.how="local";idpFit();idpStat("");idpBody();done&&done(true);return;}
+    if(sol){IDP.head=sol.head;IDP.cut=idpRefine(IDP.src,sol)||idpMakeCut(IDP.src,sol);IDP.cut=idpEarFix(IDP.cut,IDP.src);var cl0=mk(IDP.cut.width,IDP.cut.height);cl0.getContext("2d").drawImage(IDP.cut,0,0);IDP.cut=idpFinish(idpRestoreRGB(cutClean(IDP.cut,1,undefined,undefined,true),cl0),IDP.rd)||IDP.cut;IDP.cutOn=true;IDP.how="local";idpFit();idpStat("");idpBody();done&&done(true);return;}
     idpStat("");
     if(!raw){toast(TT("Le détourage n'est pas disponible pour le moment. Réessaie avec internet."));}else toast(TT("Personne non détectée sur la photo : essaie une photo de face, bien éclairée."));
     idpBody();done&&done(false);});
@@ -10658,7 +10658,9 @@ function idpFixAlpha2(c,src){
   }catch(e){return c;}
 }
 /* chaîne finale du détourage : copie, correction du bord, oreilles, puis nettoyage du contour */
-function idpPost(r,hk){var c=mk(r.width,r.height);c.getContext("2d").drawImage(r,0,0);c=idpFixAlpha2(c,IDP.src)||c;c=idpEarFix(c,IDP.src)||c;c=cutClean(c,hk);c=idpEarTop(c,IDP.src)||c;return idpFinish(c,IDP.rd)||c;}
+/* v444 : couleurs d'origine remises sur les pixels bien opaques (le nettoyage du contour remplaçait aussi l'intérieur des oreilles par des moyennes : oreilles collées à la tête, petits cercles). */
+function idpRestoreRGB(c,ref){try{var W=c.width,H=c.height;if(!ref||ref.width!==W||ref.height!==H)return c;var g=c.getContext("2d"),a=g.getImageData(0,0,W,H),r=ref.getContext("2d").getImageData(0,0,W,H).data,d=a.data,i,N=W*H;for(i=0;i<N;i++){if(d[i*4+3]>=240&&r[i*4+3]>=200){d[i*4]=r[i*4];d[i*4+1]=r[i*4+1];d[i*4+2]=r[i*4+2];}}g.putImageData(a,0,0);return c;}catch(e){return c;}}
+function idpPost(r,hk){var base=r._raw||r;var c=mk(base.width,base.height);c.getContext("2d").drawImage(base,0,0);c=idpFixAlpha2(c,IDP.src)||c;c=idpEarFix(c,IDP.src)||c;c=cutClean(c,hk,undefined,undefined,true);c=idpRestoreRGB(c,base);return idpFinish(c,IDP.rd)||c;}
 /* v263 : finition de la photo d'identité. Épaules arrondies (plus de coupes droites ni de restes du fond), trous comblés,
    contour lissé (oreilles), couleur du bord reprise à l'intérieur (plus de liseré bleu ou rouge). Sans effet si la forme n'est pas reconnue. */
 function idpFinish(c,rd){

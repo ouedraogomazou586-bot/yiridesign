@@ -940,7 +940,7 @@ function brandVal(b){
 var SET_DEF={fxMig:0,theme:"auto",ts:100,q:93,wm:false,wmt:"Créé avec YiriDesign",devise:"FCFA",mention:"",ind:"226",tpl:0,fmt:"A4",fit:"contain",vmode:"ad",vfmt:"v",vdur:4,vfx:"zoom",vend:true,vfps:30,vres:720,vtr:0.55,vvol:90,vbr:"auto",vwake:true,marge:0,wmpos:"bas",wmop:35,cols:2,hide:[],datefmt:"num",invPre:"",invNext:1,autosave:true,pin:"",perf:"auto"};var SET=(function(){var o={},sv=lsGet("ac_set",{}),k;for(k in SET_DEF)o[k]=SET_DEF[k];if(sv&&typeof sv==="object")for(k in sv)o[k]=sv[k];return o;})();
 SET.hide=SET.hide||[];if(SET.vfps==null){SET.vfps=30;SET.vres=720;SET.vtr=0.55;SET.vvol=90;SET.vbr="auto";SET.vwake=true;SET.marge=0;SET.wmpos="bas";SET.wmop=35;SET.cols=2;SET.datefmt="num";SET.invPre="";SET.invNext=1;SET.autosave=true;SET.pin="";SET.vmode="ad";SET.vfmt="v";SET.vdur=4;SET.vfx="zoom";SET.vend=true;}
 var UIIMG={st:0,q:[]};function uiImg(cb){if(window.UI_IMG){cb();return;}UIIMG.q.push(cb);if(UIIMG.st)return;UIIMG.st=1;var sc=document.createElement("script");sc.src="ui-img.js?v="+(window.VER||0);sc.onload=function(){var q=UIIMG.q;UIIMG.q=[];q.forEach(function(f){try{f();}catch(e){}});};sc.onerror=function(){UIIMG.st=0;UIIMG.q=[];};document.head.appendChild(sc);}
-var VER=447;function verTxt(){return Math.floor(VER/100)+"."+(VER-380)+".0";}window.addEventListener('online',function(){document.body.classList.remove('off');});window.addEventListener('offline',function(){document.body.classList.add('off');});if(!navigator.onLine)document.addEventListener('DOMContentLoaded',function(){document.body.classList.add('off');});var BACK=null;var CP=0,XP="img";
+var VER=448;function verTxt(){return Math.floor(VER/100)+"."+(VER-380)+".0";}window.addEventListener('online',function(){document.body.classList.remove('off');});window.addEventListener('offline',function(){document.body.classList.add('off');});if(!navigator.onLine)document.addEventListener('DOMContentLoaded',function(){document.body.classList.add('off');});var BACK=null;var CP=0,XP="img";
 function saveSet(){lsSet("ac_set",SET);}
 /* Retour au style simple : les brouillons enregistrés en ambiance « Stylé » repassent une fois en « Sobre » */
 (function(){try{if(SET.fxMig!==29){Object.keys(localStorage).filter(function(k){return k.indexOf("ac_d_")===0;}).forEach(function(k){var o=JSON.parse(localStorage.getItem(k));if(o&&o._st&&(o._st.fx===1||o._st.fx===0)){o._st.fx=3;localStorage.setItem(k,JSON.stringify(o));}});SET.fxMig=29;saveSet();}}catch(e){}})();
@@ -10400,7 +10400,10 @@ function idpCheck(){
   var shp=idpSharp();if(shp!=null){var oks=shp>=12;L.push({ok:oks,t:oks?"Photo nette":"Photo floue : refais-la en tenant bien le téléphone, avec plus de lumière"});}
   L.push({ok:!!IDP.cutOn,t:IDP.cutOn?"Fond uni et remplacé":"Fond d'origine : appuie sur « Remplacer le fond »"});
   return L;}
-function idpHeadPx(img){var H=IDP.head;if(!H)return null;return {cx:H.cx*img.width,top:H.top*img.height,h:Math.max(8,Math.min(H.hw*img.width,(1-H.top)*img.height))};}
+function idpHeadPx(img){var H=IDP.head;if(!H)return null;
+  /* visage repéré par le détecteur : la tête va du haut du crâne au menton (le menton est mesuré, pas estimé) */
+  if(IDP.fb&&IDP.headFace){var t2=Math.max(0,H.top-0.15*IDP.fb.bh),h2=(IDP.fb.chin-t2)*img.height;if(h2>8)return {cx:H.cx*img.width,top:t2*img.height,h:h2};}
+  return {cx:H.cx*img.width,top:H.top*img.height,h:Math.max(8,Math.min(H.hw*img.width,(1-H.top)*img.height))};}
 /* atténue les reflets (front, joues) : les zones plus claires que la moyenne du visage sont ramenées vers cette moyenne, la couleur de la peau est conservée */
 function idpShine(c,img,x0,y0,s,hp,k){try{
   var w=c.width,h=c.height,g=c.getContext("2d"),hh=hp.h*s,cx=hp.cx*s+x0,cy=hp.top*s+y0+0.55*hh,rx=0.42*hh,ry=0.52*hh;
@@ -10423,13 +10426,16 @@ function idpDraw(w,h,guides){
   if(hp){var sdn=idpStd(),gm=idpGeom(),sMax=(sdn.b-0.3)/gm.h*h/hp.h;s=Math.max(0.72*h/hp.h*IDP.zoom,(IDP.cutOn&&IDP.cut)?Math.min(cover,sMax):cover);x0=w*(0.5+IDP.ox)-hp.cx*s;y0=h*(0.09+IDP.oy)-hp.top*s;}
   else{s=Math.max(cover*IDP.zoom,cover);x0=w*(0.5+IDP.ox)-img.width*s/2;y0=h*(0.5+IDP.oy)-img.height*s/2;}
   /* le menton doit toujours rester dans la photo : si le visage est trop agrandi, on réduit */
-  try{if(hp&&IDP.fb&&IDP.headFace){var chY=IDP.fb.chin*img.height,tpY=hp.top-0.15*IDP.fb.bh*img.height,lim=0.94*h;
-    if(chY*s+y0>lim){var s2=0.86*h/(chY-tpY);if(!(IDP.cutOn&&IDP.cut))s2=Math.max(s2,cover);if(s2<s){s=s2;x0=w*(0.5+IDP.ox)-hp.cx*s;y0=0.07*h+IDP.oy*h-tpY*s;if(chY*s+y0>lim)y0=lim-chY*s;}}}}catch(e){}
-  var cut=(IDP.cutOn&&IDP.cut),cx0=cut?x0:Math.min(0,Math.max(w-img.width*s,x0)),cy0=cut?Math.max(h-img.height*s,y0):Math.min(0,Math.max(h-img.height*s,y0));
+  try{if(hp&&IDP.fb&&IDP.headFace){var chY=IDP.fb.chin*img.height,tpY=hp.top,lim=0.94*h;
+    if(chY*s+y0>lim){var s2=0.86*h/(chY-tpY);if(!(IDP.cutOn&&IDP.cut)&&!IDP.ctr)s2=Math.max(s2,cover);if(s2<s){s=s2;x0=w*(0.5+IDP.ox)-hp.cx*s;y0=0.07*h+IDP.oy*h-tpY*s;if(chY*s+y0>lim)y0=lim-chY*s;}}}}catch(e){}
+  var cut=(IDP.cutOn&&IDP.cut),cf=cut||IDP.ctr,cx0=cf?x0:Math.min(0,Math.max(w-img.width*s,x0)),cy0=cf?Math.max(h-img.height*s,y0):Math.min(0,Math.max(h-img.height*s,y0));
   if(cx0!==x0){IDP.ox+=(cx0-x0)/w;x0=cx0;}if(cy0!==y0){IDP.oy+=(cy0-y0)/h;y0=cy0;}
   IDP._s=s;IDP._cw=w;IDP._y0=y0;if(hp){IDP._hmm=hp.h*s/h*idpGeom().h;IDP._hcx=(hp.cx*s+x0)/w;}else{IDP._hmm=null;IDP._hcx=null;}
   x.save();try{if("filter" in x){var fl="";if(IDP.br||IDP.ct||IDP.sat)fl="brightness("+(100+IDP.br)+"%) contrast("+(100+IDP.ct)+"%) saturate("+(100+IDP.sat)+"%)";if(fl)x.filter=fl;}}catch(e){}
-  x.imageSmoothingQuality="high";x.drawImage(img,x0,y0,img.width*s,img.height*s);x.restore();
+  x.imageSmoothingQuality="high";x.drawImage(img,x0,y0,img.width*s,img.height*s);
+  /* photo recentrée : les bandes vides sont remplies avec le bord de la photo (fond uni) */
+  if(IDP.ctr&&!cut){var iw=img.width*s,ih=img.height*s;try{if(x0>0)x.drawImage(img,0,0,1,img.height,0,y0,x0+1,ih);if(x0+iw<w)x.drawImage(img,img.width-1,0,1,img.height,x0+iw-1,y0,w-x0-iw+1,ih);if(y0>0)x.drawImage(c,0,y0,w,1,0,0,w,y0+1);if(y0+ih<h)x.drawImage(c,0,y0+ih-1,w,1,0,y0+ih-1,w,h-y0-ih+1);}catch(e){}}
+  x.restore();
   if(IDP.sp&&hp)idpShine(c,img,x0,y0,s,hp,IDP.sp/100);
   if(IDP.sh)scnUnsharp(c,IDP.sh/60);
   if(guides){x.strokeStyle="rgba(34,211,238,.95)";x.lineWidth=Math.max(2,w/90);x.setLineDash([w/20,w/30]);
@@ -10914,7 +10920,7 @@ function idpScreen(){
   $("ip_cam").onclick=function(){idpTips(function(){camLive({facing:"user",guide:"face",msg:TT("Place ton visage dans l'ovale, regarde l'objectif.")},function(f){pick(f[0]);},function(){$("ip_fc").click();});});};$("ip_gal").onclick=function(){idpTips(function(){$("ip_fg").click();});};
   function pick(f){if(!f)return;toast("Préparation de la photo…");scnLoad(f,function(c){if(!c){toast("Photo illisible");return;}
     var M=1600,r=Math.min(1,M/Math.max(c.width,c.height));if(r<1){var c2=mk(Math.round(c.width*r),Math.round(c.height*r));c2.getContext("2d").drawImage(c,0,0,c2.width,c2.height);c=c2;}
-    c=idpTrim(c);IDP.src=c;IDP.cut=null;IDP.cutOn=false;IDP.zoom=1;IDP.ox=0;IDP.oy=0;IDP.head=null;IDP.fb=null;IDP.eyes=null;IDP.headFace=false;
+    c=idpTrim(c);IDP.src=c;IDP.cut=null;IDP.cutOn=false;IDP.zoom=1;IDP.ox=0;IDP.oy=0;IDP.head=null;IDP.fb=null;IDP.ctr=false;IDP.eyes=null;IDP.headFace=false;
     function go(){idpBody();idpAuto();}
     faceDetZoom(c,function(fs){if(fs&&fs[0]){var b=fs[0].boundingBox;IDP.headFace=true;IDP.head={cx:(b.x+b.width/2)/c.width,top:Math.max(0,(b.y-0.30*b.height)/c.height),hw:1.45*b.height/1.42/c.width};IDP.fb={chin:(b.y+b.height)/c.height,bh:b.height/c.height};var ey=fs[0].eyes;if(ey&&ey.length>=2){var a0=ey[0],a1=ey[1];if(a0.x>a1.x){var t0=a0;a0=a1;a1=t0;}IDP.eyes={lx:a0.x/c.width,ly:a0.y/c.height,rx:a1.x/c.width,ry:a1.y/c.height,W:c.width,H:c.height};}}go();});},1600);}
   $("ip_fc").onchange=function(){pick(this.files[0]);this.value="";};$("ip_fg").onchange=function(){pick(this.files[0]);this.value="";};
@@ -11061,7 +11067,7 @@ function idpBody(){
    +(IDP.fmt==="custom"?'<div class="row" style="margin-top:8px"><div style="flex:1"><label style="margin-top:0">Largeur (mm)</label><input type="number" inputmode="decimal" id="ip_cw" min="15" max="100" value="'+IDP.cw+'"></div><div style="flex:1"><label style="margin-top:0">Hauteur (mm)</label><input type="number" inputmode="decimal" id="ip_ch" min="15" max="100" value="'+IDP.ch+'"></div></div>':'')
    +'<div class="hint" id="ip_std"></div><div class="hint">Vérifie toujours la taille et le fond demandés par l\'administration ou l\'organisme.</div>'
    +'<!--st:*--><div id="ip_stat" style="display:none;margin:10px 0 0;padding:10px 12px;border-radius:10px;background:var(--card);border:1px solid var(--bd);text-align:center;font-weight:600"></div><div style="text-align:center;margin:12px 0"><canvas id="ip_cv" style="touch-action:none;border:1px solid var(--bd);border-radius:6px;max-width:100%"></canvas><div class="hint">Fais glisser la photo avec le doigt pour placer le visage dans l\'ovale. Les lignes bleues ne seront pas imprimées.</div></div><div id="ip_chk" style="border:1px solid var(--bd);background:var(--card);border-radius:12px;padding:10px 12px;margin:0 0 10px"></div>'
-   +'<!--st:Cadrage et fond--><label>Taille du visage</label><input type="range" id="ip_z" min="70" max="160" value="'+Math.round(IDP.zoom*100)+'"><button class="btn sec full" id="ip_fit" style="margin-top:8px">🎯 '+TT("Taille idéale (selon la norme)")+'</button>'
+   +'<!--st:Cadrage et fond--><label>Taille du visage</label><input type="range" id="ip_z" min="70" max="160" value="'+Math.round(IDP.zoom*100)+'"><button class="btn sec full" id="ip_fit" style="margin-top:8px">🎯 '+TT("Taille idéale (selon la norme)")+'</button><button class="btn sec full" id="ip_ctr" style="margin-top:8px">↔ '+TT("Centrer la photo")+'</button>'
    +'<div class="row" style="gap:8px;margin-top:8px"><button class="btn sec" id="ip_mir" style="flex:1">↔ Miroir</button><button class="btn sec" id="ip_rot" style="flex:1">↻ Pivoter</button></div>'
    +'<label>Fond</label><div class="seg" id="ip_bg">'+IDBG.map(function(b){return '<button data-v="'+b[0]+'"'+(IDP.bg===b[0]?' class="on"':'')+'><span style="display:inline-block;width:14px;height:14px;border-radius:50%;background:'+b[0]+';border:1px solid #888;vertical-align:-2px;margin-right:6px"></span>'+b[1]+'</button>';}).join("")+'</div>'
    +'<details class="more"><summary>'+TT("Autre couleur de fond")+'</summary><div class="row" style="align-items:center;gap:10px;margin-top:8px"><label style="margin:0;flex:1">Autre couleur</label><input type="color" id="ip_bgc" value="'+IDP.bg+'" style="width:64px;height:40px;padding:2px"></div></details>'
@@ -11095,6 +11101,7 @@ function idpBody(){
   var cw=$("ip_cw"),chh=$("ip_ch");if(cw)cw.onchange=function(){IDP.cw=Math.max(15,Math.min(100,+this.value||35));idpBody();};if(chh)chh.onchange=function(){IDP.ch=Math.max(15,Math.min(100,+this.value||45));idpBody();};
   $("ip_z").oninput=function(){IDP.zoom=this.value/100;draw();sheet();};
   $("ip_fit").onclick=function(){idpFit();idpBody();};
+  $("ip_ctr").onclick=function(){IDP.ctr=true;IDP.ox=0;IDP.oy=0;idpFit();idpBody();toast(TT("Photo centrée"));};
   $("ip_sh").oninput=function(){IDP.sh=+this.value;all();};$("ip_sp").oninput=function(){IDP.sp=+this.value;all();};$("ip_hs").onchange=function(){IDP.hs=+this.value;if(!IDP.rawcut||IDP.rawcutSrc!==IDP.src||!IDP.cut){toast(TT("Refais d'abord le détourage."));return;}var cr=mk(IDP.rawcut.width,IDP.rawcut.height);cr.getContext("2d").drawImage(IDP.rawcut,0,0);cr=cutClean(cr,IDP.hs/50,IDP.rawcut);IDP.cut=idpPost(cr,IDP.hs/50);all();};
   [0,50,75,100].forEach(function(v){var bt=$("ip_rd"+v);if(!bt)return;if((IDP.rd==null?75:IDP.rd)===v)bt.className="btn";bt.onclick=function(){$("ip_rd").value=v;$("ip_rd").onchange();};});
   $("ip_rd").onchange=function(){IDP.rd=+this.value;if(!IDP.rawcut||IDP.rawcutSrc!==IDP.src||!IDP.cut){toast(TT("Refais d'abord le détourage."));return;}var cr=mk(IDP.rawcut.width,IDP.rawcut.height);cr.getContext("2d").drawImage(IDP.rawcut,0,0);cr=cutClean(cr,(IDP.hs==null?50:IDP.hs)/50,IDP.rawcut);IDP.cut=idpPost(cr,(IDP.hs==null?50:IDP.hs)/50);all();};

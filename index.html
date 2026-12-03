@@ -940,7 +940,7 @@ function brandVal(b){
 var SET_DEF={fxMig:0,theme:"auto",ts:100,q:93,wm:false,wmt:"Créé avec YiriDesign",devise:"FCFA",mention:"",ind:"226",tpl:0,fmt:"A4",fit:"contain",vmode:"ad",vfmt:"v",vdur:4,vfx:"zoom",vend:true,vfps:30,vres:720,vtr:0.55,vvol:90,vbr:"auto",vwake:true,marge:0,wmpos:"bas",wmop:35,cols:2,hide:[],datefmt:"num",invPre:"",invNext:1,autosave:true,pin:"",perf:"auto"};var SET=(function(){var o={},sv=lsGet("ac_set",{}),k;for(k in SET_DEF)o[k]=SET_DEF[k];if(sv&&typeof sv==="object")for(k in sv)o[k]=sv[k];return o;})();
 SET.hide=SET.hide||[];if(SET.vfps==null){SET.vfps=30;SET.vres=720;SET.vtr=0.55;SET.vvol=90;SET.vbr="auto";SET.vwake=true;SET.marge=0;SET.wmpos="bas";SET.wmop=35;SET.cols=2;SET.datefmt="num";SET.invPre="";SET.invNext=1;SET.autosave=true;SET.pin="";SET.vmode="ad";SET.vfmt="v";SET.vdur=4;SET.vfx="zoom";SET.vend=true;}
 var UIIMG={st:0,q:[]};function uiImg(cb){if(window.UI_IMG){cb();return;}UIIMG.q.push(cb);if(UIIMG.st)return;UIIMG.st=1;var sc=document.createElement("script");sc.src="ui-img.js?v="+(window.VER||0);sc.onload=function(){var q=UIIMG.q;UIIMG.q=[];q.forEach(function(f){try{f();}catch(e){}});};sc.onerror=function(){UIIMG.st=0;UIIMG.q=[];};document.head.appendChild(sc);}
-var VER=451;function verTxt(){return Math.floor(VER/100)+"."+(VER-380)+".0";}window.addEventListener('online',function(){document.body.classList.remove('off');});window.addEventListener('offline',function(){document.body.classList.add('off');});if(!navigator.onLine)document.addEventListener('DOMContentLoaded',function(){document.body.classList.add('off');});var BACK=null;var CP=0,XP="img";
+var VER=452;function verTxt(){return Math.floor(VER/100)+"."+(VER-380)+".0";}window.addEventListener('online',function(){document.body.classList.remove('off');});window.addEventListener('offline',function(){document.body.classList.add('off');});if(!navigator.onLine)document.addEventListener('DOMContentLoaded',function(){document.body.classList.add('off');});var BACK=null;var CP=0,XP="img";
 function saveSet(){lsSet("ac_set",SET);}
 /* Retour au style simple : les brouillons enregistrés en ambiance « Stylé » repassent une fois en « Sobre » */
 (function(){try{if(SET.fxMig!==29){Object.keys(localStorage).filter(function(k){return k.indexOf("ac_d_")===0;}).forEach(function(k){var o=JSON.parse(localStorage.getItem(k));if(o&&o._st&&(o._st.fx===1||o._st.fx===0)){o._st.fx=3;localStorage.setItem(k,JSON.stringify(o));}});SET.fxMig=29;saveSet();}}catch(e){}})();
@@ -10398,38 +10398,56 @@ function idpSuitSwap(){var S0=IDP.sref;if(!S0)return;IDP.suitOn=false;
       function build(alphaS){
         var W=S.width,H=S.height,sCx=es?(es[0].x+es[1].x)/2:bs.x+bs.width/2,sChin=bs.y+bs.height,
           uCh=IDP.fb.chin*C.height,uBh=IDP.fb.bh*C.height,ue=IDP.eyes,uCx=ue?((ue.lx+ue.rx)/2)*C.width:IDP.head.cx*C.width,
-          uIod=ue?Math.abs(ue.rx-ue.lx)*C.width:null,sIod=es?Math.abs(es[0].x-es[1].x):null,k=1.12*((uIod&&sIod)?sIod/uIod:bs.height/uBh),
+          uIod=ue?Math.abs(ue.rx-ue.lx)*C.width:null,sIod=es?Math.abs(es[0].x-es[1].x):null,k=1.06*((uIod&&sIod)?sIod/uIod:bs.height/uBh),
           hpC=idpHeadPx(C),headC=hpC?hpC.h:1.3*uBh,
           O=mk(W,H),g=O.getContext("2d"),i,x,y,q;
+        /* longueur du cou : on aligne la hauteur du cou visible (menton → bas du cou) sur celle de l'utilisateur, pour ne pas l'allonger ni le raccourcir */
+        function skinPx(d,j){return d[j+3]>200&&d[j]>d[j+1]&&d[j+1]>=d[j+2]-8&&d[j]-d[j+2]>10;}
+        var shiftY=0,yeS=-1;try{var cs=S.getContext("2d").getImageData(Math.round(sCx),0,1,H).data,ys0=Math.round(sChin+0.02*bs.height),miss=0,ye=H-1;for(y=ys0;y<H;y++){var jb=y*4;if(cs[jb+2]>cs[jb]+12&&0.299*cs[jb]+0.587*cs[jb+1]+0.114*cs[jb+2]>120){if(++miss>=3){ye=y-2;break;}}else miss=0;}
+          var Ls=ye-sChin,cu=C.getContext("2d").getImageData(Math.round(uCx),0,1,C.height).data,yu0=Math.round(uCh+0.02*uBh);miss=0;var yue=yu0;for(y=yu0;y<C.height;y++){if(skinPx(cu,y*4)){miss=0;yue=y;}else if(++miss>4)break;}
+          var Lu=(yue-uCh)*k;if(Ls>0.04*bs.height&&Lu>0.02*bs.height)yeS=ye;shiftY=Math.max(-0.12*bs.height,Math.min(0.30*bs.height,(Ls-0.5*Lu)));}catch(e){shiftY=0;}
+        var sChinU=sChin+shiftY;
         /* couleur du cou d'origine (pour accorder le cou de l'utilisateur) */
         var base=mk(W,H),bg=base.getContext("2d");
         if(alphaS){bg.fillStyle=IDP.bg;bg.fillRect(0,0,W,H);bg.drawImage(alphaS,0,0,W,H);}else bg.drawImage(S,0,0);
         var id=bg.getImageData(0,0,W,H),d=id.data;
         var oc=[0,0,0],on=0;for(y=Math.round(sChin+0.10*bs.height);y<=Math.round(sChin+0.22*bs.height)&&y<H;y++)for(x=Math.round(sCx-0.25*bs.width);x<=Math.round(sCx+0.25*bs.width);x++){i=(y*W+x)*4;if(d[i]>d[i+1]&&d[i+1]>=d[i+2]-8&&d[i]-d[i+2]>14){oc[0]+=d[i];oc[1]+=d[i+1];oc[2]+=d[i+2];on++;}}
         /* effacer l'ancienne tête */
-        var hcy=bs.y+0.42*bs.height,ry=0.98*bs.height,rx=0.95*bs.width,y0=Math.max(0,Math.floor(hcy-ry)),y1=Math.min(H-1,Math.floor(sChin+0.04*bs.height)),ryL=Math.max(8,(y1-hcy)/0.82); var ysf=Math.min(y1,Math.floor(sChin-0.25*bs.height));
+        var hcy=bs.y+0.42*bs.height,ry=0.98*bs.height,rx=0.95*bs.width,y0=Math.max(0,Math.floor(hcy-ry)),y1=Math.min(H-1,Math.floor(Math.min(sChinU,sChin)+0.04*bs.height)),ryL=Math.max(8,(y1-hcy)/0.82); var ysf=Math.min(y1,Math.floor(sChin-0.25*bs.height));
         for(y=y0;y<=y1;y++){var dy=(y-hcy)/(y>hcy?ryL:ry);if(Math.abs(dy)>1)continue;var hw=rx*Math.sqrt(1-dy*dy)+6,xl=Math.max(2,Math.floor(sCx-hw)),xr=Math.min(W-3,Math.ceil(sCx+hw));
           if(alphaS){var cb=hexRgb(IDP.bg);for(x=xl;x<=xr;x++){i=(y*W+x)*4;d[i]=cb[0];d[i+1]=cb[1];d[i+2]=cb[2];}}
           else if(y<=ysf){var li=(y*W+xl)*4,ri=(y*W+xr)*4;for(x=xl+1;x<xr;x++){var t=(x-xl)/(xr-xl);i=(y*W+x)*4;for(q=0;q<3;q++)d[i+q]=d[li+q]*(1-t)+d[ri+q]*t;}}
           else{for(x=xl;x<=xr;x++){var i2=(ysf*W+x)*4;i=(y*W+x)*4;for(q=0;q<3;q++)d[i+q]=d[i2+q];}}}
-        /* restes de l'ancien cou (ombre sombre) à côté du cou de l'utilisateur : fond reconstitué */
-        var nhw=0.75*1.05*(uIod||0.9*uBh)*k,yA=y1,yB=Math.min(H-1,Math.floor(sChin+0.13*bs.height)),ysf2=Math.min(y1,Math.floor(sChin-0.25*bs.height));
+                /* bord haut du col d'origine : fondu doux au lieu d'une coupe nette */
+        var Lf=Math.max(4,Math.round(0.09*bs.height)),dyE=(y1-hcy)/ryL,hwE=Math.sqrt(Math.max(0,1-dyE*dyE))*rx+6,xlE=Math.max(2,Math.floor(sCx-hwE)),xrE=Math.min(W-3,Math.ceil(sCx+hwE)),cbg=hexRgb(IDP.bg);
+        for(y=y1+1;y<=Math.min(H-1,y1+Lf);y++){var wf=(y-y1)/Lf;wf=wf*wf*(3-2*wf);for(x=xlE;x<=xrE;x++){i=(y*W+x)*4;var j3=(Math.min(y1,Math.floor(sChin-0.25*bs.height))*W+x)*4;for(q=0;q<3;q++){var fv=alphaS?cbg[q]:d[j3+q];d[i+q]=fv*(1-wf)+d[i+q]*wf;}}}
+/* restes de l'ancien cou (ombre sombre) à côté du cou de l'utilisateur : fond reconstitué */
+        var nhw=0.75*1.05*(uIod||0.9*uBh)*k,yA=y1,yB=Math.min(H-1,Math.floor(sChinU+0.13*bs.height)),ysf2=Math.min(y1,Math.floor(sChin-0.25*bs.height));
         if(!alphaS)for(y=yA;y<=yB;y++)for(x=Math.floor(sCx-0.5*bs.width);x<=Math.ceil(sCx+0.5*bs.width);x++){if(Math.abs(x-sCx)<nhw)continue;var jj=(y*W+x)*4,j2=(ysf2*W+x)*4,lum=0.299*d[jj]+0.587*d[jj+1]+0.114*d[jj+2];if(lum<95&&d[jj+2]-d[jj]<30){d[jj]=d[j2];d[jj+1]=d[j2+1];d[jj+2]=d[j2+2];}}
         else{var cb2=hexRgb(IDP.bg);for(y=yA;y<=yB;y++)for(x=Math.floor(sCx-0.5*bs.width);x<=Math.ceil(sCx+0.5*bs.width);x++){if(Math.abs(x-sCx)<nhw)continue;var jk=(y*W+x)*4,lm=0.299*d[jk]+0.587*d[jk+1]+0.114*d[jk+2];if(lm<95&&d[jk+2]-d[jk]<30){d[jk]=cb2[0];d[jk+1]=cb2[1];d[jk+2]=cb2[2];}}}
         bg.putImageData(id,0,0);g.drawImage(base,0,0);
         /* tête de l'utilisateur : du haut du crâne jusqu'au cou, fondu en bas, cou limité (pas les vêtements d'origine) */
-        var keepH=uCh+0.40*uBh,fadeS=uCh+0.16*uBh,hwN=1.05*(uIod||0.9*uBh),T=mk(C.width,Math.ceil(keepH)),tg=T.getContext("2d");tg.drawImage(C,0,0);
+        var nEnd=(typeof yue==='number'&&yue>uCh+0.12*uBh&&yue<uCh+0.6*uBh)?yue:uCh+0.36*uBh,nEnd2=(yeS>0&&yeS<H-2)?Math.min(nEnd,uCh+(yeS-sChinU)/k+0.01*uBh):nEnd,keepH=Math.min(C.height,nEnd2+0.03*uBh),fadeS=nEnd2-0.05*uBh,hwN=1.05*(uIod||0.9*uBh),T=mk(C.width,Math.ceil(keepH)),tg=T.getContext("2d");tg.drawImage(C,0,0);
         var td=tg.getImageData(0,0,T.width,T.height),tdd=td.data,uc=[0,0,0],un=0;
+        /* cou : le détourage rogne souvent les côtés du cou (ombre) ; on les récupère depuis la photo d'origine, tant que c'est de la peau */
+        try{var SR=IDP.src;if(SR&&SR.width===C.width&&SR.height===C.height){var scv=mk(SR.width,T.height),sd2;scv.getContext("2d").drawImage(SR,0,0);sd2=scv.getContext("2d").getImageData(0,0,T.width,T.height).data;
+          var lim=Math.round(1.1*hwN),y2,dir,xx2,ok2,j2;
+          for(y2=Math.round(uCh+0.02*uBh);y2<T.height;y2++)for(dir=-1;dir<=1;dir+=2)for(xx2=Math.round(uCx);Math.abs(xx2-uCx)<=lim&&xx2>=0&&xx2<T.width;xx2+=dir){j2=(y2*T.width+xx2)*4;
+            if(tdd[j2+3]>=250)continue;ok2=skinPx(sd2,j2)&&(0.299*sd2[j2]+0.587*sd2[j2+1]+0.114*sd2[j2+2])>=70;if(!ok2)break;tdd[j2]=sd2[j2];tdd[j2+1]=sd2[j2+1];tdd[j2+2]=sd2[j2+2];tdd[j2+3]=255;}}}catch(e){}
         for(y=Math.round(uCh+0.08*uBh);y<=Math.round(uCh+0.20*uBh)&&y<T.height;y++)for(x=Math.round(uCx-0.25*uBh);x<=Math.round(uCx+0.25*uBh);x++){i=(y*T.width+x)*4;if(tdd[i+3]>200){uc[0]+=tdd[i];uc[1]+=tdd[i+1];uc[2]+=tdd[i+2];un++;}}
         var gn=[1,1,1];if(on>120&&un>120){for(q=0;q<3;q++)gn[q]=Math.max(0.82,Math.min(1.22,(oc[q]/on)/(uc[q]/un)));}
         for(y=0;y<T.height;y++){var a=y<=fadeS?1:Math.max(0,1-(y-fadeS)/(keepH-fadeS)),wg=y<uCh-0.05*uBh?0:Math.min(1,(y-(uCh-0.05*uBh))/(0.17*uBh));
-          for(x=0;x<T.width;x++){var ax=1;if(y>uCh-0.32*uBh){var hwy=y<=uCh?hwN*1.25:hwN*(1.25-0.45*Math.min(1,Math.max(0,(y-uCh)/(0.22*uBh))));ax=Math.max(0,Math.min(1,(hwy-Math.abs(x-uCx))/((y>uCh?0.35:0.1)*hwy)));if(y>uCh-0.15*uBh&&Math.abs(x-uCx)>0.55*hwy&&0.299*tdd[i]+0.587*tdd[i+1]+0.114*tdd[i+2]<58&&tdd[i]-tdd[i+2]<17)ax=0;
-            if(y>uCh-0.12*uBh&&Math.abs(x-uCx)>(y>uCh-0.04*uBh?0.4:0.8)*hwy&&0.299*tdd[i]+0.587*tdd[i+1]+0.114*tdd[i+2]<(y>uCh-0.04*uBh?120:88)&&(y<=uCh-0.04*uBh||tdd[i]-tdd[i+2]<22))ax=0;if(Math.abs(x-uCx)>0.8*hwN&&!(tdd[i]>tdd[i+1]&&tdd[i+1]>=tdd[i+2]-8&&tdd[i]-tdd[i+2]>14))ax=0;}i=(y*T.width+x)*4;
+          for(x=0;x<T.width;x++){var ax=1;if(y>uCh-0.32*uBh){var hwy=y<=uCh?hwN*1.25:hwN*(1.25-0.12*Math.min(1,Math.max(0,(y-uCh)/(0.22*uBh))));ax=Math.max(0,Math.min(1,(hwy-Math.abs(x-uCx))/((y>uCh?0.35:0.1)*hwy)));if(y>uCh-0.15*uBh&&Math.abs(x-uCx)>0.55*hwy&&0.299*tdd[i]+0.587*tdd[i+1]+0.114*tdd[i+2]<58&&tdd[i]-tdd[i+2]<17)ax=0;
+            if(y>uCh-0.12*uBh&&Math.abs(x-uCx)>(y>uCh-0.04*uBh?0.4:0.8)*hwy&&0.299*tdd[i]+0.587*tdd[i+1]+0.114*tdd[i+2]<(y>uCh-0.04*uBh?72:88)&&(y<=uCh-0.04*uBh||tdd[i]-tdd[i+2]<14))ax=0;if(y>uCh+0.04*uBh&&0.299*tdd[i]+0.587*tdd[i+1]+0.114*tdd[i+2]<(y>uCh+0.2*uBh?92:66)&&tdd[i]-tdd[i+2]<(y>uCh+0.2*uBh?19:15))ax=0;if(Math.abs(x-uCx)>0.8*hwN&&!(tdd[i]>tdd[i+1]&&tdd[i+1]>=tdd[i+2]-8&&tdd[i]-tdd[i+2]>11))ax=0;}i=(y*T.width+x)*4;
             if(wg>0)for(q=0;q<3;q++)tdd[i+q]=Math.min(255,tdd[i+q]*(1+(gn[q]-1)*wg));var al=tdd[i+3]/255;if(y>uCh-0.10*uBh)al=Math.max(0,Math.min(1,(al-0.6)/0.35));tdd[i+3]=255*al*a*ax;}}
-        tg.putImageData(td,0,0);g.drawImage(T,sCx-uCx*k,sChin-uCh*k,T.width*k,T.height*k);
+        /* bords du visage : petit lissage de la transparence et retrait des franges sombres isolées */
+        (function(){var Wt=T.width,Ht=T.height,A=new Float32Array(Wt*Ht),B=new Float32Array(Wt*Ht),xx,yy,u,v,sm;for(u=0;u<Wt*Ht;u++)A[u]=tdd[u*4+3];
+          for(yy=1;yy<Ht-1;yy++)for(xx=1;xx<Wt-1;xx++){sm=0;for(v=-1;v<=1;v++)for(u=-1;u<=1;u++)sm+=A[(yy+v)*Wt+xx+u];B[yy*Wt+xx]=sm/9;}
+          for(yy=1;yy<Ht-1;yy++)for(xx=1;xx<Wt-1;xx++){var ii=yy*Wt+xx,al2=B[ii];if(A[ii]>0&&A[ii]<255||al2<250){var pi=ii*4,lm2=0.299*tdd[pi]+0.587*tdd[pi+1]+0.114*tdd[pi+2];if(al2<200&&lm2<70)al2=0;}tdd[ii*4+3]=A[ii]===0?0:Math.min(A[ii],al2>A[ii]?A[ii]:al2+ (A[ii]>=255&&al2>=250?5:0));}})();
+        tg.putImageData(td,0,0);g.drawImage(T,sCx-uCx*k,sChinU-uCh*k,T.width*k,T.height*k);
         /* cadrage au format de la photo d'identité */
         var gm=idpGeom(),sd=idpStd(),Ho=900,Wo=Math.round(Ho*gm.w/gm.h),tt=sd.a+0.1*(sd.b-sd.a),headPx=headC*k,fct=(tt/gm.h*Ho)/headPx,topM=0.09*Ho,
-          headTop=sChin-headPx,sx=sCx-Wo/(2*fct),sy=headTop-topM/fct,sw=Wo/fct,sh=Ho/fct;
+          headTop=sChinU-headPx,sx=sCx-Wo/(2*fct),sy=headTop-topM/fct,sw=Wo/fct,sh=Ho/fct;
         if(sy+sh>H)sy-=Math.min(sy+sh-H,(topM-0.03*Ho)/fct);
         var R=mk(Wo,Ho),rg=R.getContext("2d");rg.imageSmoothingQuality="high";
         var ix0=Math.max(0,sx),iy0=Math.max(0,sy),ix1=Math.min(W,sx+sw),iy1=Math.min(H,sy+sh);

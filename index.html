@@ -940,7 +940,7 @@ function brandVal(b){
 var SET_DEF={fxMig:0,theme:"auto",ts:100,q:93,wm:false,wmt:"Créé avec YiriDesign",devise:"FCFA",mention:"",ind:"226",tpl:0,fmt:"A4",fit:"contain",vmode:"ad",vfmt:"v",vdur:4,vfx:"zoom",vend:true,vfps:30,vres:720,vtr:0.55,vvol:90,vbr:"auto",vwake:true,marge:0,wmpos:"bas",wmop:35,cols:2,hide:[],datefmt:"num",invPre:"",invNext:1,autosave:true,pin:"",perf:"auto"};var SET=(function(){var o={},sv=lsGet("ac_set",{}),k;for(k in SET_DEF)o[k]=SET_DEF[k];if(sv&&typeof sv==="object")for(k in sv)o[k]=sv[k];return o;})();
 SET.hide=SET.hide||[];if(SET.vfps==null){SET.vfps=30;SET.vres=720;SET.vtr=0.55;SET.vvol=90;SET.vbr="auto";SET.vwake=true;SET.marge=0;SET.wmpos="bas";SET.wmop=35;SET.cols=2;SET.datefmt="num";SET.invPre="";SET.invNext=1;SET.autosave=true;SET.pin="";SET.vmode="ad";SET.vfmt="v";SET.vdur=4;SET.vfx="zoom";SET.vend=true;}
 var UIIMG={st:0,q:[]};function uiImg(cb){if(window.UI_IMG){cb();return;}UIIMG.q.push(cb);if(UIIMG.st)return;UIIMG.st=1;var sc=document.createElement("script");sc.src="ui-img.js?v="+(window.VER||0);sc.onload=function(){var q=UIIMG.q;UIIMG.q=[];q.forEach(function(f){try{f();}catch(e){}});};sc.onerror=function(){UIIMG.st=0;UIIMG.q=[];};document.head.appendChild(sc);}
-var VER=459;function verTxt(){return Math.floor(VER/100)+"."+(VER-380)+".0";}window.addEventListener('online',function(){document.body.classList.remove('off');});window.addEventListener('offline',function(){document.body.classList.add('off');});if(!navigator.onLine)document.addEventListener('DOMContentLoaded',function(){document.body.classList.add('off');});var BACK=null;var CP=0,XP="img";
+var VER=460;function verTxt(){return Math.floor(VER/100)+"."+(VER-380)+".0";}window.addEventListener('online',function(){document.body.classList.remove('off');});window.addEventListener('offline',function(){document.body.classList.add('off');});if(!navigator.onLine)document.addEventListener('DOMContentLoaded',function(){document.body.classList.add('off');});var BACK=null;var CP=0,XP="img";
 function saveSet(){lsSet("ac_set",SET);}
 /* Retour au style simple : les brouillons enregistrés en ambiance « Stylé » repassent une fois en « Sobre » */
 (function(){try{if(SET.fxMig!==29){Object.keys(localStorage).filter(function(k){return k.indexOf("ac_d_")===0;}).forEach(function(k){var o=JSON.parse(localStorage.getItem(k));if(o&&o._st&&(o._st.fx===1||o._st.fx===0)){o._st.fx=3;localStorage.setItem(k,JSON.stringify(o));}});SET.fxMig=29;saveSet();}}catch(e){}})();
@@ -12337,7 +12337,7 @@ var IA=(function(){
     if(svc){var t=n(svc);return t?TT("De quoi faire :")+" "+t+" · "+TT("valable aussi pour les autres services Yiri Assist"):"";}
     var L=["logo","voix","fond","text"].map(n).filter(Boolean);return L.length?TT("Par exemple :")+" "+L.join(" · "):"";}
   function solde(cb){rpc("ia_solde",{p_device:did()},function(e,v){if(!e&&typeof v==="number")bal=v;cb(e?null:v);});}
-  function msg(code){var m={ia_inactive:"Yiri Assist n'est pas disponible pour le moment.",solde_insuffisant:"Crédits insuffisants.",limite_du_jour:"Limite du jour atteinte pour ce service. Reviens demain.",fournisseur_non_configure:"Service momentanément indisponible.",service_non_disponible:"Ce service n'est pas encore disponible.",reseau:"Pas de connexion internet.",lent:"Le service met trop de temps ou la connexion a coupé. Réessaie dans un moment. Si des crédits ont été retirés sans résultat, écris-nous : on te les rend."};return m[code]||"Le service a échoué. Tes crédits ont été rendus.";}
+  function msg(code,j){var m={ia_inactive:"Yiri Assist n'est pas disponible pour le moment.",solde_insuffisant:"Crédits insuffisants.",limite_du_jour:"Limite du jour atteinte pour ce service. Reviens demain.",fournisseur_non_configure:"Service momentanément indisponible.",service_non_disponible:"Ce service n'est pas encore disponible.",reseau:"Pas de connexion internet.",lent:"Le service met trop de temps ou la connexion a coupé. Réessaie dans un moment. Si des crédits ont été retirés sans résultat, écris-nous : on te les rend."};if(!m[code]&&j&&j.debite===false)return "Le service n'a pas abouti. Aucun crédit n'a été retiré.";return m[code]||"Le service a échoué. Tes crédits ont été rendus.";}
   function modal(inner){var o=document.createElement("div");o.style.cssText="position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:80;display:flex;align-items:center;justify-content:center;padding:18px";o.innerHTML='<div style="background:var(--bg,#fff);color:var(--tx,#111);border-radius:16px;padding:18px;max-width:420px;width:100%;max-height:90vh;overflow:auto">'+inner+'</div>';document.body.appendChild(o);return o;}
   function redeemUI(box,after){var inp=box.querySelector("#ia_code"),b=box.querySelector("#ia_go"),m=box.querySelector("#ia_msg");if(!b)return;
     b.onclick=function(){var v=(inp.value||"").trim();if(v.length<6){m.textContent="Écris ton code.";return;}b.disabled=true;m.textContent="Vérification…";
@@ -12436,7 +12436,7 @@ var IA=(function(){
       var ac=window.AbortController?new AbortController():null,tm=setTimeout(function(){try{ac&&ac.abort();}catch(e){}},(kind==="bg"||kind==="studio")?150000:90000);
       fetch(BASE+"/functions/v1/"+(SET.iaFn||"swift-processor"),{method:"POST",headers:{"Content-Type":"application/json","apikey":KEY,"Authorization":"Bearer "+KEY},body:JSON.stringify({device:did(),kind:kind,payload:payload}),signal:ac?ac.signal:undefined})
       .then(function(r){return r.json().catch(function(){return {ok:false,error:"x"};});}).then(function(j){clearTimeout(tm);o.remove();
-        if(j&&j.ok){if(typeof j.solde==="number")bal=j.solde;cb(null,j);}else cb(msg(j&&j.error),null);})
+        if(j&&j.ok){if(typeof j.solde==="number")bal=j.solde;cb(null,j);}else cb(msg(j&&j.error,j),null);})
       .catch(function(){clearTimeout(tm);o.remove();cb(msg("lent"),null);});};}
   /* v319 : échantillons de voix (fichiers créés une seule fois par l'administrateur, aucun appel à Yiri Assist) */
   var SMP={};
@@ -12446,7 +12446,7 @@ var IA=(function(){
   function exec(kind,payload,cb){
     var ac=window.AbortController?new AbortController():null,tm=setTimeout(function(){try{ac&&ac.abort();}catch(e){}},(kind==="bg"||kind==="studio")?150000:90000);
     fetch(BASE+"/functions/v1/"+(SET.iaFn||"swift-processor"),{method:"POST",headers:{"Content-Type":"application/json","apikey":KEY,"Authorization":"Bearer "+KEY},body:JSON.stringify({device:did(),kind:kind,payload:payload}),signal:ac?ac.signal:undefined})
-    .then(function(r){return r.json().catch(function(){return {ok:false,error:"x"};});}).then(function(j){clearTimeout(tm);if(j&&j.ok){if(typeof j.solde==="number")bal=j.solde;cb(null,j);}else cb(msg(j&&j.error),null);})
+    .then(function(r){return r.json().catch(function(){return {ok:false,error:"x"};});}).then(function(j){clearTimeout(tm);if(j&&j.ok){if(typeof j.solde==="number")bal=j.solde;cb(null,j);}else cb(msg(j&&j.error,j),null);})
     .catch(function(){clearTimeout(tm);cb(msg("reseau"),null);});}
   function callList(L,title,cb){
     if(!L.length)return;if(L.some(function(x){return !live(x.kind);})){toast("Ce service Yiri Assist n'est pas disponible pour le moment.");return;}

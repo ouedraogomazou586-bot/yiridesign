@@ -952,7 +952,7 @@ function brandVal(b){
 var SET_DEF={fxMig:0,theme:"auto",ts:100,q:93,wm:false,wmt:"Créé avec YiriDesign",devise:"FCFA",mention:"",ind:"226",tpl:0,fmt:"A4",fit:"contain",vmode:"ad",vfmt:"v",vdur:4,vfx:"zoom",vend:true,vfps:30,vres:720,vtr:0.55,vvol:90,vbr:"auto",vwake:true,marge:0,wmpos:"bas",wmop:35,cols:2,hide:[],datefmt:"num",invPre:"",invNext:1,autosave:true,pin:"",perf:"auto"};var SET=(function(){var o={},sv=lsGet("ac_set",{}),k;for(k in SET_DEF)o[k]=SET_DEF[k];if(sv&&typeof sv==="object")for(k in sv)o[k]=sv[k];return o;})();
 SET.hide=SET.hide||[];if(SET.vfps==null){SET.vfps=30;SET.vres=720;SET.vtr=0.55;SET.vvol=90;SET.vbr="auto";SET.vwake=true;SET.marge=0;SET.wmpos="bas";SET.wmop=35;SET.cols=2;SET.datefmt="num";SET.invPre="";SET.invNext=1;SET.autosave=true;SET.pin="";SET.vmode="ad";SET.vfmt="v";SET.vdur=4;SET.vfx="zoom";SET.vend=true;}
 var UIIMG={st:0,q:[]};function uiImg(cb){if(window.UI_IMG){cb();return;}UIIMG.q.push(cb);if(UIIMG.st)return;UIIMG.st=1;var sc=document.createElement("script");sc.src="ui-img.js?v="+(window.VER||0);sc.onload=function(){var q=UIIMG.q;UIIMG.q=[];q.forEach(function(f){try{f();}catch(e){}});};sc.onerror=function(){UIIMG.st=0;UIIMG.q=[];};document.head.appendChild(sc);}
-var VER=466;function verTxt(){return Math.floor(VER/100)+"."+(VER-380)+".0";}window.addEventListener('online',function(){document.body.classList.remove('off');});window.addEventListener('offline',function(){document.body.classList.add('off');});if(!navigator.onLine)document.addEventListener('DOMContentLoaded',function(){document.body.classList.add('off');});var BACK=null;var CP=0,XP="img";
+var VER=467;function verTxt(){return Math.floor(VER/100)+"."+(VER-380)+".0";}window.addEventListener('online',function(){document.body.classList.remove('off');});window.addEventListener('offline',function(){document.body.classList.add('off');});if(!navigator.onLine)document.addEventListener('DOMContentLoaded',function(){document.body.classList.add('off');});var BACK=null;var CP=0,XP="img";
 function saveSet(){lsSet("ac_set",SET);}
 /* Retour au style simple : les brouillons enregistrés en ambiance « Stylé » repassent une fois en « Sobre » */
 (function(){try{if(SET.fxMig!==29){Object.keys(localStorage).filter(function(k){return k.indexOf("ac_d_")===0;}).forEach(function(k){var o=JSON.parse(localStorage.getItem(k));if(o&&o._st&&(o._st.fx===1||o._st.fx===0)){o._st.fx=3;localStorage.setItem(k,JSON.stringify(o));}});SET.fxMig=29;saveSet();}}catch(e){}})();
@@ -12371,7 +12371,10 @@ var IA=(function(){
   /* v466 : paiement par la page AlphaPay : le client choisit son pays puis son opérateur sur le site AlphaPay */
   function apStore(v){try{if(v)localStorage.setItem("yiri_ap_ref",JSON.stringify(v));else localStorage.removeItem("yiri_ap_ref");}catch(e){}}
   function apStored(){try{var v=JSON.parse(localStorage.getItem("yiri_ap_ref")||"null");if(v&&v.ref&&Date.now()-v.t<1800000)return v;}catch(e){}return null;}
-  function apVerif(ref,cb){fetch(BASE+"/functions/v1/alphapay-pay",{method:"POST",headers:{"Content-Type":"application/json","apikey":KEY,"Authorization":"Bearer "+KEY},body:JSON.stringify({action:"verifier",ref:ref})})
+  /* v467 : nouvelle fonction « alphapay-page » ; si elle n'existe pas encore, on passe par « alphapay-pay » */
+  function apFn(body,signal){var opt=function(){return {method:"POST",headers:{"Content-Type":"application/json","apikey":KEY,"Authorization":"Bearer "+KEY},body:JSON.stringify(body),signal:signal};};
+    return fetch(BASE+"/functions/v1/alphapay-page",opt()).then(function(r){if(r.status===404)return fetch(BASE+"/functions/v1/alphapay-pay",opt());return r;});}
+  function apVerif(ref,cb){apFn({action:"verifier",ref:ref})
     .then(function(r){return r.json().catch(function(){return null;});}).then(function(j){cb(j&&j.ok?j.statut:"attente");}).catch(function(){cb("attente");});}
   function apResume(){var v=apStored();if(!v)return;var n=0;(function tick(){apVerif(v.ref,function(st){
     if(st==="ok"){apStore(null);toast("✅ "+TT("Paiement réussi !"));try{solde(function(){});}catch(e){}return;}
@@ -12400,7 +12403,7 @@ var IA=(function(){
     document.addEventListener("visibilitychange",vis);
     go.onclick=function(){go.disabled=true;m.textContent=TT("Préparation de la page de paiement…");
       var ac=window.AbortController?new AbortController():null,tm=setTimeout(function(){try{ac&&ac.abort();}catch(e){}},25000);
-      fetch(BASE+"/functions/v1/alphapay-pay",{method:"POST",headers:{"Content-Type":"application/json","apikey":KEY,"Authorization":"Bearer "+KEY},body:JSON.stringify({action:"checkout",device:did(),kind:kind,idx:idx}),signal:ac?ac.signal:undefined})
+      apFn({action:"checkout",device:did(),kind:kind,idx:idx},ac?ac.signal:undefined)
       .then(function(r){return r.json().catch(function(){return null;});}).then(function(j){clearTimeout(tm);
         if(!j||!j.ok||!j.ref||!/^https:\/\//.test(j.checkout_url||"")){go.disabled=false;m.textContent=TT("Le paiement est indisponible pour le moment.");return;}
         ref=j.ref;apStore({ref:ref,t:Date.now()});pfLog&&pfLog("ap_page",kind);

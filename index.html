@@ -940,7 +940,7 @@ function brandVal(b){
 var SET_DEF={fxMig:0,theme:"auto",ts:100,q:93,wm:false,wmt:"Créé avec YiriDesign",devise:"FCFA",mention:"",ind:"226",tpl:0,fmt:"A4",fit:"contain",vmode:"ad",vfmt:"v",vdur:4,vfx:"zoom",vend:true,vfps:30,vres:720,vtr:0.55,vvol:90,vbr:"auto",vwake:true,marge:0,wmpos:"bas",wmop:35,cols:2,hide:[],datefmt:"num",invPre:"",invNext:1,autosave:true,pin:"",perf:"auto"};var SET=(function(){var o={},sv=lsGet("ac_set",{}),k;for(k in SET_DEF)o[k]=SET_DEF[k];if(sv&&typeof sv==="object")for(k in sv)o[k]=sv[k];return o;})();
 SET.hide=SET.hide||[];if(SET.vfps==null){SET.vfps=30;SET.vres=720;SET.vtr=0.55;SET.vvol=90;SET.vbr="auto";SET.vwake=true;SET.marge=0;SET.wmpos="bas";SET.wmop=35;SET.cols=2;SET.datefmt="num";SET.invPre="";SET.invNext=1;SET.autosave=true;SET.pin="";SET.vmode="ad";SET.vfmt="v";SET.vdur=4;SET.vfx="zoom";SET.vend=true;}
 var UIIMG={st:0,q:[]};function uiImg(cb){if(window.UI_IMG){cb();return;}UIIMG.q.push(cb);if(UIIMG.st)return;UIIMG.st=1;var sc=document.createElement("script");sc.src="ui-img.js?v="+(window.VER||0);sc.onload=function(){var q=UIIMG.q;UIIMG.q=[];q.forEach(function(f){try{f();}catch(e){}});};sc.onerror=function(){UIIMG.st=0;UIIMG.q=[];};document.head.appendChild(sc);}
-var VER=452;function verTxt(){return Math.floor(VER/100)+"."+(VER-380)+".0";}window.addEventListener('online',function(){document.body.classList.remove('off');});window.addEventListener('offline',function(){document.body.classList.add('off');});if(!navigator.onLine)document.addEventListener('DOMContentLoaded',function(){document.body.classList.add('off');});var BACK=null;var CP=0,XP="img";
+var VER=453;function verTxt(){return Math.floor(VER/100)+"."+(VER-380)+".0";}window.addEventListener('online',function(){document.body.classList.remove('off');});window.addEventListener('offline',function(){document.body.classList.add('off');});if(!navigator.onLine)document.addEventListener('DOMContentLoaded',function(){document.body.classList.add('off');});var BACK=null;var CP=0,XP="img";
 function saveSet(){lsSet("ac_set",SET);}
 /* Retour au style simple : les brouillons enregistrés en ambiance « Stylé » repassent une fois en « Sobre » */
 (function(){try{if(SET.fxMig!==29){Object.keys(localStorage).filter(function(k){return k.indexOf("ac_d_")===0;}).forEach(function(k){var o=JSON.parse(localStorage.getItem(k));if(o&&o._st&&(o._st.fx===1||o._st.fx===0)){o._st.fx=3;localStorage.setItem(k,JSON.stringify(o));}});SET.fxMig=29;saveSet();}}catch(e){}})();
@@ -10381,6 +10381,23 @@ function idpSuitHtml(seg){if(!IDP.src)return "";var live=false;try{live=!!IA.liv
    +(shown?'<button class="btn sec full" id="ip_soff" style="margin-top:8px">'+TT("Retirer le costume")+'</button>':'')
    +(stale?'<div class="hint k">'+TT("Cadrage modifié : refais le costume.")+'</div>':'')
    +'<div class="hint k">'+TT("Le visage ne change pas. Vérifie que ton administration accepte une tenue modifiée.")+'</div></details>';}
+/* contrôle qualité du costume : largeur du cou, restes sombres, bande de fond sur les épaules */
+function idpSuitQC(a){var r={ok:true,score:0,m:{}};try{
+  var O=a.O,W=a.W,H=a.H,bs=a.bs,sCx=Math.round(a.sCx),cy=a.sChinU,x,y,j;
+  var od=O.getContext("2d").getImageData(0,0,W,H).data;
+  function skin(d,q){return d[q+3]>200&&d[q]>d[q+1]&&d[q+1]>=d[q+2]-8&&d[q]-d[q+2]>10;}
+  function run(d,w,yy,cx){var xl=cx,xr=cx,m=0,xx;for(xx=cx;xx>=0;xx--){if(skin(d,(yy*w+xx)*4)){xl=xx;m=0;}else if(++m>4)break;}m=0;for(xx=cx;xx<w;xx++){if(skin(d,(yy*w+xx)*4)){xr=xx;m=0;}else if(++m>4)break;}return xr-xl;}
+  var ry=Math.round(a.uCh+0.08*a.uBh),cd=a.C.getContext("2d").getImageData(0,ry,a.C.width,1).data,uw=run(cd,a.C.width,0,Math.round(a.uCx))*a.k,ow=run(od,W,Math.min(H-1,Math.round(cy+0.08*bs.height)),sCx);
+  r.m.ratio=uw>10?ow/uw:1;if(r.m.ratio<0.8)r.score+=(0.8-r.m.ratio)*10;
+  if(!a.alphaS){var sd=a.S.getContext("2d").getImageData(0,0,W,H).data,ch=0,n=0,sg;
+    for(y=Math.round(a.sChin+0.08*bs.height);y<=Math.round(a.sChin+0.40*bs.height)&&y<H;y++)for(sg=-1;sg<=1;sg+=2)for(x=Math.round(sCx+sg*0.95*bs.width);x!==Math.round(sCx+sg*0.55*bs.width);x-=sg){if(x<0||x>=W)continue;j=(y*W+x)*4;n++;if(Math.abs(od[j]-sd[j])+Math.abs(od[j+1]-sd[j+1])+Math.abs(od[j+2]-sd[j+2])>90)ch++;}
+    r.m.chg=n?ch/n:0;if(r.m.chg>0.10)r.score+=(r.m.chg-0.10)*20;}
+  var dk=0,dn=0,hw=Math.max(8,ow*0.4);
+  for(y=Math.round(cy+0.06*bs.height);y<=Math.round(cy+0.30*bs.height)&&y<H;y++)for(x=Math.round(sCx-hw);x<=sCx+hw;x++){j=(y*W+x)*4;dn++;if(0.299*od[j]+0.587*od[j+1]+0.114*od[j+2]<55&&od[j]-od[j+2]<15)dk++;}
+  r.m.dark=dn?dk/dn:0;if(r.m.dark>0.03)r.score+=(r.m.dark-0.03)*30;
+  if(a.noEnd){r.m.noEnd=1;r.score+=1;}
+  r.ok=r.score<0.5;}catch(e){r.m.err=String(e);}
+  (window.__qcs=window.__qcs||[]).push(r);window.__qc=r;return r;}
 /* photo modèle : gardée entière (réduite) ; elle sert au mode « tête sur costume » */
 function idpSuitRef(im,cb){var k=Math.min(1,1400/Math.max(im.width,im.height)),c=mk(Math.round(im.width*k),Math.round(im.height*k));c.getContext("2d").drawImage(im,0,0,c.width,c.height);cb(c);}
 /* ===== mode « costume de la photo » : la tête de l'utilisateur remplace celle de la photo modèle (sans IA, sans crédit) ===== */
@@ -10395,7 +10412,7 @@ function idpSuitSwap(){var S0=IDP.sref;if(!S0)return;IDP.suitOn=false;
       var up=bs0.height<300?Math.min(4,300/bs0.height):1,S=S0;
       if(up>1.01){S=mk(Math.round(S0.width*up),Math.round(S0.height*up));var sg=S.getContext("2d");sg.imageSmoothingQuality="high";sg.drawImage(S0,0,0,S.width,S.height);}
       var bs={x:bs0.x*up,y:bs0.y*up,width:bs0.width*up,height:bs0.height*up},es=es0?es0.map(function(e){return {x:e.x*up,y:e.y*up};}):null;
-      function build(alphaS){
+      function build(alphaS,fK,fin){
         var W=S.width,H=S.height,sCx=es?(es[0].x+es[1].x)/2:bs.x+bs.width/2,sChin=bs.y+bs.height,
           uCh=IDP.fb.chin*C.height,uBh=IDP.fb.bh*C.height,ue=IDP.eyes,uCx=ue?((ue.lx+ue.rx)/2)*C.width:IDP.head.cx*C.width,
           uIod=ue?Math.abs(ue.rx-ue.lx)*C.width:null,sIod=es?Math.abs(es[0].x-es[1].x):null,k=1.06*((uIod&&sIod)?sIod/uIod:bs.height/uBh),
@@ -10403,9 +10420,13 @@ function idpSuitSwap(){var S0=IDP.sref;if(!S0)return;IDP.suitOn=false;
           O=mk(W,H),g=O.getContext("2d"),i,x,y,q;
         /* longueur du cou : on aligne la hauteur du cou visible (menton → bas du cou) sur celle de l'utilisateur, pour ne pas l'allonger ni le raccourcir */
         function skinPx(d,j){return d[j+3]>200&&d[j]>d[j+1]&&d[j+1]>=d[j+2]-8&&d[j]-d[j+2]>10;}
-        var shiftY=0,yeS=-1;try{var cs=S.getContext("2d").getImageData(Math.round(sCx),0,1,H).data,ys0=Math.round(sChin+0.02*bs.height),miss=0,ye=H-1;for(y=ys0;y<H;y++){var jb=y*4;if(cs[jb+2]>cs[jb]+12&&0.299*cs[jb]+0.587*cs[jb+1]+0.114*cs[jb+2]>120){if(++miss>=3){ye=y-2;break;}}else miss=0;}
+        var shiftY=0,yeS=-1,neckEnd=false;try{var cs=S.getContext("2d").getImageData(Math.round(sCx),0,1,H).data,ys0=Math.round(sChin+0.02*bs.height),miss=0,ye=H-1;
+          /* couleur du cou du modèle, puis première ligne où la couleur change nettement (chemise, col) */
+          var nc=[0,0,0],nn=0,ya=Math.round(sChin+0.05*bs.height),yb2=Math.round(sChin+0.09*bs.height);for(y=ya;y<=yb2&&y<H;y++){nc[0]+=cs[y*4];nc[1]+=cs[y*4+1];nc[2]+=cs[y*4+2];nn++;}nc=nc.map(function(v){return v/Math.max(1,nn);});
+          for(y=ys0;y<H;y++){var jb=y*4;if(cs[jb+2]>cs[jb]+12&&0.299*cs[jb]+0.587*cs[jb+1]+0.114*cs[jb+2]>120){if(++miss>=3){ye=y-2;neckEnd=true;break;}}else miss=0;}
+          if(!neckEnd){miss=0;for(y=yb2;y<Math.min(H,Math.round(sChin+0.7*bs.height));y++){var jc=y*4,dsum=Math.abs(cs[jc]-nc[0])+Math.abs(cs[jc+1]-nc[1])+Math.abs(cs[jc+2]-nc[2]);if(dsum>70){if(++miss>=3){ye=y-2;neckEnd=true;break;}}else miss=0;}}
           var Ls=ye-sChin,cu=C.getContext("2d").getImageData(Math.round(uCx),0,1,C.height).data,yu0=Math.round(uCh+0.02*uBh);miss=0;var yue=yu0;for(y=yu0;y<C.height;y++){if(skinPx(cu,y*4)){miss=0;yue=y;}else if(++miss>4)break;}
-          var Lu=(yue-uCh)*k;if(Ls>0.04*bs.height&&Lu>0.02*bs.height)yeS=ye;shiftY=Math.max(-0.12*bs.height,Math.min(0.30*bs.height,(Ls-0.5*Lu)));}catch(e){shiftY=0;}
+          var Lu=(yue-uCh)*k;if(Ls>0.04*bs.height&&Lu>0.02*bs.height)yeS=ye;shiftY=Math.max(-0.12*bs.height,Math.min(0.30*bs.height,(Ls-fK*Lu)));}catch(e){shiftY=0;}
         var sChinU=sChin+shiftY;
         /* couleur du cou d'origine (pour accorder le cou de l'utilisateur) */
         var base=mk(W,H),bg=base.getContext("2d");
@@ -10456,13 +10477,23 @@ function idpSuitSwap(){var S0=IDP.sref;if(!S0)return;IDP.suitOn=false;
         rg.drawImage(O,ix0,iy0,ix1-ix0,iy1-iy0,dx0,dy0,dw,dh);
         try{if(dx0>0.5)rg.drawImage(R,Math.round(dx0),0,1,Ho,0,0,Math.round(dx0)+1,Ho);var xe=Math.round(dx0+dw);if(xe<Wo-0.5)rg.drawImage(R,xe-1,0,1,Ho,xe-1,0,Wo-xe+1,Ho);
           var ye=Math.round(dy0+dh);if(ye<Ho-0.5)rg.drawImage(R,0,ye-1,Wo,1,0,ye-1,Wo,Ho-ye+1);if(dy0>0.5)rg.drawImage(R,0,Math.round(dy0),Wo,1,0,0,Wo,Math.round(dy0)+1);}catch(e){}
-        var key2=idpSuitKey();function show(){IDP.suit=R;IDP.suitKey=key2;IDP.suitOn=true;idpBody();toast(TT("Costume de la photo ajouté. Vérifie le résultat."));}
-        /* premium : les crédits sont retirés seulement quand le résultat est prêt */
-        var pay=false;try{pay=!!(IA.price("app_costume")&&IA.live("app_costume"));}catch(e){}
-        if(pay)IA.call("app_costume",{},function(er){if(er){toast(uErr(er));return;}show();});else show();}
+        var qc=idpSuitQC({noEnd:!neckEnd,O:O,S:S,alphaS:alphaS,W:W,H:H,sCx:sCx,sChin:sChin,sChinU:sChinU,bs:bs,C:C,uCx:uCx,uCh:uCh,uBh:uBh,k:k});
+        fin(R,qc);}
+      /* essais successifs : on garde le premier résultat qui passe le contrôle, sinon le moins mauvais */
+      var FK=[0.5,0.75,1.0,0.3],tries=[];
+      function finish(R,qc){
+        var key2=idpSuitKey();function show(msg){IDP.suit=R;IDP.suitKey=key2;IDP.suitOn=true;idpBody();toast(msg||TT("Costume de la photo ajouté. Vérifie le résultat."));}
+        if(!qc.ok){show(TT("Résultat moyen : essaie une autre photo de costume, c'est sans frais."));return;}
+        /* premium : les crédits sont retirés seulement quand le résultat est prêt, une seule fois par photo (changer de costume ensuite est gratuit) */
+        var pay=false;try{pay=!!(IA.price("app_costume")&&IA.live("app_costume"))&&IDP.suitPaid!==IDP.src;}catch(e){}
+        if(pay)IA.call("app_costume",{},function(er){if(er){toast(uErr(er));return;}IDP.suitPaid=IDP.src;show();});else show();}
+      function attempt(alphaS,n){build(alphaS,FK[n],function(R,qc){tries.push({R:R,qc:qc});
+        if(qc.ok){finish(R,qc);return;}
+        if(n<FK.length-1){attempt(alphaS,n+1);return;}
+        var b=tries[0];tries.forEach(function(t){if(t.qc.score<b.qc.score)b=t;});finish(b.R,b.qc);});}
       /* fond : si le fond est déjà remplacé, on détoure aussi la photo modèle pour garder un fond uni */
-      if(IDP.cutOn){try{cutFree(S,function(cv){if(cv&&cv.width){var al=mk(S.width,S.height);al.getContext("2d").drawImage(cv,0,0,S.width,S.height);build(al);}else build(null);},function(){build(null);});}catch(e){build(null);}}
-      else build(null);});}
+      if(IDP.cutOn){try{cutFree(S,function(cv){if(cv&&cv.width){var al=mk(S.width,S.height);al.getContext("2d").drawImage(cv,0,0,S.width,S.height);attempt(al,0);}else attempt(null,0);},function(){attempt(null,0);});}catch(e){attempt(null,0);}}
+      else attempt(null,0);});}
   if(!IDP.cut){toast(TT("Détourage en cours…"));idpOnline(function(ok){if(ok&&IDP.cut)go();else toast(TT("Le costume n'a pas abouti."));},"modnet");}else go();}
 function hexRgb(h){h=String(h||"#ffffff").replace("#","");if(h.length===3)h=h.replace(/(.)/g,"$1$1");return [parseInt(h.substr(0,2),16)||0,parseInt(h.substr(2,2),16)||0,parseInt(h.substr(4,2),16)||0];}
 function idpSuitRun(){IDP.suitOn=false;var g=idpGeom(),H=900,W=Math.round(H*g.w/g.h),O=idpDraw(W,H,false);

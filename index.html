@@ -940,7 +940,7 @@ function brandVal(b){
 var SET_DEF={fxMig:0,theme:"auto",ts:100,q:93,wm:false,wmt:"Créé avec YiriDesign",devise:"FCFA",mention:"",ind:"226",tpl:0,fmt:"A4",fit:"contain",vmode:"ad",vfmt:"v",vdur:4,vfx:"zoom",vend:true,vfps:30,vres:720,vtr:0.55,vvol:90,vbr:"auto",vwake:true,marge:0,wmpos:"bas",wmop:35,cols:2,hide:[],datefmt:"num",invPre:"",invNext:1,autosave:true,pin:"",perf:"auto"};var SET=(function(){var o={},sv=lsGet("ac_set",{}),k;for(k in SET_DEF)o[k]=SET_DEF[k];if(sv&&typeof sv==="object")for(k in sv)o[k]=sv[k];return o;})();
 SET.hide=SET.hide||[];if(SET.vfps==null){SET.vfps=30;SET.vres=720;SET.vtr=0.55;SET.vvol=90;SET.vbr="auto";SET.vwake=true;SET.marge=0;SET.wmpos="bas";SET.wmop=35;SET.cols=2;SET.datefmt="num";SET.invPre="";SET.invNext=1;SET.autosave=true;SET.pin="";SET.vmode="ad";SET.vfmt="v";SET.vdur=4;SET.vfx="zoom";SET.vend=true;}
 var UIIMG={st:0,q:[]};function uiImg(cb){if(window.UI_IMG){cb();return;}UIIMG.q.push(cb);if(UIIMG.st)return;UIIMG.st=1;var sc=document.createElement("script");sc.src="ui-img.js?v="+(window.VER||0);sc.onload=function(){var q=UIIMG.q;UIIMG.q=[];q.forEach(function(f){try{f();}catch(e){}});};sc.onerror=function(){UIIMG.st=0;UIIMG.q=[];};document.head.appendChild(sc);}
-var VER=456;function verTxt(){return Math.floor(VER/100)+"."+(VER-380)+".0";}window.addEventListener('online',function(){document.body.classList.remove('off');});window.addEventListener('offline',function(){document.body.classList.add('off');});if(!navigator.onLine)document.addEventListener('DOMContentLoaded',function(){document.body.classList.add('off');});var BACK=null;var CP=0,XP="img";
+var VER=457;function verTxt(){return Math.floor(VER/100)+"."+(VER-380)+".0";}window.addEventListener('online',function(){document.body.classList.remove('off');});window.addEventListener('offline',function(){document.body.classList.add('off');});if(!navigator.onLine)document.addEventListener('DOMContentLoaded',function(){document.body.classList.add('off');});var BACK=null;var CP=0,XP="img";
 function saveSet(){lsSet("ac_set",SET);}
 /* Retour au style simple : les brouillons enregistrés en ambiance « Stylé » repassent une fois en « Sobre » */
 (function(){try{if(SET.fxMig!==29){Object.keys(localStorage).filter(function(k){return k.indexOf("ac_d_")===0;}).forEach(function(k){var o=JSON.parse(localStorage.getItem(k));if(o&&o._st&&(o._st.fx===1||o._st.fx===0)){o._st.fx=3;localStorage.setItem(k,JSON.stringify(o));}});SET.fxMig=29;saveSet();}}catch(e){}})();
@@ -3943,8 +3943,19 @@ function catScreen(k){
   app.innerHTML=h+'</div>';
   Array.prototype.forEach.call(app.querySelectorAll(".card[data-id]"),function(b){b.onclick=function(){openSv(b.getAttribute("data-id"));};});var crc=document.getElementById("cr_card");if(crc)crc.onclick=function(){try{pfLog("service","correction");}catch(e){}crOpen();};
 }
+/* v457 : préchargement des modèles lourds dès l'ouverture d'un service (visage, détourage, scanner, studio), pendant que l'utilisateur choisit sa photo.
+   Pas sur les téléphones à peu de mémoire ni en mode économie. Une seule fois par modèle. */
+var WARM={};
+function warmUp(k){try{if(WARM[k]||LOWMEM||(SET&&SET.perf==="eco"))return;WARM[k]=1;
+  var idle=window.requestIdleCallback||function(f){setTimeout(f,700);};
+  idle(function(){try{
+    if(k==="idphoto"||k==="studio"||k==="cv"){if(!("FaceDetector" in window)){try{pfFaceOn();}catch(e){}faceLoad(function(){});}}
+    if(k==="idphoto"||k==="studio"){ortSess().catch(function(){});}
+    if(k==="studio"){mpSeg().catch(function(){});}
+    if(k==="scan"){segModel(function(){});}
+  }catch(e){}},{timeout:3000});}catch(e){}}
 function openSv(id){
-  var cfg=SV[id];if(svOff(id)){toast("Ce service est momentanément fermé.");return;}delete PAYD[id];if(cfg.off){toast("Cette fonction arrive dans une prochaine version.");return;}
+  var cfg=SV[id];try{if(cfg)warmUp(cfg.kind);}catch(e){}if(svOff(id)){toast("Ce service est momentanément fermé.");return;}delete PAYD[id];if(cfg.off){toast("Cette fonction arrive dans une prochaine version.");return;}
   if(PHLOADING){toast("Préparation de ta photo…");setTimeout(function(){openSv(id);},700);return;}
   if(id==="facture"){if(!FQ.wiz){fqOpen();return;}FQ.wiz=0;}
   if(SGMAP[id]){if(!SGS.wiz){sgFromSv(id);return;}SGS.wiz=0;}
@@ -11070,7 +11081,7 @@ function idpScreen(){
   app.innerHTML=h;
   function $(id){return document.getElementById(id);}
   $("ip_cam").onclick=function(){idpTips(function(){camLive({facing:"user",guide:"face",msg:TT("Place ton visage dans l'ovale, regarde l'objectif.")},function(f){pick(f[0]);},function(){$("ip_fc").click();});});};$("ip_gal").onclick=function(){idpTips(function(){$("ip_fg").click();});};
-  function pick(f){if(!f)return;toast("Préparation de la photo…");scnLoad(f,function(c){if(!c){toast("Photo illisible");return;}
+  function pick(f){if(!f)return;toast("Préparation de la photo…");scnLoad(f,function(c){if(!c){toast("Photo illisible");return;}toast("Recherche du visage…");
     var M=1600,r=Math.min(1,M/Math.max(c.width,c.height));if(r<1){var c2=mk(Math.round(c.width*r),Math.round(c.height*r));c2.getContext("2d").drawImage(c,0,0,c2.width,c2.height);c=c2;}
     c=idpTrim(c);IDP.src=c;IDP.cut=null;IDP.cutOn=false;IDP.zoom=1;IDP.ox=0;IDP.oy=0;IDP.head=null;IDP.fb=null;IDP.ctr=false;IDP.suit=null;IDP.suitOn=false;IDP.suitKey="";IDP.eyes=null;IDP.headFace=false;
     function go(){idpBody();idpAuto();}

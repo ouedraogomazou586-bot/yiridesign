@@ -940,7 +940,7 @@ function brandVal(b){
 var SET_DEF={fxMig:0,theme:"auto",ts:100,q:93,wm:false,wmt:"Créé avec YiriDesign",devise:"FCFA",mention:"",ind:"226",tpl:0,fmt:"A4",fit:"contain",vmode:"ad",vfmt:"v",vdur:4,vfx:"zoom",vend:true,vfps:30,vres:720,vtr:0.55,vvol:90,vbr:"auto",vwake:true,marge:0,wmpos:"bas",wmop:35,cols:2,hide:[],datefmt:"num",invPre:"",invNext:1,autosave:true,pin:"",perf:"auto"};var SET=(function(){var o={},sv=lsGet("ac_set",{}),k;for(k in SET_DEF)o[k]=SET_DEF[k];if(sv&&typeof sv==="object")for(k in sv)o[k]=sv[k];return o;})();
 SET.hide=SET.hide||[];if(SET.vfps==null){SET.vfps=30;SET.vres=720;SET.vtr=0.55;SET.vvol=90;SET.vbr="auto";SET.vwake=true;SET.marge=0;SET.wmpos="bas";SET.wmop=35;SET.cols=2;SET.datefmt="num";SET.invPre="";SET.invNext=1;SET.autosave=true;SET.pin="";SET.vmode="ad";SET.vfmt="v";SET.vdur=4;SET.vfx="zoom";SET.vend=true;}
 var UIIMG={st:0,q:[]};function uiImg(cb){if(window.UI_IMG){cb();return;}UIIMG.q.push(cb);if(UIIMG.st)return;UIIMG.st=1;var sc=document.createElement("script");sc.src="ui-img.js?v="+(window.VER||0);sc.onload=function(){var q=UIIMG.q;UIIMG.q=[];q.forEach(function(f){try{f();}catch(e){}});};sc.onerror=function(){UIIMG.st=0;UIIMG.q=[];};document.head.appendChild(sc);}
-var VER=453;function verTxt(){return Math.floor(VER/100)+"."+(VER-380)+".0";}window.addEventListener('online',function(){document.body.classList.remove('off');});window.addEventListener('offline',function(){document.body.classList.add('off');});if(!navigator.onLine)document.addEventListener('DOMContentLoaded',function(){document.body.classList.add('off');});var BACK=null;var CP=0,XP="img";
+var VER=454;function verTxt(){return Math.floor(VER/100)+"."+(VER-380)+".0";}window.addEventListener('online',function(){document.body.classList.remove('off');});window.addEventListener('offline',function(){document.body.classList.add('off');});if(!navigator.onLine)document.addEventListener('DOMContentLoaded',function(){document.body.classList.add('off');});var BACK=null;var CP=0,XP="img";
 function saveSet(){lsSet("ac_set",SET);}
 /* Retour au style simple : les brouillons enregistrés en ambiance « Stylé » repassent une fois en « Sobre » */
 (function(){try{if(SET.fxMig!==29){Object.keys(localStorage).filter(function(k){return k.indexOf("ac_d_")===0;}).forEach(function(k){var o=JSON.parse(localStorage.getItem(k));if(o&&o._st&&(o._st.fx===1||o._st.fx===0)){o._st.fx=3;localStorage.setItem(k,JSON.stringify(o));}});SET.fxMig=29;saveSet();}}catch(e){}})();
@@ -10407,6 +10407,9 @@ function idpSuitSwap(){var S0=IDP.sref;if(!S0)return;IDP.suitOn=false;
     faceDetZoom(S0,function(fs){var f=fs&&fs[0],bs0=f&&f.boundingBox;
       if(!bs0){toast(TT("Visage non repéré sur la photo modèle : choisis une photo de face."));return;}
       if(bs0.height<45){toast(TT("La photo modèle est trop petite : choisis une photo plus grande."));return;}
+      /* la photo modèle doit montrer la tête entière (cheveux compris) et le haut du costume */
+      var H0=S0.height;
+      if(!(f.eyes&&f.eyes.length>=2)||bs0.y<0.2*bs0.height||H0-(bs0.y+bs0.height)<0.45*bs0.height){toast(TT("La photo modèle doit montrer la tête entière et le haut du costume : choisis une autre photo."));return;}
       var es0=f.eyes&&f.eyes.length>=2?f.eyes.slice(0,2):null;
       if(es0){var tl=Math.atan2(es0[1].y-es0[0].y,Math.abs(es0[1].x-es0[0].x)*(es0[1].x>=es0[0].x?1:-1))*180/Math.PI;if(Math.abs(tl)>6)toast(TT("Photo modèle un peu inclinée : préfère une photo bien de face."));}
       var up=bs0.height<300?Math.min(4,300/bs0.height):1,S=S0;
@@ -10472,7 +10475,7 @@ function idpSuitSwap(){var S0=IDP.sref;if(!S0)return;IDP.suitOn=false;
         if(sy+sh>H)sy-=Math.min(sy+sh-H,(topM-0.03*Ho)/fct);
         var R=mk(Wo,Ho),rg=R.getContext("2d");rg.imageSmoothingQuality="high";
         var ix0=Math.max(0,sx),iy0=Math.max(0,sy),ix1=Math.min(W,sx+sw),iy1=Math.min(H,sy+sh);
-        if(ix1<=ix0||iy1<=iy0){toast(TT("Le costume n'a pas abouti."));return;}
+        if(ix1<=ix0||iy1<=iy0){toast(TT("La photo modèle doit montrer la tête entière et le haut du costume : choisis une autre photo."));return;}
         var dx0=(ix0-sx)*fct,dy0=(iy0-sy)*fct,dw=(ix1-ix0)*fct,dh=(iy1-iy0)*fct;
         rg.drawImage(O,ix0,iy0,ix1-ix0,iy1-iy0,dx0,dy0,dw,dh);
         try{if(dx0>0.5)rg.drawImage(R,Math.round(dx0),0,1,Ho,0,0,Math.round(dx0)+1,Ho);var xe=Math.round(dx0+dw);if(xe<Wo-0.5)rg.drawImage(R,xe-1,0,1,Ho,xe-1,0,Wo-xe+1,Ho);

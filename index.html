@@ -434,7 +434,7 @@ function cutLocal(im,cb,fail){smartCutout(im,cb,fail);}
 function cplCut(done){var L=CPL.filter(function(q){return q&&q.w;}),i=0,ok=0;if(!L.length){done(false);return;}
   (function nx(){if(i>=L.length){done(ok===L.length);return;}var q=L[i++];if(q.cut&&q.cut.width>0){ok++;nx();return;}
     try{toast(TT("Détourage de la personne")+" "+i+"/"+L.length+"…");}catch(e){}
-    cutBest(q.w,function(r){if(r&&r.width>0){q.cut=r;ok++;}nx();},function(){nx();});})();}
+    cutBest(q.w,function(r){if(r&&r.width>0){q.cut=r;ok++;}nx();},function(){nx();},undefined,"portrait");})();}
 function cplLoad(files,done){var L=files.slice(0,4),out=[],k=0;CPFX=0;CPBG=-1;CPT={gap:0,zoom:0};CPTONE=0;
   function rd(f,cb){bigImg(f,cb,1600);}
   (function nx(){if(k>=L.length){CPL=out;done();return;}rd(L[k++],function(im){if(!im){nx();return;}
@@ -883,12 +883,18 @@ function aiCutoutTf(im,cb,fail,prog){
   },"image/png");
 }
 /* v198 : MODNet reste le mode gratuit (en ligne, bouton explicite) ; Premium = Photoroom Basic, plus précis. */
+var CUTC=[];/* v465 : même photo, même mode -> on réutilise le résultat déjà payé */
+function cutKey(b64,mode){var h=2166136261,i,st=Math.max(1,Math.floor(b64.length/4000));for(i=0;i<b64.length;i+=st){h^=b64.charCodeAt(i);h=Math.imul(h,16777619);}return (mode||"")+"|"+b64.length+"|"+(h>>>0);}
 function cutPremium(im,cb,fail,mode){
   if(!im){toast("Ajoute d'abord une photo.");fail&&fail();return;}
   if(!IA.live()){toast("Le détourage de photo est une option Premium.");fail&&fail();IA.wallet&&IA.wallet();return;}
   if(!navigator.onLine){toast("Pas de connexion internet : cette retouche en a besoin.");fail&&fail();return;}
   var ok=false;
-  IA.call("bg",mode==="portrait"?{image:iaShrink(im,1024),mode:"portrait",sortie:"masque"}:{image:iaShrink(im,1280)},function(er,r){
+  var pay=mode==="portrait"?{image:iaShrink(im,1024),mode:"portrait",sortie:"masque"}:{image:iaShrink(im,1280)},ck=cutKey(pay.image,mode),hit=null;
+  CUTC.forEach(function(e){if(e.k===ck)hit=e.c;});
+  if(hit){var hc=mk(hit.width,hit.height);hc.getContext("2d").drawImage(hit,0,0);toast(TT("Photo déjà détourée : aucun crédit retiré."));cb(hc);return;}
+  var cb0=cb;cb=function(c){try{var kc=mk(c.width,c.height);kc.getContext("2d").drawImage(c,0,0);CUTC.push({k:ck,c:kc});if(CUTC.length>6)CUTC.shift();}catch(e){}cb0(c);};
+  IA.call("bg",pay,function(er,r){
     if(er||!r||!r.image){toast(typeof er==="string"?er:"Le détourage n'a pas abouti.");fail&&fail(er||new Error("réponse vide"));return;}
     iaLoadImg(r.image,r.mime||"image/png",function(o){if(!o){toast("Le détourage n'a pas abouti.");fail&&fail(new Error("image illisible "+String(r.image||"").length));return;}try{
       var c=mk(o.width,o.height),g=c.getContext("2d");
@@ -902,13 +908,14 @@ function cutPremium(im,cb,fail,mode){
 /* v236 : Photoroom (Premium) d'abord ; s'il échoue (crédits, connexion, erreur), on bascule sur MODNet au lieu d'abandonner. */
 function cutFree(im,cb,fail,prog){/* v271 : MODNet d'abord (plus précis, avec internet) ; détourage rapide intégré en secours ou hors ligne */
   if(navigator.onLine){aiCutout(im,cb,function(e1){mpCutout(im,cb,function(e2){fail&&fail(e2,e1);},prog);},prog);}else{mpCutout(im,cb,function(e1){aiCutout(im,cb,function(e2){fail&&fail(e2,e1);},prog);},prog);}}
-function cutBest(im,cb,fail,prog){if(!IA.live()){cutFree(im,cb,fail,prog);return;}cutPremium(im,cb,function(){toast("Détourage Premium indisponible : détourage interne.");cutFree(im,cb,fail,prog);});}
+function cutBest(im,cb,fail,prog,mode){if(!IA.live()){cutFree(im,cb,fail,prog);return;}cutPremium(im,cb,function(){toast("Détourage Premium indisponible : détourage interne.");cutFree(im,cb,fail,prog);},mode);}
 function cutWhy(e){var m=String((e&&(e.message||e))||"").slice(0,70);return m;}
-function smartCutout(im,cb,fail){if(!im){toast("Ajoute d'abord une photo.");fail&&fail();return;}cutBest(im,cb,function(e2,e1){
+function smartCutout(im,cb,fail,mode){if(!im){toast("Ajoute d'abord une photo.");fail&&fail();return;}cutBest(im,cb,function(e2,e1){
   var a=cutWhy(e2),b=cutWhy(e1);
   if(/personne non d/i.test(a)||/personne non d/i.test(b))toast(TT("Personne non détectée sur la photo : essaie une photo de face, bien éclairée."));
   else toast(TT("Détourage impossible. Vérifie internet puis réessaie.")+" ["+(a||"?")+(b&&b!==a?" / "+b:"")+"]");
-  fail&&fail(e2,e1);});}
+  fail&&fail(e2,e1);},undefined,mode);}
+function smartCutout2(im,cb,fail){smartCutout(im,cb,fail,"portrait");}
 var PHLOADING=false;
 function loadLogoImg(cb,defer){
   var ml=ME().logo;if(ml){var m=new Image();m.onload=function(){MELOGO=m;};m.src=ml;}else MELOGO=null;
@@ -945,7 +952,7 @@ function brandVal(b){
 var SET_DEF={fxMig:0,theme:"auto",ts:100,q:93,wm:false,wmt:"Créé avec YiriDesign",devise:"FCFA",mention:"",ind:"226",tpl:0,fmt:"A4",fit:"contain",vmode:"ad",vfmt:"v",vdur:4,vfx:"zoom",vend:true,vfps:30,vres:720,vtr:0.55,vvol:90,vbr:"auto",vwake:true,marge:0,wmpos:"bas",wmop:35,cols:2,hide:[],datefmt:"num",invPre:"",invNext:1,autosave:true,pin:"",perf:"auto"};var SET=(function(){var o={},sv=lsGet("ac_set",{}),k;for(k in SET_DEF)o[k]=SET_DEF[k];if(sv&&typeof sv==="object")for(k in sv)o[k]=sv[k];return o;})();
 SET.hide=SET.hide||[];if(SET.vfps==null){SET.vfps=30;SET.vres=720;SET.vtr=0.55;SET.vvol=90;SET.vbr="auto";SET.vwake=true;SET.marge=0;SET.wmpos="bas";SET.wmop=35;SET.cols=2;SET.datefmt="num";SET.invPre="";SET.invNext=1;SET.autosave=true;SET.pin="";SET.vmode="ad";SET.vfmt="v";SET.vdur=4;SET.vfx="zoom";SET.vend=true;}
 var UIIMG={st:0,q:[]};function uiImg(cb){if(window.UI_IMG){cb();return;}UIIMG.q.push(cb);if(UIIMG.st)return;UIIMG.st=1;var sc=document.createElement("script");sc.src="ui-img.js?v="+(window.VER||0);sc.onload=function(){var q=UIIMG.q;UIIMG.q=[];q.forEach(function(f){try{f();}catch(e){}});};sc.onerror=function(){UIIMG.st=0;UIIMG.q=[];};document.head.appendChild(sc);}
-var VER=464;function verTxt(){return Math.floor(VER/100)+"."+(VER-380)+".0";}window.addEventListener('online',function(){document.body.classList.remove('off');});window.addEventListener('offline',function(){document.body.classList.add('off');});if(!navigator.onLine)document.addEventListener('DOMContentLoaded',function(){document.body.classList.add('off');});var BACK=null;var CP=0,XP="img";
+var VER=465;function verTxt(){return Math.floor(VER/100)+"."+(VER-380)+".0";}window.addEventListener('online',function(){document.body.classList.remove('off');});window.addEventListener('offline',function(){document.body.classList.add('off');});if(!navigator.onLine)document.addEventListener('DOMContentLoaded',function(){document.body.classList.add('off');});var BACK=null;var CP=0,XP="img";
 function saveSet(){lsSet("ac_set",SET);}
 /* Retour au style simple : les brouillons enregistrés en ambiance « Stylé » repassent une fois en « Sobre » */
 (function(){try{if(SET.fxMig!==29){Object.keys(localStorage).filter(function(k){return k.indexOf("ac_d_")===0;}).forEach(function(k){var o=JSON.parse(localStorage.getItem(k));if(o&&o._st&&(o._st.fx===1||o._st.fx===0)){o._st.fx=3;localStorage.setItem(k,JSON.stringify(o));}});SET.fxMig=29;saveSet();}}catch(e){}})();
@@ -7922,7 +7929,7 @@ function pfPrep(done){var N=QK.ph.length,imgs=[],face=[],k=0,EV=pfEv();if(!EV)pf
    try{faceDet(small(im),1,function(a){var b=a&&a[0]&&(a[0].w||a[0].width||(a[0].box&&a[0].box.w))||0;face[i]=a&&a.length?(b||1):0;nx();});}catch(e){face[i]=0;nx();}},1600);})();
  function finEv(){var B=pfEvB();imgs.filter(Boolean).slice(0,EV==="deces"?1:3).forEach(function(im){B.persons.push({im:im});});QK.pfB=B;
   if(EV==="deces"||!B.persons.length){done();return;}
-  var j=0;(function nc(){if(j>=B.persons.length){done();return;}var P=B.persons[j++];pfStat(TT("Détourage de la photo…")+(B.persons.length>1?" ("+j+"/"+B.persons.length+")":""));try{cutBest(P.im,function(c){if(c){try{c=pfTrim(c);}catch(e){}P.cut=c;}nc();},function(){nc();});}catch(e){nc();}})();}
+  var j=0;(function nc(){if(j>=B.persons.length){done();return;}var P=B.persons[j++];pfStat(TT("Détourage de la photo…")+(B.persons.length>1?" ("+j+"/"+B.persons.length+")":""));try{cutBest(P.im,function(c){if(c){try{c=pfTrim(c);}catch(e){}P.cut=c;}nc();},function(){nc();},undefined,"portrait");}catch(e){nc();}})();}
  function fin(){if(EV){finEv();return;}var mi=-1,any=face.some(function(f){return f>0;});QK.ph.forEach(function(p,i){if(p.pers&&mi<0)mi=i;});
   /* le bouton Personne est sur une photo sans visage alors qu'une autre en a un : on corrige */
   if(mi>=0&&any&&!face[mi]){var best=-1;face.forEach(function(f,i){if(f>0&&(best<0||f>face[best]))best=i;});mi=best;}
@@ -7933,7 +7940,7 @@ function pfPrep(done){var N=QK.ph.length,imgs=[],face=[],k=0,EV=pfEv();if(!EV)pf
   QK.pfB=B;if(!B.person){done();return;}
   pfStat(TT("Détourage de la photo…"));
   var end=function(cut){if(cut){try{cut=pfTrim(cut);}catch(e){}B.person.cut=cut;}done();};
-  try{cutBest(B.person.im,function(c){end(c);},function(){end(null);});}catch(e){end(null);}}}
+  try{cutBest(B.person.im,function(c){end(c);},function(){end(null);},undefined,"portrait");}catch(e){end(null);}}}
 /* étape Photos : la photo où l'on voit un visage est marquée « Personne » automatiquement (l'utilisateur peut l'enlever) */
 function pfFaceOn(){if(!PF.fdTry){PF.fdTry=1;try{if(FDM.fail>=2&&!(SET&&SET.perf==="eco"))FDM.fail=0;}catch(e){}}}
 function pfAutoPers(){pfFaceOn();if(!qkPub()||QK.ph.length<2||QK.ph.some(function(p){return p.pers||p.fchk;}))return;var k=0,L=QK.ph.slice();
@@ -9600,7 +9607,7 @@ function psOpen(i){var p=SGS.P[i];if(!p||!p.im)return;var src=p.ps0||p.im,st={de
    var t=mk(160,200);t.getContext("2d").drawImage(r,0,0,160,200);p.u=t.toDataURL("image/jpeg",0.7);pfLog("sg_seance",st.decor+" "+st.fx);
    ov.remove();sgForm();};
   var orb=ov.querySelector("#ps_or");if(orb)orb.onclick=function(){p.im=p.ps0;p.ps0=null;p.psCut=null;p.z=0;p.fy=null;var t=mk(160,Math.max(1,Math.round(160*p.im.height/p.im.width)));t.getContext("2d").drawImage(p.im,0,0,t.width,t.height);p.u=t.toDataURL("image/jpeg",0.7);ov.remove();sgForm();};
-  ov.querySelector("#ps_pr").onclick=function(){if(busy)return;if(!(window.IA&&IA.live())){toast(TT("Le détourage de photo est une option Premium."));IA&&IA.wallet&&IA.wallet();return;}busy=true;stat(TT("Détourage précis en cours…"));cutPremium(src,function(c){busy=false;cut=c;stat("");draw();},function(){busy=false;stat("");});};
+  ov.querySelector("#ps_pr").onclick=function(){if(busy)return;if(!(window.IA&&IA.live())){toast(TT("Le détourage de photo est une option Premium."));IA&&IA.wallet&&IA.wallet();return;}busy=true;stat(TT("Détourage précis en cours…"));cutPremium(src,function(c){busy=false;cut=c;stat("");draw();},function(){busy=false;stat("");},"portrait");};
   if(cut)draw();else stat(TT("Détourage de la photo…"));}
  function stat(t){var e=ov.querySelector("#ps_st");if(e)e.textContent=t||"";}
  document.body.appendChild(ov);ui();
@@ -13564,7 +13571,7 @@ function fichePage(k){
     document.getElementById("phf").onchange=function(){var f=this.files&&this.files[0];if(f)readImg(f,1400,"image/jpeg",function(u){var im=new Image();im.onload=function(){smartPhoto(im,function(c){var rw=mk(Math.round(im.width*Math.min(1,900/Math.max(im.width,im.height))),Math.round(im.height*Math.min(1,900/Math.max(im.width,im.height))));rw.getContext("2d").drawImage(im,0,0,rw.width,rw.height);BR.photoRaw=rw.toDataURL("image/jpeg",0.82);BR.photoOrig="";BR.pm=defMode();BR.pa=copyPA();BR.photo=c.toDataURL("image/jpeg",0.9);saveBrands();again();toast("Photo enregistrée");});};im.src=u;});};}
   if(document.getElementById("fp_pm"))tuneBind("fp",BR,function(fast){BRPHOTO=photoProc(BRBASE,BR.pm||defMode(),copyPA(BR.pa),fast?500:1200);var im=document.querySelector("img[data-bp]");if(im&&BRPHOTO&&BRPHOTO.toDataURL)im.src=BRPHOTO.toDataURL("image/jpeg",0.85);if(!fast)saveBrands();});
   var px=document.getElementById("phx2");if(px)px.onclick=function(){BR.photo="";BR.photoOrig="";saveBrands();again();};
-  var pa=document.getElementById("phai2");if(pa)pa.onclick=function(){smartCutout(BRPHOTO,function(r){var m=Math.min(1,700/Math.max(r.width,r.height)),c=mk(Math.round(r.width*m),Math.round(r.height*m));c.getContext("2d").drawImage(r,0,0,c.width,c.height);if(!BR.photoOrig)BR.photoOrig=BR.photo;BR.photo=c.toDataURL("image/png");saveBrands();again();});};
+  var pa=document.getElementById("phai2");if(pa)pa.onclick=function(){smartCutout2(BRPHOTO,function(r){var m=Math.min(1,700/Math.max(r.width,r.height)),c=mk(Math.round(r.width*m),Math.round(r.height*m));c.getContext("2d").drawImage(r,0,0,c.width,c.height);if(!BR.photoOrig)BR.photoOrig=BR.photo;BR.photo=c.toDataURL("image/png");saveBrands();again();});};
   var pe=document.getElementById("phed");if(pe)pe.onclick=photoEditor;
   var po=document.getElementById("phor");if(po)po.onclick=function(){BR.photo=BR.photoOrig||BR.photoRaw;BR.photoOrig="";BR.photoRaw="";saveBrands();again();toast("Photo d'origine rétablie");};
   if(k==="pck")pack();

@@ -952,7 +952,7 @@ function brandVal(b){
 var SET_DEF={fxMig:0,theme:"auto",ts:100,q:93,wm:false,wmt:"Créé avec YiriDesign",devise:"FCFA",mention:"",ind:"226",tpl:0,fmt:"A4",fit:"contain",vmode:"ad",vfmt:"v",vdur:4,vfx:"zoom",vend:true,vfps:30,vres:720,vtr:0.55,vvol:90,vbr:"auto",vwake:true,marge:0,wmpos:"bas",wmop:35,cols:2,hide:[],datefmt:"num",invPre:"",invNext:1,autosave:true,pin:"",perf:"auto"};var SET=(function(){var o={},sv=lsGet("ac_set",{}),k;for(k in SET_DEF)o[k]=SET_DEF[k];if(sv&&typeof sv==="object")for(k in sv)o[k]=sv[k];return o;})();
 SET.hide=SET.hide||[];if(SET.vfps==null){SET.vfps=30;SET.vres=720;SET.vtr=0.55;SET.vvol=90;SET.vbr="auto";SET.vwake=true;SET.marge=0;SET.wmpos="bas";SET.wmop=35;SET.cols=2;SET.datefmt="num";SET.invPre="";SET.invNext=1;SET.autosave=true;SET.pin="";SET.vmode="ad";SET.vfmt="v";SET.vdur=4;SET.vfx="zoom";SET.vend=true;}
 var UIIMG={st:0,q:[]};function uiImg(cb){if(window.UI_IMG){cb();return;}UIIMG.q.push(cb);if(UIIMG.st)return;UIIMG.st=1;var sc=document.createElement("script");sc.src="ui-img.js?v="+(window.VER||0);sc.onload=function(){var q=UIIMG.q;UIIMG.q=[];q.forEach(function(f){try{f();}catch(e){}});};sc.onerror=function(){UIIMG.st=0;UIIMG.q=[];};document.head.appendChild(sc);}
-var VER=468;function verTxt(){return Math.floor(VER/100)+"."+(VER-380)+".0";}window.addEventListener('online',function(){document.body.classList.remove('off');});window.addEventListener('offline',function(){document.body.classList.add('off');});if(!navigator.onLine)document.addEventListener('DOMContentLoaded',function(){document.body.classList.add('off');});var BACK=null;var CP=0,XP="img";
+var VER=469;function verTxt(){return Math.floor(VER/100)+"."+(VER-380)+".0";}window.addEventListener('online',function(){document.body.classList.remove('off');});window.addEventListener('offline',function(){document.body.classList.add('off');});if(!navigator.onLine)document.addEventListener('DOMContentLoaded',function(){document.body.classList.add('off');});var BACK=null;var CP=0,XP="img";
 function saveSet(){lsSet("ac_set",SET);}
 /* Retour au style simple : les brouillons enregistrés en ambiance « Stylé » repassent une fois en « Sobre » */
 (function(){try{if(SET.fxMig!==29){Object.keys(localStorage).filter(function(k){return k.indexOf("ac_d_")===0;}).forEach(function(k){var o=JSON.parse(localStorage.getItem(k));if(o&&o._st&&(o._st.fx===1||o._st.fx===0)){o._st.fx=3;localStorage.setItem(k,JSON.stringify(o));}});SET.fxMig=29;saveSet();}}catch(e){}})();
@@ -12381,7 +12381,60 @@ var IA=(function(){
     if(st==="echec"||st==="montant"){apStore(null);return;}
     if(++n<20)setTimeout(tick,6000);});})();}
   setTimeout(apResume,2500);
+  /* v469 : paiement DANS l'app : pays -> opérateurs du pays -> numéro ; frais à la charge de YiriDesign (le client paie le prix affiché) */
   function apPay(w,k,after){
+    var kind=k==="abo"?"abo":"pack",idx=k==="abo"?0:+k.slice(1),stop=false,ref="",PAYS=[],cur=null,net=null;
+    var of0=offres()||{},pk0=k==="abo"?of0.abo:(of0.packs||[])[idx],amt=pk0?(Number(pk0.montant)||parseInt(String(pk0.prix||"").replace(/[^0-9]/g,""),10)||0):0;
+    var o=modal('<h2 style="margin-top:0">📲 '+esc(TT("Paiement Mobile Money"))+'</h2><div class="card" style="padding:12px;margin:6px 0 10px"><b>'+esc((pk0&&(pk0.nom||(k==="abo"?TT("Abonnement mensuel"):"")))||"")+'</b><div style="font-size:20px;font-weight:800">'+esc((pk0&&pk0.prix)||"")+'</div></div><div id="ap_box"><div class="hint">'+esc(TT("Chargement des opérateurs…"))+'</div></div><div class="hint" id="ap_m" style="margin-top:10px;font-weight:600"></div><div class="row" style="margin-top:12px"><button class="btn sec" id="ap_x">'+esc(TT("Fermer"))+'</button><button class="btn" id="ap_go" disabled>'+esc(TT("Payer"))+(pk0&&pk0.prix?" "+esc(pk0.prix):"")+'</button></div>');
+    var go=o.querySelector("#ap_go"),m=o.querySelector("#ap_m"),box=o.querySelector("#ap_box");
+    function close(){stop=true;document.removeEventListener("visibilitychange",vis);o.remove();}
+    o.querySelector("#ap_x").onclick=close;
+    function okScreen(){stop=true;apStore(null);document.removeEventListener("visibilitychange",vis);var big=kind==="abo"?TT("Abonnement activé"):"+"+((pk0&&pk0.credits)||""),sub=kind==="abo"?((pk0&&pk0.jours)?pk0.jours+" "+TT("jours"):""):TT("crédits ajoutés");
+      var bx=go.parentNode.parentNode;bx.innerHTML='<div style="text-align:center;padding:10px 0 4px"><div style="width:96px;height:96px;margin:4px auto 14px;border-radius:50%;background:#16a34a;color:#fff;font-size:56px;line-height:96px;font-weight:800">✓</div><div style="font-size:24px;font-weight:800;color:#16a34a">'+esc(TT("Paiement réussi !"))+'</div><div style="font-size:'+(kind==="abo"?"22":"40")+'px;font-weight:800;margin:10px 0 2px">'+esc(big)+'</div><div class="hint">'+esc(sub)+'</div><button class="btn full" id="ap_ok" style="margin-top:14px">OK</button></div>';
+      try{navigator.vibrate&&navigator.vibrate([80,60,160]);}catch(e){}
+      bx.querySelector("#ap_ok").onclick=function(){o.remove();after&&after();};}
+    var tries=0,timer=null;
+    function check(){if(stop||!ref)return;clearTimeout(timer);apVerif(ref,function(st){if(stop)return;
+      if(st==="ok"){okScreen();return;}
+      if(st==="echec"){apStore(null);m.textContent=TT("Le paiement n'a pas abouti.");go.disabled=false;go.textContent=TT("Réessayer");ref="";return;}
+      if(st==="montant"){apStore(null);m.textContent=TT("Montant incorrect : écris-nous, on règle ça.");return;}
+      if(++tries>150){m.textContent=TT("Pas encore de confirmation. Si tu as payé, tes crédits arrivent dans quelques minutes.");return;}
+      timer=setTimeout(check,4000);});}
+    function vis(){if(document.visibilityState==="visible"&&ref)check();}
+    document.addEventListener("visibilitychange",vis);
+    function consigne(r){var t=String((r&&r.consigne)||"").replace(/alpha ?pay/gi,"").replace(/\{\s*amount\s*\}/gi,amt?String(amt):"").replace(/\s{2,}/g," ").trim();return t||TT("Compose d'abord le code Orange Money pour obtenir ton code de confirmation, puis écris-le ici.");}
+    function pickNet(r){net=r;Array.prototype.forEach.call(box.querySelectorAll("[data-n]"),function(x){x.className="btn "+(x.getAttribute("data-n")===r.code?"":"sec");});
+      var ob=box.querySelector("#ap_ob");ob.style.display=r.otp?"":"none";
+      if(r.otp){var t=consigne(r);box.querySelector("#ap_oi").textContent=t;var dl=box.querySelector("#ap_dial"),mm=t.match(/\*\d[\d*.]*#/);if(mm){dl.href="tel:"+mm[0].replace(/#/g,"%23");dl.style.display="block";}else dl.style.display="none";}
+      go.disabled=false;m.textContent="";}
+    function pickPays(pc){cur=PAYS.filter(function(x){return x.pays===pc;})[0];net=null;go.disabled=true;if(!cur)return;
+      var h='<label>'+esc(TT("Opérateur"))+'</label><div class="row" style="flex-wrap:wrap;gap:8px">';
+      cur.reseaux.forEach(function(r){h+='<button class="btn sec" data-n="'+esc(r.code)+'" style="flex:1;min-width:40%">'+esc(r.nom)+'</button>';});
+      h+='</div><label>'+esc(TT("Ton numéro Mobile Money"))+'</label><div class="row" style="align-items:center;gap:8px"><b>+'+esc(cur.indicatif)+'</b><input type="text" id="ap_tel" class="nodic" inputmode="tel" style="flex:1"></div>'
+        +'<div id="ap_ob" style="display:none"><div class="hint" id="ap_oi" style="margin-top:10px;line-height:1.45"></div><a class="btn sec" id="ap_dial" href="#" style="display:none;text-align:center;text-decoration:none;margin:12px 0;padding:12px">📞 '+esc(TT("Composer le code"))+'</a><label>'+esc(TT("Code de confirmation"))+'</label><input type="text" id="ap_otp" class="nodic" inputmode="numeric" style="width:100%"></div>';
+      box.querySelector("#ap_net").innerHTML=h;
+      Array.prototype.forEach.call(box.querySelectorAll("[data-n]"),function(b){b.onclick=function(){var c=b.getAttribute("data-n");pickNet(cur.reseaux.filter(function(r){return r.code===c;})[0]);};});
+      if(cur.reseaux.length===1)pickNet(cur.reseaux[0]);}
+    apFn({action:"reseaux"}).then(function(r){return r.json().catch(function(){return null;});}).then(function(j){if(stop)return;
+      if(!j||!j.ok||!j.pays||!j.pays.length){box.innerHTML='<div class="hint">'+esc(TT("Le paiement est indisponible pour le moment."))+'</div>';return;}
+      PAYS=j.pays;var h='<label>'+esc(TT("Ton pays"))+'</label><select id="ap_pays" style="width:100%">';
+      PAYS.forEach(function(p){h+='<option value="'+esc(p.pays)+'">'+esc(p.nom)+'</option>';});
+      box.innerHTML=h+'</select><div id="ap_net"></div>';var sel=box.querySelector("#ap_pays");sel.onchange=function(){pickPays(sel.value);};pickPays(PAYS[0].pays);})
+    .catch(function(){box.innerHTML='<div class="hint">'+esc(TT("Le paiement est indisponible pour le moment."))+'</div>';});
+    go.onclick=function(){if(ref){check();return;}if(!cur||!net){m.textContent=TT("Choisis ton opérateur.");return;}
+      var tel=(box.querySelector("#ap_tel").value||"").replace(/[^0-9]/g,"");if(tel.length<7){m.textContent=TT("Écris un numéro valide.");return;}
+      var code=net.otp?(box.querySelector("#ap_otp").value||"").replace(/[^0-9A-Za-z]/g,""):"";if(net.otp&&code.length<3){m.textContent=TT("Écris le code de confirmation.");return;}
+      go.disabled=true;m.textContent=TT("Envoi de la demande…");
+      var ac=window.AbortController?new AbortController():null,tm=setTimeout(function(){try{ac&&ac.abort();}catch(e){}},25000);
+      apFn({device:did(),kind:kind,idx:idx,network:net.code,phone:cur.indicatif+tel,otp:code},ac?ac.signal:undefined)
+      .then(function(r){return r.json().catch(function(){return null;});}).then(function(j){clearTimeout(tm);
+        if(!j||!j.ok||!j.ref){go.disabled=false;m.textContent=j&&j.error==="numero_invalide"?TT("Écris un numéro valide."):(j&&(j.error==="otp_requis"||j.error==="otp_invalide"))?TT("Écris le code de confirmation."):TT("Le paiement est indisponible pour le moment.");return;}
+        ref=j.ref;apStore({ref:ref,t:Date.now()});pfLog&&pfLog("ap_app",kind);
+        if(j.checkout_url&&/^https:\/\//.test(j.checkout_url)){m.textContent=TT("Termine le paiement sur la page qui vient de s'ouvrir.");try{window.open(j.checkout_url,"_blank");}catch(e){}}
+        else m.textContent=net.otp?TT("Paiement envoyé. Patiente quelques secondes…"):TT("Regarde ton téléphone et confirme le paiement avec ton code secret.");
+        go.textContent=TT("En attente du paiement…");check();})
+      .catch(function(){clearTimeout(tm);go.disabled=false;m.textContent=TT("Le paiement est indisponible pour le moment.");});};}
+  function apPayPage(w,k,after){
     var kind=k==="abo"?"abo":"pack",idx=k==="abo"?0:+k.slice(1),stop=false,ref="";
     var of0=offres()||{},pk0=k==="abo"?of0.abo:(of0.packs||[])[idx];
     var o=modal('<h2 style="margin-top:0">💳 '+esc(TT("Paiement sécurisé"))+'</h2><div class="card" style="padding:12px;margin:6px 0 10px"><b>'+esc((pk0&&(pk0.nom||(k==="abo"?TT("Abonnement mensuel"):"")))||"")+'</b><div style="font-size:20px;font-weight:800">'+esc((pk0&&pk0.prix)||"")+'</div></div><div class="hint" style="line-height:1.5">'+esc(TT("Tu vas ouvrir la page de paiement sécurisée AlphaPay. Choisis ton pays, puis ton opérateur (Orange Money, Moov Money, Wave, MTN…)."))+'</div><div class="hint" id="ap_m" style="margin-top:10px;font-weight:600"></div><div class="row" style="margin-top:12px"><button class="btn sec" id="ap_x">'+esc(TT("Fermer"))+'</button><button class="btn" id="ap_go">'+esc(TT("Continuer vers le paiement"))+'</button></div>');

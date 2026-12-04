@@ -112,6 +112,77 @@ img[style*="object-fit:cover"],.ba.ph:not(.cut){object-position:50% 12%}
 </script>
 </head>
 <body>
+<!--SPLASH_START-->
+<style id="yiri-splash-css">
+#ysp{position:fixed;inset:0;z-index:99999;background:radial-gradient(120% 90% at 50% 38%,#13857c 0%,#0f766e 45%,#0a5a54 100%);display:flex;align-items:center;justify-content:center;overflow:hidden;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;animation:yspOut .5s ease-in 2.75s forwards;cursor:pointer;-webkit-tap-highlight-color:transparent}
+#ysp svg{width:min(88vw,430px);height:auto;overflow:visible}
+#ysp .g{stroke:rgba(255,255,255,.16);stroke-width:.35;stroke-dasharray:240;stroke-dashoffset:240;animation:yspDraw .7s cubic-bezier(.6,0,.2,1) forwards}
+#ysp .g2{animation-delay:.12s}#ysp .g3{animation-delay:.24s}
+#ysp .cm{stroke:#f2c14e;stroke-width:.6;fill:none;opacity:0;animation:yspFade .3s ease-out .35s forwards}
+#ysp .y{fill:#fff;fill-opacity:0;stroke:#fff;stroke-width:.7;stroke-linejoin:round;stroke-dasharray:420;stroke-dashoffset:420;animation:yspDraw 1s cubic-bezier(.55,0,.25,1) .35s forwards,yspFill .45s ease-out 1.15s forwards}
+#ysp .a{fill:#0f766e;stroke:#f2c14e;stroke-width:.55;opacity:0;transform-box:fill-box;transform-origin:center;animation:yspPop .35s ease-out forwards,yspFade2 .3s ease-in 1.45s forwards}
+#ysp .h{stroke:#f2c14e;stroke-width:.35;opacity:0;animation:yspFade .25s ease-out .75s forwards,yspFade2 .3s ease-in 1.45s forwards}
+#ysp .bar{fill:#f2c14e;transform-box:fill-box;transform-origin:left center;transform:scaleX(0);animation:yspBar .45s cubic-bezier(.3,0,.2,1) 1.4s forwards}
+#ysp .t{opacity:0;transform-box:fill-box;transform-origin:center;animation:yspTile .55s cubic-bezier(.2,1.4,.4,1) forwards,yspTileOut .45s ease-in 2.25s forwards}
+#ysp .w{fill:#fff;font-weight:800;font-size:11px;letter-spacing:.35px;opacity:0;animation:yspUp .5s ease-out 1.7s forwards}
+#ysp .w tspan{fill:#f2c14e}
+#ysp .s{fill:rgba(255,255,255,.82);font-size:4.1px;letter-spacing:.9px;opacity:0;animation:yspUp .5s ease-out 1.9s forwards}
+#ysp .cur{fill:#fff;stroke:#0a5a54;stroke-width:.5;opacity:0;animation:yspCur 1.25s cubic-bezier(.5,0,.3,1) .45s forwards}
+@keyframes yspDraw{to{stroke-dashoffset:0}}
+@keyframes yspFill{to{fill-opacity:1;stroke-opacity:0}}
+@keyframes yspFade{to{opacity:1}}@keyframes yspFade2{to{opacity:0}}
+@keyframes yspPop{0%{opacity:0;transform:scale(0)}70%{opacity:1;transform:scale(1.4)}100%{opacity:1;transform:scale(1)}}
+@keyframes yspBar{to{transform:scaleX(1)}}
+@keyframes yspTile{0%{opacity:0;transform:translate(0,0) scale(.2) rotate(-20deg)}100%{opacity:1;transform:translate(var(--x),var(--y)) scale(1) rotate(var(--r))}}
+@keyframes yspTileOut{to{opacity:0;transform:translate(calc(var(--x)*1.6),calc(var(--y)*1.6)) scale(.6) rotate(var(--r))}}
+@keyframes yspUp{0%{opacity:0;transform:translateY(4px)}100%{opacity:1;transform:none}}
+@keyframes yspCur{0%{opacity:0;transform:translate(78px,30px)}12%{opacity:1}35%{transform:translate(39px,18px)}60%{transform:translate(52px,44px)}85%{opacity:1;transform:translate(57px,76px)}100%{opacity:0;transform:translate(57px,76px)}}
+@keyframes yspOut{to{opacity:0;transform:scale(1.06);visibility:hidden}}
+@media (prefers-reduced-motion:reduce){#ysp *{animation-duration:.01s!important;animation-delay:0s!important}#ysp .t{opacity:0!important}#ysp{animation:yspOut .4s ease-in 1.2s forwards}}
+</style>
+<div id="ysp" role="img" aria-label="YiriDesign">
+<svg viewBox="-20 -8 140 128" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+ <!-- grille de mise en page : le plan de travail du graphiste -->
+ <line class="g" x1="-20" y1="18" x2="120" y2="18"/><line class="g g2" x1="-20" y1="82" x2="120" y2="82"/>
+ <line class="g g2" x1="14" y1="-8" x2="14" y2="104"/><line class="g g3" x1="86" y1="-8" x2="86" y2="104"/>
+ <line class="g g3" x1="50" y1="-8" x2="50" y2="104" style="stroke-dasharray:2 2;stroke-dashoffset:0;opacity:0;animation:yspFade .4s ease-out .3s forwards"/>
+ <!-- traits de coupe (impression) -->
+ <path class="cm" d="M6 10h5M10 6v5M94 10h-5M90 6v5M6 90h5M10 94v-5M94 90h-5M90 94v-5"/>
+ <!-- créations qui jaillissent : affiche, photo d'identité, logo, vidéo, carte de visite, texte -->
+ <g transform="translate(50 50)">
+  <g class="t" style="--x:-50px;--y:-30px;--r:-10deg;animation-delay:.95s,2.25s"><rect x="-8" y="-11" width="16" height="22" rx="1.6" fill="#fff"/><rect x="-6" y="-9" width="12" height="9" rx="1" fill="#f2c14e"/><rect x="-6" y="2" width="12" height="1.6" rx=".8" fill="#0f766e"/><rect x="-6" y="5" width="8" height="1.3" rx=".6" fill="#9cc9c3"/></g>
+  <g class="t" style="--x:50px;--y:-32px;--r:9deg;animation-delay:1.05s,2.28s"><rect x="-7" y="-9" width="14" height="18" rx="1.4" fill="#e9f2ff"/><circle cx="0" cy="-2.5" r="3.2" fill="#3b6ea8"/><path d="M-5.5 7.5c.8-4 3-5.5 5.5-5.5s4.7 1.5 5.5 5.5z" fill="#3b6ea8"/></g>
+  <g class="t" style="--x:-60px;--y:2px;--r:7deg;animation-delay:1.15s,2.31s"><circle r="8.5" fill="#fff"/><circle r="6" fill="none" stroke="#e8553b" stroke-width="1.6"/><path d="M-3 2.5l3-6 3 6z" fill="#e8553b"/></g>
+  <g class="t" style="--x:60px;--y:0px;--r:-8deg;animation-delay:1.25s,2.34s"><rect x="-9" y="-6.5" width="18" height="13" rx="2" fill="#1d1d1b"/><path d="M-2 -3.2v6.4l5.2-3.2z" fill="#fff"/></g>
+  <g class="t" style="--x:-57px;--y:31px;--r:-6deg;animation-delay:1.35s,2.37s"><rect x="-10" y="-6" width="20" height="12" rx="1.4" fill="#fff"/><rect x="-7.5" y="-3.5" width="4" height="4" rx=".8" fill="#0f766e"/><rect x="-2" y="-3" width="8" height="1.3" rx=".6" fill="#1d1d1b"/><rect x="-2" y="0" width="6" height="1" rx=".5" fill="#9aa"/></g>
+  <g class="t" style="--x:57px;--y:31px;--r:8deg;animation-delay:1.45s,2.4s"><rect x="-8" y="-9" width="16" height="18" rx="1.4" fill="#fff7e2"/><rect x="-5.5" y="-6" width="11" height="1.4" rx=".7" fill="#1d1d1b"/><rect x="-5.5" y="-2.6" width="11" height="1" rx=".5" fill="#aaa"/><rect x="-5.5" y="-.4" width="9" height="1" rx=".5" fill="#aaa"/><rect x="-5.5" y="1.8" width="10" height="1" rx=".5" fill="#aaa"/><path d="M1 5.5l1.6 1.6 3-3.2" stroke="#16a34a" stroke-width="1.2" fill="none" stroke-linecap="round"/></g>
+ </g>
+ <!-- le Y de YiriDesign, tracé à la plume comme dans un logiciel de dessin -->
+ <path class="y" d="M14 18H44V23H39L52 44L64 23H59V18H86V23H80L57 55V76H64V82H36V76H43V55L21 23H14Z"/>
+ <!-- poignées de Bézier et points d'ancrage -->
+ <path class="h" d="M30 34L48 31M57 55L68 50"/>
+ <g>
+  <rect class="a" x="12.8" y="16.8" width="2.4" height="2.4" style="animation-delay:.45s,1.45s"/>
+  <rect class="a" x="42.8" y="16.8" width="2.4" height="2.4" style="animation-delay:.55s,1.45s"/>
+  <rect class="a" x="50.8" y="42.8" width="2.4" height="2.4" style="animation-delay:.68s,1.45s"/>
+  <rect class="a" x="84.8" y="16.8" width="2.4" height="2.4" style="animation-delay:.8s,1.45s"/>
+  <rect class="a" x="55.8" y="53.8" width="2.4" height="2.4" style="animation-delay:.9s,1.45s"/>
+  <rect class="a" x="34.8" y="80.8" width="2.4" height="2.4" style="animation-delay:1s,1.45s"/>
+  <rect class="a" x="62.8" y="80.8" width="2.4" height="2.4" style="animation-delay:1.05s,1.45s"/>
+  <circle class="a" cx="30" cy="34" r="1" style="animation-delay:.78s,1.45s"/><circle class="a" cx="48" cy="31" r="1" style="animation-delay:.82s,1.45s"/><circle class="a" cx="68" cy="50" r="1" style="animation-delay:.95s,1.45s"/>
+ </g>
+ <!-- curseur du graphiste -->
+ <path class="cur" d="M0 0L0 8.5L2.3 6.4L4 10.2L5.6 9.5L3.9 5.8L7 5.6Z"/>
+ <!-- barre or, comme sur l'icône -->
+ <rect class="bar" x="28" y="88" width="44" height="3.6" rx="1"/>
+ <text class="w" x="50" y="106" text-anchor="middle">Yiri<tspan>Design</tspan></text>
+ <text class="s" x="50" y="113.5" text-anchor="middle">AFFICHES · LOGOS · PHOTOS · VIDÉOS</text>
+</svg>
+</div>
+<script>(function(){var d=document.getElementById("ysp");if(!d)return;var gone=false;function end(){if(gone)return;gone=true;try{d.remove();}catch(e){}}
+d.addEventListener("click",function(){d.style.animation="yspOut .25s ease-in forwards";setTimeout(end,260);});
+d.addEventListener("animationend",function(e){if(e.target===d)end();});setTimeout(end,3600);})();</script>
+<!--SPLASH_END-->
 <div class="err" id="err"></div>
 <header><button id="back" style="display:none">‹ Retour</button><h1 id="ttl">YiriDesign</h1><button id="srchb" aria-label="Rechercher" style="font-size:18px;padding:6px 11px">🔍</button><button id="idb">Mon identité</button><button id="setb" aria-label="Paramètres" style="font-size:18px;padding:6px 11px">⚙</button></header>
 <main id="app"></main>
@@ -952,7 +1023,7 @@ function brandVal(b){
 var SET_DEF={fxMig:0,theme:"auto",ts:100,q:93,wm:false,wmt:"Créé avec YiriDesign",devise:"FCFA",mention:"",ind:"226",tpl:0,fmt:"A4",fit:"contain",vmode:"ad",vfmt:"v",vdur:4,vfx:"zoom",vend:true,vfps:30,vres:720,vtr:0.55,vvol:90,vbr:"auto",vwake:true,marge:0,wmpos:"bas",wmop:35,cols:2,hide:[],datefmt:"num",invPre:"",invNext:1,autosave:true,pin:"",perf:"auto"};var SET=(function(){var o={},sv=lsGet("ac_set",{}),k;for(k in SET_DEF)o[k]=SET_DEF[k];if(sv&&typeof sv==="object")for(k in sv)o[k]=sv[k];return o;})();
 SET.hide=SET.hide||[];if(SET.vfps==null){SET.vfps=30;SET.vres=720;SET.vtr=0.55;SET.vvol=90;SET.vbr="auto";SET.vwake=true;SET.marge=0;SET.wmpos="bas";SET.wmop=35;SET.cols=2;SET.datefmt="num";SET.invPre="";SET.invNext=1;SET.autosave=true;SET.pin="";SET.vmode="ad";SET.vfmt="v";SET.vdur=4;SET.vfx="zoom";SET.vend=true;}
 var UIIMG={st:0,q:[]};function uiImg(cb){if(window.UI_IMG){cb();return;}UIIMG.q.push(cb);if(UIIMG.st)return;UIIMG.st=1;var sc=document.createElement("script");sc.src="ui-img.js?v="+(window.VER||0);sc.onload=function(){var q=UIIMG.q;UIIMG.q=[];q.forEach(function(f){try{f();}catch(e){}});};sc.onerror=function(){UIIMG.st=0;UIIMG.q=[];};document.head.appendChild(sc);}
-var VER=472;function verTxt(){return Math.floor(VER/100)+"."+(VER-380)+".0";}window.addEventListener('online',function(){document.body.classList.remove('off');});window.addEventListener('offline',function(){document.body.classList.add('off');});if(!navigator.onLine)document.addEventListener('DOMContentLoaded',function(){document.body.classList.add('off');});var BACK=null;var CP=0,XP="img";
+var VER=473;function verTxt(){return Math.floor(VER/100)+"."+(VER-380)+".0";}window.addEventListener('online',function(){document.body.classList.remove('off');});window.addEventListener('offline',function(){document.body.classList.add('off');});if(!navigator.onLine)document.addEventListener('DOMContentLoaded',function(){document.body.classList.add('off');});var BACK=null;var CP=0,XP="img";
 function saveSet(){lsSet("ac_set",SET);}
 /* Retour au style simple : les brouillons enregistrés en ambiance « Stylé » repassent une fois en « Sobre » */
 (function(){try{if(SET.fxMig!==29){Object.keys(localStorage).filter(function(k){return k.indexOf("ac_d_")===0;}).forEach(function(k){var o=JSON.parse(localStorage.getItem(k));if(o&&o._st&&(o._st.fx===1||o._st.fx===0)){o._st.fx=3;localStorage.setItem(k,JSON.stringify(o));}});SET.fxMig=29;saveSet();}}catch(e){}})();

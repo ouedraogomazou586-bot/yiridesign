@@ -1030,7 +1030,7 @@ function brandVal(b){
 var SET_DEF={fxMig:0,theme:"auto",ts:100,q:93,wm:false,wmt:"Créé avec YiriDesign",devise:"FCFA",mention:"",ind:"226",tpl:0,fmt:"A4",fit:"contain",vmode:"ad",vfmt:"v",vdur:4,vfx:"zoom",vend:true,vfps:30,vres:720,vtr:0.55,vvol:90,vbr:"auto",vwake:true,marge:0,wmpos:"bas",wmop:35,cols:2,hide:[],datefmt:"num",invPre:"",invNext:1,autosave:true,pin:"",perf:"auto"};var SET=(function(){var o={},sv=lsGet("ac_set",{}),k;for(k in SET_DEF)o[k]=SET_DEF[k];if(sv&&typeof sv==="object")for(k in sv)o[k]=sv[k];return o;})();
 SET.hide=SET.hide||[];if(SET.vfps==null){SET.vfps=30;SET.vres=720;SET.vtr=0.55;SET.vvol=90;SET.vbr="auto";SET.vwake=true;SET.marge=0;SET.wmpos="bas";SET.wmop=35;SET.cols=2;SET.datefmt="num";SET.invPre="";SET.invNext=1;SET.autosave=true;SET.pin="";SET.vmode="ad";SET.vfmt="v";SET.vdur=4;SET.vfx="zoom";SET.vend=true;}
 var UIIMG={st:0,q:[]};function uiImg(cb){if(window.UI_IMG){cb();return;}UIIMG.q.push(cb);if(UIIMG.st)return;UIIMG.st=1;var sc=document.createElement("script");sc.src="ui-img.js?v="+(window.VER||0);sc.onload=function(){var q=UIIMG.q;UIIMG.q=[];q.forEach(function(f){try{f();}catch(e){}});};sc.onerror=function(){UIIMG.st=0;UIIMG.q=[];};document.head.appendChild(sc);}
-var VER=489;function verTxt(){return Math.floor(VER/100)+"."+(VER-380)+".0";}window.addEventListener('online',function(){document.body.classList.remove('off');});window.addEventListener('offline',function(){document.body.classList.add('off');});if(!navigator.onLine)document.addEventListener('DOMContentLoaded',function(){document.body.classList.add('off');});var BACK=null;var CP=0,XP="img";
+var VER=490;function verTxt(){return Math.floor(VER/100)+"."+(VER-380)+".0";}window.addEventListener('online',function(){document.body.classList.remove('off');});window.addEventListener('offline',function(){document.body.classList.add('off');});if(!navigator.onLine)document.addEventListener('DOMContentLoaded',function(){document.body.classList.add('off');});var BACK=null;var CP=0,XP="img";
 function saveSet(){lsSet("ac_set",SET);}
 /* Retour au style simple : les brouillons enregistrés en ambiance « Stylé » repassent une fois en « Sobre » */
 (function(){try{if(SET.fxMig!==29){Object.keys(localStorage).filter(function(k){return k.indexOf("ac_d_")===0;}).forEach(function(k){var o=JSON.parse(localStorage.getItem(k));if(o&&o._st&&(o._st.fx===1||o._st.fx===0)){o._st.fx=3;localStorage.setItem(k,JSON.stringify(o));}});SET.fxMig=29;saveSet();}}catch(e){}})();
@@ -7585,13 +7585,41 @@ function scnPdfPick(tool){
   var fi=document.createElement("input");fi.type="file";fi.accept="application/pdf,image/*";fi.multiple=tool!=="split"&&tool!=="shrink";fi.style.display="none";document.body.appendChild(fi);
   fi.onchange=function(){var f=fi.files;fi.remove();if(f&&f.length)scnPdfImport(f,tool);};fi.click();
 }
+/* Word / Excel / PowerPoint → PDF (Yiri Assist : LibreOffice sur le serveur) */
+function scnConvPick(){
+  var fi=document.createElement("input");fi.type="file";fi.accept=".docx,.doc,.odt,.rtf,.txt,.xlsx,.xls,.ods,.csv,.pptx,.ppt,.odp";fi.style.display="none";document.body.appendChild(fi);
+  fi.onchange=function(){var f=fi.files&&fi.files[0];fi.remove();if(f)scnConvRun(f);};fi.click();
+}
+function scnConvRun(f){
+  var ext=((f.name||"").split(".").pop()||"").toLowerCase();
+  if(!/^(docx|doc|odt|rtf|txt|xlsx|xls|ods|csv|pptx|ppt|odp)$/.test(ext)){toast(TT("Choisis un document Word, Excel ou PowerPoint."));return;}
+  if(f.size>5000000){toast(TT("Ce fichier est trop lourd (5 Mo maximum)."));return;}
+  if(!IA.live("pdf")){toast(TT("Ce service n'est pas disponible pour le moment."));return;}
+  if(!navigator.onLine){toast(TT("Pas de connexion internet : la conversion exige internet."));return;}
+  if(!confirm(TT("Ce document sera envoyé à Yiri Assist pour être converti en PDF.")+" "+TT("N'envoie pas de document confidentiel (carte d'identité, santé, banque). Continuer ?")))return;
+  f.arrayBuffer().then(function(ab){
+    var u=new Uint8Array(ab),s="",i;for(i=0;i<u.length;i+=8192)s+=String.fromCharCode.apply(null,u.subarray(i,i+8192));
+    IA.call("pdf",{fichier:btoa(s),ext:ext},function(er,r){
+      if(er){toast(uErr(er));return;}
+      if(!r||!r.pdf){toast(TT("La conversion n'a pas abouti."));return;}
+      var bin,b8;try{bin=atob(r.pdf);b8=new Uint8Array(bin.length);for(i=0;i<bin.length;i++)b8[i]=bin.charCodeAt(i);}catch(e){toast(TT("La conversion n'a pas abouti."));return;}
+      var blob=new Blob([b8],{type:"application/pdf"}),nm=(f.name||"document").replace(/\.[^.]+$/,"").replace(/[^\wÀ-ÿ .-]+/g,"_")+".pdf";
+      var o=document.createElement("div");o.style.cssText="position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:85;display:flex;align-items:center;justify-content:center;padding:16px";
+      o.innerHTML='<div style="background:var(--card);color:var(--tx);border-radius:18px;padding:16px;width:100%;max-width:420px"><b style="font-size:20px">'+esc(TT("PDF prêt"))+'</b><div class="hint" style="margin:6px 0 12px;font-size:15px">'+esc(nm)+' · '+(blob.size>=1048576?(blob.size/1048576).toFixed(1).replace(".",",")+' Mo':Math.round(blob.size/1024)+' Ko')+'</div><button class="btn full" id="cv_d">⬇ '+esc(TT("Télécharger le PDF"))+'</button>'+(navigator.share?'<button class="btn sec full" id="cv_s" style="margin-top:10px">'+esc(TT("Partager sur WhatsApp, Facebook…"))+'</button>':'')+'<button class="btn sec full" id="cv_x" style="margin-top:10px">'+esc(TT("Fermer"))+'</button></div>';
+      document.body.appendChild(o);o.querySelector("#cv_x").onclick=function(){o.remove();};
+      o.querySelector("#cv_d").onclick=function(){dl(blob,nm);};
+      var sh=o.querySelector("#cv_s");if(sh)sh.onclick=function(){try{var pf=new File([blob],nm,{type:"application/pdf"});if(navigator.canShare&&!navigator.canShare({files:[pf]})){dl(blob,nm);return;}navigator.share({files:[pf],title:nm}).catch(function(){});}catch(e){dl(blob,nm);}};
+    });
+  }).catch(function(){toast(TT("Lecture du fichier impossible."));});
+}
 function scnToolsSheet(){
   var o=document.createElement("div");o.style.cssText="position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:85;display:flex;align-items:flex-end";
   var it=[["imp","📥","Importer un PDF","Ouvre un PDF pour le retoucher"],["mrg","🔗","Fusionner des PDF","Choisis plusieurs PDF ou images : ils deviennent un seul PDF"],["spl","✂️","Diviser / extraire des pages","Garde seulement les pages dont tu as besoin"],["shr","📉","Réduire la taille","Un PDF léger pour WhatsApp"]];
+  try{if(IA.live("pdf"))it.push(["cnv","🔄","Word / Excel / PowerPoint → PDF","Transforme un document en PDF fidèle"]);}catch(e){}
   o.innerHTML='<div style="background:var(--bg);width:100%;border-radius:20px 20px 0 0;padding:16px 14px calc(16px + env(safe-area-inset-bottom))"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px"><b style="font-size:21px">'+esc(TT("Outils PDF"))+'</b><button class="btn sec" id="ts_x" style="min-height:0;padding:8px 14px">✕</button></div>'
    +it.map(function(t){return '<button data-ts="'+t[0]+'" style="display:flex;gap:14px;align-items:center;width:100%;text-align:left;background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:14px;margin-top:10px;font:inherit;color:var(--tx)"><span style="font-size:30px">'+t[1]+'</span><span><b style="display:block;font-size:18px">'+esc(TT(t[2]))+'</b><span class="hint" style="font-size:14px">'+esc(TT(t[3]))+'</span></span></button>';}).join("")+'</div>';
   document.body.appendChild(o);o.querySelector("#ts_x").onclick=function(){o.remove();};o.onclick=function(e){if(e.target===o)o.remove();};
-  Array.prototype.forEach.call(o.querySelectorAll("[data-ts]"),function(b){b.onclick=function(){var k=b.getAttribute("data-ts");o.remove();scnPdfPick({imp:"imp",mrg:"mrg",spl:"split",shr:"shrink"}[k]);};});
+  Array.prototype.forEach.call(o.querySelectorAll("[data-ts]"),function(b){b.onclick=function(){var k=b.getAttribute("data-ts");o.remove();if(k==="cnv"){scnConvPick();return;}scnPdfPick({imp:"imp",mrg:"mrg",spl:"split",shr:"shrink"}[k]);};});
 }
 var SCN_LV=[{dpi:150,side:1800,jq:0.8},{dpi:120,side:1500,jq:0.7},{dpi:100,side:1250,jq:0.6},{dpi:85,side:1050,jq:0.5},{dpi:72,side:900,jq:0.42},{dpi:60,side:760,jq:0.36}];
 function scnShrink(target,prog,done){
@@ -12605,7 +12633,7 @@ var IA=(function(){
   try{var c=JSON.parse(localStorage.getItem(K)||"null");if(c&&c.v&&typeof c.v==="object")d=c;}catch(e){}
   function did(){var x="";try{x=localStorage.getItem("ac_did")||"";if(!x){x="d"+Date.now().toString(36)+Math.random().toString(36).slice(2,8);localStorage.setItem("ac_did",x);}}catch(e){}return x;}
   function play(){try{return window.YIRI_PLAY===true||localStorage.getItem("yiri_play")==="1";}catch(e){return window.YIRI_PLAY===true;}}
-  function free(k){return play()&&/^(scan|ocr|bg|corr[1-4]?|corr_essai)$/.test(String(k));}
+  function free(k){return play()&&/^(scan|ocr|bg|pdf|corr[1-4]?|corr_essai)$/.test(String(k));}
   function runFree(L,cb){ /* L : [{kind,payload}] ; une seule publicité, puis chaque appel part avec « play » (gratuit, limité par jour) */
     var res=[],i=0;ad(function(){(function next(){if(i>=L.length){cb(null,res);return;}var x=L[i];exec(x.kind,Object.assign({},x.payload,{play:true}),function(e,j){if(e){cb(e,res);return;}res.push(j);i++;next();});})();});}
   /* Publicité récompensée (AdMob) : active seulement dans la version Play, quand le module et l'identifiant de bloc sont présents. Sinon : aucune publicité, le scan gratuit passe directement. */
@@ -12815,7 +12843,7 @@ var IA=(function(){
     if(!(v>0))return '<div class="card" style="padding:12px;margin:10px 0;border-left:4px solid #f59e0b"><b>'+esc(TT("Tu n'as plus de crédit."))+'</b><div class="hint" style="margin-top:4px">'+esc(TT("Choisis une offre ci-dessous pour continuer à utiliser Yiri Assist."))+'</div></div>';
     var L=canList(v);return '<div class="card" style="padding:12px;margin:10px 0;border-left:4px solid var(--ac)"><b>'+esc(TT("Avec tes crédits, tu peux faire :"))+'</b><div style="margin-top:6px;line-height:1.7">'+(L.length?L.map(function(x){return '• '+esc(x);}).join("<br>"):esc(TT("Recharge pour profiter des services Yiri Assist.")))+'</div></div>';}
   /* v485 : remboursement automatique quand le résultat d'un appel payant n'arrive pas (coupure, image illisible) */
-  var LONGK={bg:1,scan:1,studio:1,studio_ia:1,costume:1,affiche_ia:1,retouche:1,fond:1,logo:1};
+  var LONGK={bg:1,scan:1,pdf:1,studio:1,studio_ia:1,costume:1,affiche_ia:1,retouche:1,fond:1,logo:1};
   function newRid(){var a=new Uint8Array(12),i;try{crypto.getRandomValues(a);}catch(e){for(i=0;i<12;i++)a[i]=Math.random()*256|0;}return Array.prototype.map.call(a,function(x){return ("0"+x.toString(16)).slice(-2);}).join("");}
   function imgOk(j,cb){if(!j||!j.image){cb(true);return;}var done=false,im=new Image(),t=setTimeout(function(){if(!done){done=true;cb(true);}},15000);
     im.onload=function(){if(done)return;done=true;clearTimeout(t);cb(im.width>0&&im.height>0);};im.onerror=function(){if(done)return;done=true;clearTimeout(t);cb(false);};
@@ -12835,7 +12863,7 @@ var IA=(function(){
     if(!navigator.onLine){toast(String(kind).indexOf("app_")===0?"Ce service payant demande une connexion internet.":"Yiri Assist demande une connexion internet.");return;}
     if(kind==="voix"&&!age18()){ageGate(function(){call(kind,payload,cb);});return;}
     if(free(kind)){toast(TT("Yiri Assist travaille… (gratuit)"));runFree([{kind:kind,payload:payload}],function(e,r){cb(e,r&&r[0]);});return;}
-    var cost=price(kind),names={studio:"créer ton portrait studio",text:"écrire des textes",app:"exporter ton document",bg:"traiter la photo",voix:"générer la voix off",clip:"créer le clip",fond:"créer un fond d'affiche",ocr:"lire le texte de l'image",corr:"corriger ton document",style:"améliorer le style",corr_essai:"essai de correction"};
+    var cost=price(kind),names={pdf:"convertir ton document en PDF",scan:"scanner ta page en HD",studio:"créer ton portrait studio",text:"écrire des textes",app:"exporter ton document",bg:"traiter la photo",voix:"générer la voix off",clip:"créer le clip",fond:"créer un fond d'affiche",ocr:"lire le texte de l'image",corr:"corriger ton document",style:"améliorer le style",corr_essai:"essai de correction"};
     var o=modal('<h2 style="margin-top:0">✨ Yiri Assist</h2><div id="ia_c">Cette action ('+(names[kind]||names.app)+') coûte <b>'+cost+' crédit'+(cost>1?'s':'')+'</b>.</div><div class="hint" id="ia_b">Vérification de ton solde…</div><div id="ia_es"></div><div id="ia_rd" style="display:none">'+CODEHTML+'</div><div class="row" style="margin-top:10px"><button class="btn sec" id="ia_no">Annuler</button><button class="btn" id="ia_ok" disabled>Confirmer</button></div>');
     o.querySelector("#ia_no").onclick=function(){o.remove();try{onCancel&&onCancel();}catch(e){}};
     function upd(v){var b=o.querySelector("#ia_b"),ok=o.querySelector("#ia_ok");if(v==null){b.textContent="Solde indisponible : vérifie ta connexion.";return;}

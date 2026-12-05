@@ -258,7 +258,7 @@ function addSv(o){SV[o.id]=o;ORDER.push(o.id);}
 /* v334 : interrupteur et prix par service, réglés dans l'application administrateur (prix "off_<id>" = fermé, "app_<id>" = crédits pour exporter) */
 var PAYD={};
 /* v445 : Portrait studio retiré de l'application (demande du propriétaire) */
-function svOff(id){if(id==="studio"){try{return !IA.live("studio");}catch(e){return true;}}try{return IA.price("off_"+id)>0;}catch(e){return false;}}
+function svOff(id){if(id==="studio"){try{return !(IA.live("studio")||IA.live("studio_ia"));}catch(e){return true;}}try{return IA.price("off_"+id)>0;}catch(e){return false;}}
 function svPay(id,go){try{var k="app_"+id;if(!IA.price(k)||!IA.live(k)||PAYD[id]){go();return;}IA.call(k,{},function(er){if(er){toast(uErr(er));return;}PAYD[id]=1;go();});}catch(e){go();}}
 var F_POSTER=function(titreD,sousD,detD,entL,entB){return [
  {k:"sous",l:"Texte d'introduction",t:"text",d:sousD},
@@ -1030,7 +1030,7 @@ function brandVal(b){
 var SET_DEF={fxMig:0,theme:"auto",ts:100,q:93,wm:false,wmt:"Créé avec YiriDesign",devise:"FCFA",mention:"",ind:"226",tpl:0,fmt:"A4",fit:"contain",vmode:"ad",vfmt:"v",vdur:4,vfx:"zoom",vend:true,vfps:30,vres:720,vtr:0.55,vvol:90,vbr:"auto",vwake:true,marge:0,wmpos:"bas",wmop:35,cols:2,hide:[],datefmt:"num",invPre:"",invNext:1,autosave:true,pin:"",perf:"auto"};var SET=(function(){var o={},sv=lsGet("ac_set",{}),k;for(k in SET_DEF)o[k]=SET_DEF[k];if(sv&&typeof sv==="object")for(k in sv)o[k]=sv[k];return o;})();
 SET.hide=SET.hide||[];if(SET.vfps==null){SET.vfps=30;SET.vres=720;SET.vtr=0.55;SET.vvol=90;SET.vbr="auto";SET.vwake=true;SET.marge=0;SET.wmpos="bas";SET.wmop=35;SET.cols=2;SET.datefmt="num";SET.invPre="";SET.invNext=1;SET.autosave=true;SET.pin="";SET.vmode="ad";SET.vfmt="v";SET.vdur=4;SET.vfx="zoom";SET.vend=true;}
 var UIIMG={st:0,q:[]};function uiImg(cb){if(window.UI_IMG){cb();return;}UIIMG.q.push(cb);if(UIIMG.st)return;UIIMG.st=1;var sc=document.createElement("script");sc.src="ui-img.js?v="+(window.VER||0);sc.onload=function(){var q=UIIMG.q;UIIMG.q=[];q.forEach(function(f){try{f();}catch(e){}});};sc.onerror=function(){UIIMG.st=0;UIIMG.q=[];};document.head.appendChild(sc);}
-var VER=483;function verTxt(){return Math.floor(VER/100)+"."+(VER-380)+".0";}window.addEventListener('online',function(){document.body.classList.remove('off');});window.addEventListener('offline',function(){document.body.classList.add('off');});if(!navigator.onLine)document.addEventListener('DOMContentLoaded',function(){document.body.classList.add('off');});var BACK=null;var CP=0,XP="img";
+var VER=484;function verTxt(){return Math.floor(VER/100)+"."+(VER-380)+".0";}window.addEventListener('online',function(){document.body.classList.remove('off');});window.addEventListener('offline',function(){document.body.classList.add('off');});if(!navigator.onLine)document.addEventListener('DOMContentLoaded',function(){document.body.classList.add('off');});var BACK=null;var CP=0,XP="img";
 function saveSet(){lsSet("ac_set",SET);}
 /* Retour au style simple : les brouillons enregistrés en ambiance « Stylé » repassent une fois en « Sobre » */
 (function(){try{if(SET.fxMig!==29){Object.keys(localStorage).filter(function(k){return k.indexOf("ac_d_")===0;}).forEach(function(k){var o=JSON.parse(localStorage.getItem(k));if(o&&o._st&&(o._st.fx===1||o._st.fx===0)){o._st.fx=3;localStorage.setItem(k,JSON.stringify(o));}});SET.fxMig=29;saveSet();}}catch(e){}})();
@@ -10693,7 +10693,7 @@ var SUITQ={tete:[["Homme costume","homme d'affaires portrait costume"],["Femme t
 function idpCr(n){n=+n||0;return n?n+" "+TT(n>1?"crédits":"crédit"):TT("gratuit");}
 function idpTiers(){var t=[["free","📱 "+TT("Gratuit"),TT("Fait dans l'application, sans crédit.")]],lb=false,li=false;try{lb=!!IA.live("bg");li=!!IA.live("costume");}catch(e){}
   if(lb)t.push(["srv","🎯 "+TT("Détourage HD"),TT("Moteur de détourage professionnel, net autour des cheveux.")+" · "+idpCr(IA.price("bg"))]);
-  if(li)t.push(["ia","✨ Yiri Assist",TT("Fond refait par l'IA, le plus naturel.")+" · "+idpCr(IA.price("costume"))]);return t;}
+  if(li)t.push(["ia","✨ Yiri Assist",TT("Fond refait par l'IA, le plus naturel.")+" "+TT("Costume possible (galerie, Pixabay).")+" · "+idpCr(IA.price("costume"))]);return t;}
 function idpTier(){var t=idpTiers().map(function(x){return x[0];});return t.indexOf(IDP.tier)>=0?IDP.tier:"free";}
 function idpTierHtml(){var T=idpTiers(),cur=idpTier(),lab;
   if(cur==="ia")lab="✨ "+TT("Faire ma photo avec Yiri Assist")+" ("+idpCr(IA.price("costume"))+")";
@@ -10705,6 +10705,12 @@ function idpTierGo(){var t=idpTier();
   if(t==="ia"){idpSuitRun({fondOnly:true});return;}
   if(t==="srv"){if(!IA.live("bg")){IA.wallet&&IA.wallet();return;}idpOnline(null,"photoroom");return;}
   idpOnline(null,SET.idpEco?"fast":"free");}
+/* petite bulle d'information qui disparaît seule */
+function yTip(ic,t,ms){try{var o=document.getElementById("ytip");if(o)o.remove();var e=document.createElement("div");e.id="ytip";e.setAttribute("role","status");
+  e.style.cssText="position:fixed;left:14px;right:14px;top:calc(var(--hh,56px) + 10px);z-index:91;background:var(--card);color:var(--tx);border:1px solid var(--bd);border-left:5px solid var(--ac);border-radius:14px;padding:12px 14px;box-shadow:0 8px 24px rgba(0,0,0,.18);display:flex;gap:10px;align-items:center;transition:opacity .4s,transform .4s;opacity:0;transform:translateY(-8px)";
+  e.innerHTML='<span style="font-size:22px">'+ic+'</span><span style="flex:1;font-size:15px;line-height:1.35">'+esc(t)+'</span>';document.body.appendChild(e);
+  requestAnimationFrame(function(){e.style.opacity="1";e.style.transform="none";});e.onclick=function(){e.remove();};
+  setTimeout(function(){e.style.opacity="0";e.style.transform="translateY(-8px)";setTimeout(function(){e.remove();},450);},ms||5000);}catch(_){}}
 function hexRgb(h){h=String(h||"#ffffff").replace("#","");if(h.length===3)h=h.replace(/(.)/g,"$1$1");return [parseInt(h.substr(0,2),16)||0,parseInt(h.substr(2,2),16)||0,parseInt(h.substr(4,2),16)||0];}
 function idpSuitRun(opt){opt=opt||{};IDP.suitOn=false;var g=idpGeom(),H=900,W=Math.round(H*g.w/g.h),FO=!!opt.fondOnly,SF=FO||idpTier()==="ia",O;
   /* option fond par Yiri Assist : on envoie la photo avec son fond d'origine, l'IA pose la couleur choisie */
@@ -11346,10 +11352,11 @@ function stuSwatches(){var o="";STORD.forEach(function(id){var d=STBG[id];o+='<b
 function stuSw(){Array.prototype.forEach.call(document.querySelectorAll("#stu_sw canvas"),function(cv){var id=cv.getAttribute("data-sw");stuBg(cv.getContext("2d"),68,68,id);});}
 function stuBody(){
   var b=document.getElementById("stu_body");if(!b)return;
-  if(!STU.src){b.innerHTML='<div class="hint">'+esc(TT("Ajoute une photo de face, bien éclairée : l'application retire le fond et place la personne sur le fond de studio choisi."))+'</div>';return;}
-  if(!STU.cut&&!STU.busy){var c0=STU.src,k0=Math.min(1,520/Math.max(c0.width,c0.height));b.innerHTML='<canvas id="stu_o" width="'+Math.round(c0.width*k0)+'" height="'+Math.round(c0.height*k0)+'" style="width:100%;max-width:420px;display:block;margin:10px auto;border-radius:12px"></canvas><button class="btn full" id="stu_mk" style="margin-top:6px">✨ '+esc(TT("Créer mon portrait studio"))+'</button><div class="hint" style="text-align:center">'+esc(TT("Le prix est affiché avant de confirmer. Changer de fond ensuite est illimité."))+'</div>';var o0=document.getElementById("stu_o");o0.getContext("2d").drawImage(c0,0,0,o0.width,o0.height);document.getElementById("stu_mk").onclick=function(){stuCut(STU.src);};return;}
+  if(!STU.src){b.innerHTML=stuModeHtml()+'<div class="hint">'+esc(TT(stuMode()==="ia"?"Ajoute une photo de toi : Yiri Assist te photographie dans un vrai studio, avec la lumière, les ombres et le matériel.":"Ajoute une photo de face, bien éclairée : l'application retire le fond et place la personne sur le fond de studio choisi."))+'</div>';stuModeBind();return;}
+  var stuT=stuModeHtml();if(stuMode()==="ia"){stuIABody(b,stuT);return;}
+  if(!STU.cut&&!STU.busy){var c0=STU.src,k0=Math.min(1,520/Math.max(c0.width,c0.height));b.innerHTML=stuT+'<canvas id="stu_o" width="'+Math.round(c0.width*k0)+'" height="'+Math.round(c0.height*k0)+'" style="width:100%;max-width:420px;display:block;margin:10px auto;border-radius:12px"></canvas><button class="btn full" id="stu_mk" style="margin-top:6px">✨ '+esc(TT("Créer mon portrait studio"))+'</button><div class="hint" style="text-align:center">'+esc(TT("Le prix est affiché avant de confirmer. Changer de fond ensuite est illimité."))+'</div>';var o0=document.getElementById("stu_o");o0.getContext("2d").drawImage(c0,0,0,o0.width,o0.height);document.getElementById("stu_mk").onclick=function(){stuCut(STU.src);};stuModeBind();return;}
   function seg(id,o,cur){return '<div class="seg" id="'+id+'">'+o.map(function(q){return '<button data-v="'+q[0]+'"'+(String(q[0])===String(cur)?' class="on"':'')+'>'+esc(TT(q[1]))+'</button>';}).join("")+'</div>';}
-  b.innerHTML='<canvas id="stu_cv" style="width:100%;max-width:420px;display:block;margin:10px auto;border-radius:12px;touch-action:none;background:#222"></canvas>'
+  b.innerHTML=stuT+'<canvas id="stu_cv" style="width:100%;max-width:420px;display:block;margin:10px auto;border-radius:12px;touch-action:none;background:#222"></canvas>'
    +'<div class="hint" id="stu_st" style="text-align:center">'+esc(STU.busy?TT("Détourage de la personne…"):(STU.cut?TT("Fais glisser la personne avec le doigt pour la déplacer."):TT("Le détourage n'a pas abouti.")))+'</div>'
    
    +'<label>'+esc(TT("Choisis un fond"))+'</label><div id="stu_sw" style="display:flex;gap:8px;overflow-x:auto;padding:4px 0 8px">'+stuSwatches()+'</div>'
@@ -11358,10 +11365,9 @@ function stuBody(){
    +'<div id="stu_colw" style="display:'+(STU.bg==="mine"?'block':'none')+'"><label>'+esc(TT("Ma couleur"))+'</label><input type="color" id="stu_col" value="'+STU.col+'" style="width:100%;height:44px"></div>'
    +'<label>'+esc(TT("Taille"))+'</label><input type="range" id="stu_z" min="60" max="160" value="'+Math.round(STU.zoom*100)+'">'
    +'<label>'+esc(TT("Position (haut / bas)"))+'</label><input type="range" id="stu_y" min="-30" max="30" value="'+Math.round(-STU.oy*100)+'">'
-   +'<div class="hint" style="margin-top:12px">'+esc(TT("Studio pro (lumière et ombre réalistes) : bientôt disponible."))+'</div>'
    +'<label>'+esc(TT("Format"))+'</label>'+seg("stu_f",[["p","Portrait (4:5)"],["s","Carré"],["h","Story (9:16)"]],STU.fmt)
    +'<button class="btn full" id="stu_go" style="margin-top:14px">📲 '+esc(TT("Enregistrer / Partager"))+'</button><button class="btn sec full" id="stu_dl" style="margin-top:8px">⬇ '+esc(TT("Télécharger"))+'</button>';
-  stuSw();stuPrev();
+  stuSw();stuPrev();stuModeBind();
   var cv=document.getElementById("stu_cv"),drag=null;
   cv.onpointerdown=function(e){drag={x:e.clientX,y:e.clientY,ox:STU.ox,oy:STU.oy};try{cv.setPointerCapture(e.pointerId);}catch(_){}};
   cv.onpointermove=function(e){if(!drag)return;var r=cv.getBoundingClientRect();STU.ox=Math.max(-0.5,Math.min(0.5,drag.ox+(e.clientX-drag.x)/r.width));STU.oy=Math.max(-0.3,Math.min(0.3,drag.oy-(e.clientY-drag.y)/r.height));var y=document.getElementById("stu_y");if(y)y.value=Math.round(-STU.oy*100);stuPrev();};
@@ -11397,12 +11403,51 @@ function stuCut(c){
       stuBody();});
   },function(){STU.busy=false;stuBody();});
 }
+/* ===== v483 : Portrait studio — bascule « Montage photo » / « Vrai studio » (Yiri Assist, Gemini) ===== */
+var STIA=[["gris","🎞","Studio gris pro"],["blanc","⚪","Studio blanc lumineux"],["noir","⚫","Studio noir dramatique"],["couleur","🎨","Studio couleur mode"],["bureau","💼","Portrait d'entreprise"],["plateau","💡","Plateau avec matériel"],["dore","✨","Lumières dorées"],["nature","🌅","Extérieur golden hour"]];
+function stuModes(){var m=[];try{if(IA.live("studio"))m.push("photo");if(IA.live("studio_ia"))m.push("ia");}catch(e){}return m;}
+function stuMode(){var m=stuModes();return m.indexOf(STU.mode)>=0?STU.mode:(m[0]||"photo");}
+function stuModeHtml(){var m=stuModes();if(m.length<2)return "";var cur=stuMode();
+  return '<div class="seg" id="stu_md" style="margin:4px 0 8px">'+[["photo","📷 "+TT("Montage photo")],["ia","✨ "+TT("Vrai studio (Yiri Assist)")]].map(function(q){return '<button data-v="'+q[0]+'"'+(q[0]===cur?' class="on"':'')+'>'+esc(q[1])+'</button>';}).join("")+'</div>'
+   +'<div class="hint" style="margin:0 0 8px">'+esc(TT(cur==="ia"?"Vrai studio : l'IA refait toute la photo comme dans un studio professionnel (lumière, ombres, matériel). Ton visage reste le même.":"Montage photo : ta photo détourée, posée sur le fond de ton choix. Changer de fond ensuite est illimité."))+'</div>';}
+function stuModeBind(){var md=document.getElementById("stu_md");if(md)md.onclick=function(e){var v=e.target&&e.target.getAttribute&&e.target.getAttribute("data-v");if(!v||STU.iaBusy)return;STU.mode=v;stuBody();};}
+function stuIABody(b,stuT){var pr=0;try{pr=IA.price("studio_ia");}catch(e){}var amb=STU.amb||"gris",fm=STU.iaFmt||"portrait",res=STU.iaRes;
+  var src=res||STU.src,k0=Math.min(1,520/Math.max(src.width,src.height));
+  b.innerHTML=stuT+'<canvas id="stu_ia" width="'+Math.round(src.width*k0)+'" height="'+Math.round(src.height*k0)+'" style="width:100%;max-width:420px;display:block;margin:10px auto;border-radius:12px"></canvas>'
+   +'<div class="hint" id="stu_ist" style="text-align:center">'+esc(STU.iaBusy?TT("Yiri Assist installe le studio…"):(res?TT("Ton vrai portrait studio est prêt."):""))+'</div>'
+   +(res?'<button class="btn full" id="stu_igo" style="margin-top:8px">📲 '+esc(TT("Enregistrer / Partager"))+'</button><button class="btn sec full" id="stu_idl" style="margin-top:8px">⬇ '+esc(TT("Télécharger"))+'</button><button class="btn sec full" id="stu_iorig" style="margin-top:8px">↩ '+esc(TT("Revenir à ma photo"))+'</button>':'')
+   +'<label>'+esc(TT("Ambiance du studio"))+'</label><div style="display:grid;grid-template-columns:1fr 1fr;gap:6px">'+STIA.map(function(a){var on=a[0]===amb;return '<button data-amb="'+a[0]+'" style="text-align:left;padding:10px;border-radius:12px;border:2px solid '+(on?'var(--ac)':'var(--bd)')+';background:'+(on?'color-mix(in srgb,var(--ac) 10%,var(--card))':'var(--card)')+';color:inherit;font:inherit;font-size:14px">'+a[1]+' '+esc(TT(a[2]))+'</button>';}).join("")+'</div>'
+   +'<label>'+esc(TT("Format"))+'</label><div class="seg" id="stu_ifm">'+[["portrait","Portrait (4:5)"],["carre","Carré"],["story","Story (9:16)"]].map(function(q){return '<button data-v="'+q[0]+'"'+(q[0]===fm?' class="on"':'')+'>'+esc(TT(q[1]))+'</button>';}).join("")+'</div>'
+   +'<button class="btn full" id="stu_imk" style="margin-top:12px"'+(STU.iaBusy?' disabled':'')+'>✨ '+esc(TT(res?"Refaire avec cette ambiance":"Créer mon vrai portrait studio"))+(pr?' ('+pr+' '+esc(TT(pr>1?"crédits":"crédit"))+')':'')+'</button>'
+   +'<div class="hint" style="text-align:center">'+esc(TT("Le crédit n'est retiré que si le portrait est prêt."))+'</div>';
+  var cv=document.getElementById("stu_ia");cv.getContext("2d").drawImage(src,0,0,cv.width,cv.height);
+  stuModeBind();
+  Array.prototype.forEach.call(b.querySelectorAll("[data-amb]"),function(q){q.onclick=function(){if(STU.iaBusy)return;STU.amb=q.getAttribute("data-amb");stuBody();};});
+  var fmb=document.getElementById("stu_ifm");fmb.onclick=function(e){var v=e.target&&e.target.getAttribute&&e.target.getAttribute("data-v");if(!v||STU.iaBusy)return;STU.iaFmt=v;stuBody();};
+  document.getElementById("stu_imk").onclick=stuIAGo;
+  function out(cb){var c=mk(res.width,res.height),x=c.getContext("2d");x.drawImage(res,0,0);
+    if(SET.wm&&SET.wmt){var tx=wmFull(),sz=Math.max(12,Math.round(Math.min(c.width,c.height)*0.025));x.save();x.font="bold "+sz+"px Arial,sans-serif";x.textAlign="right";x.fillStyle="rgba(255,255,255,.75)";x.shadowColor="rgba(0,0,0,.6)";x.shadowBlur=4;x.fillText(tx,c.width-sz,c.height-sz);x.restore();}
+    c.toBlob(function(bl){if(!bl){toast("Image impossible à préparer");return;}cb(bl);},"image/jpeg",0.93);}
+  if(res){document.getElementById("stu_igo").onclick=function(){out(function(bl){yiriSend(bl,"portrait-studio-yiridesign.jpg","image/jpeg");});};
+    document.getElementById("stu_idl").onclick=function(){out(function(bl){dl(bl,"portrait-studio-yiridesign.jpg");toast(TT("Image enregistrée"));});};
+    document.getElementById("stu_iorig").onclick=function(){STU.iaRes=null;stuBody();};}}
+function stuIAGo(){if(STU.iaBusy||!STU.src)return;
+  if(!(window.IA&&IA.live("studio_ia"))){toast(TT("Ce service est momentanément fermé."));return;}
+  if(!navigator.onLine){toast(TT("Ce service payant demande une connexion internet."));return;}
+  STU.iaBusy=true;var t0=Date.now();stuBody();
+  var tm=setInterval(function(){var e=document.getElementById("stu_ist");if(!STU.iaBusy){clearInterval(tm);return;}if(e)e.textContent=TT("Yiri Assist installe le studio…")+" "+Math.round((Date.now()-t0)/1000)+" s";},1000);
+  IA.call("studio_ia",{image:iaShrink(STU.src,1280),ambiance:STU.amb||"gris",format:STU.iaFmt||"portrait"},function(er,r){
+    if(er||!r||!r.image){STU.iaBusy=false;clearInterval(tm);toast(typeof er==="string"?er:TT("Le portrait n'a pas pu être créé. Aucun crédit retiré."));stuBody();return;}
+    iaLoadImg(r.image,r.mime||"image/png",function(o){STU.iaBusy=false;clearInterval(tm);
+      if(!o){toast(TT("Le portrait n'a pas pu être créé. Aucun crédit retiré."));stuBody();return;}
+      var c=mk(o.width,o.height);c.getContext("2d").drawImage(o,0,0);STU.iaRes=c;try{pfLog("stu_ia",Math.round((Date.now()-t0)/100)/10+"s");}catch(e){}stuBody();});
+  },function(){STU.iaBusy=false;clearInterval(tm);stuBody();});}
 function stuScreen(){
   screen("Portrait studio",null);BACK=function(){BACK=null;home();};
   app.innerHTML='<button class="btn full" id="stu_cam" style="margin:0 0 8px">📷 '+esc(TT("Photographier"))+'</button><button class="btn full" id="stu_gal" style="margin:0 0 8px;background:#7c3aed">🖼 '+esc(TT("Choisir une photo"))+'</button><input type="file" accept="image/*" capture="user" id="stu_fc" style="display:none"><input type="file" accept="image/*" id="stu_fg" style="display:none"><div id="stu_body"></div>';
   function pick(f){if(!f)return;toast(TT("Préparation de la photo…"));scnLoad(f,function(c){if(!c){toast("Photo illisible");return;}
     var M=1400,r=Math.min(1,M/Math.max(c.width,c.height));if(r<1){var c2=mk(Math.round(c.width*r),Math.round(c.height*r));c2.getContext("2d").drawImage(c,0,0,c2.width,c2.height);c=c2;}
-    try{c=idpTrim(c)||c;}catch(e){}STU.src=c;STU.cut=null;STU.bb=null;STU.zoom=1;STU.ox=0;STU.oy=0;STU.busy=false;stuBody();},1400);}
+    try{c=idpTrim(c)||c;}catch(e){}STU.src=c;STU.cut=null;STU.bb=null;STU.zoom=1;STU.ox=0;STU.oy=0;STU.busy=false;STU.iaRes=null;stuBody();},1400);}
   document.getElementById("stu_cam").onclick=function(){camLive({facing:"user",guide:"face",msg:TT("Place ton visage dans l'ovale, regarde l'objectif.")},function(f){pick(f[0]);},function(){document.getElementById("stu_fc").click();});};
   document.getElementById("stu_gal").onclick=function(){document.getElementById("stu_fg").click();};
   document.getElementById("stu_fc").onchange=function(){pick(this.files[0]);this.value="";};document.getElementById("stu_fg").onchange=function(){pick(this.files[0]);this.value="";};
@@ -11498,7 +11543,7 @@ function idpBody(){
     if(IDP.cutOn){IDP.cutOn=false;idpBody();return;}
     if(IDP.cut){IDP.cutOn=true;idpBody();return;}
     idpTierGo();};
-  Array.prototype.forEach.call(document.querySelectorAll("[data-tier]"),function(bt){bt.onclick=function(){IDP.tier=bt.getAttribute("data-tier");idpBody();};});
+  Array.prototype.forEach.call(document.querySelectorAll("[data-tier]"),function(bt){bt.onclick=function(){var was=idpTier();IDP.tier=bt.getAttribute("data-tier");idpBody();if(IDP.tier==="ia"&&was!=="ia")yTip("👔",TT("Yiri Assist peut aussi te mettre en costume : choisis une tenue dans ta galerie ou dans les photos gratuites (Pixabay), dans « Costume » plus bas."),6000);};});
   var itg=$("ip_tgo");if(itg)itg.onclick=idpTierGo;
   var fnb=$("ip_fine");if(false&&fnb){fnb.checked=!!SET.idpFine;fnb.onchange=function(){SET.idpFine=this.checked;saveSet();AIPIPE=null;toast(TT("Si le modèle fin n'est pas installé, l'application garde le détourage habituel."));};}
   

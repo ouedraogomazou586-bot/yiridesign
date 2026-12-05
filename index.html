@@ -1030,7 +1030,7 @@ function brandVal(b){
 var SET_DEF={fxMig:0,theme:"auto",ts:100,q:93,wm:false,wmt:"Créé avec YiriDesign",devise:"FCFA",mention:"",ind:"226",tpl:0,fmt:"A4",fit:"contain",vmode:"ad",vfmt:"v",vdur:4,vfx:"zoom",vend:true,vfps:30,vres:720,vtr:0.55,vvol:90,vbr:"auto",vwake:true,marge:0,wmpos:"bas",wmop:35,cols:2,hide:[],datefmt:"num",invPre:"",invNext:1,autosave:true,pin:"",perf:"auto"};var SET=(function(){var o={},sv=lsGet("ac_set",{}),k;for(k in SET_DEF)o[k]=SET_DEF[k];if(sv&&typeof sv==="object")for(k in sv)o[k]=sv[k];return o;})();
 SET.hide=SET.hide||[];if(SET.vfps==null){SET.vfps=30;SET.vres=720;SET.vtr=0.55;SET.vvol=90;SET.vbr="auto";SET.vwake=true;SET.marge=0;SET.wmpos="bas";SET.wmop=35;SET.cols=2;SET.datefmt="num";SET.invPre="";SET.invNext=1;SET.autosave=true;SET.pin="";SET.vmode="ad";SET.vfmt="v";SET.vdur=4;SET.vfx="zoom";SET.vend=true;}
 var UIIMG={st:0,q:[]};function uiImg(cb){if(window.UI_IMG){cb();return;}UIIMG.q.push(cb);if(UIIMG.st)return;UIIMG.st=1;var sc=document.createElement("script");sc.src="ui-img.js?v="+(window.VER||0);sc.onload=function(){var q=UIIMG.q;UIIMG.q=[];q.forEach(function(f){try{f();}catch(e){}});};sc.onerror=function(){UIIMG.st=0;UIIMG.q=[];};document.head.appendChild(sc);}
-var VER=488;function verTxt(){return Math.floor(VER/100)+"."+(VER-380)+".0";}window.addEventListener('online',function(){document.body.classList.remove('off');});window.addEventListener('offline',function(){document.body.classList.add('off');});if(!navigator.onLine)document.addEventListener('DOMContentLoaded',function(){document.body.classList.add('off');});var BACK=null;var CP=0,XP="img";
+var VER=489;function verTxt(){return Math.floor(VER/100)+"."+(VER-380)+".0";}window.addEventListener('online',function(){document.body.classList.remove('off');});window.addEventListener('offline',function(){document.body.classList.add('off');});if(!navigator.onLine)document.addEventListener('DOMContentLoaded',function(){document.body.classList.add('off');});var BACK=null;var CP=0,XP="img";
 function saveSet(){lsSet("ac_set",SET);}
 /* Retour au style simple : les brouillons enregistrés en ambiance « Stylé » repassent une fois en « Sobre » */
 (function(){try{if(SET.fxMig!==29){Object.keys(localStorage).filter(function(k){return k.indexOf("ac_d_")===0;}).forEach(function(k){var o=JSON.parse(localStorage.getItem(k));if(o&&o._st&&(o._st.fx===1||o._st.fx===0)){o._st.fx=3;localStorage.setItem(k,JSON.stringify(o));}});SET.fxMig=29;saveSet();}}catch(e){}})();
@@ -10283,14 +10283,12 @@ function scnEdit(idx,fromCam,mode0){
     if(!IA.live("scan")){toast(TT("Le Scanner HD n'est pas disponible pour le moment."));return;}
     if(!navigator.onLine){toast(TT("Pas de connexion internet : le Scanner HD exige internet."));return;}
     var n=IA.price("scan"),gr=IA.free("scan");
-    if(!W._adOk&&!confirm(TT("Scanner HD : cette page sera envoyée à Yiri Assist pour être redressée, nettoyée et lue.")+" "+(gr?TT("Gratuit : 5 par jour"):TT("Coût :")+" "+n+" "+TT("crédits"))+". "+TT("N'envoie pas de document confidentiel (carte d'identité, santé, banque). Continuer ?")))return;
-    if(gr&&IA.adOn()&&!W._adOk){IA.ad(function(ok){if(ok){W._adOk=true;hdRun();}});return;}
-    W._adOk=false;
+    if(!confirm(TT("Scanner HD : cette page sera envoyée à Yiri Assist pour être redressée, nettoyée et lue.")+" "+(gr?TT("Gratuit : 5 par jour"):TT("Coût :")+" "+n+" "+TT("crédits"))+". "+TT("N'envoie pas de document confidentiel (carte d'identité, santé, banque). Continuer ?")))return;
     var Wd=W.src.width,Hd=W.src.height,q=W.q.map(function(a){return {x:a.x/Wd,y:a.y/Hd};}),man=!!(W.qman||p.qman),fl=W.flt,br=W.br,ct=W.ct,th=W.th,sh=W.sh;
     var rendu=fl==="bw"?"nb":(fl==="gray"?"gris":"couleur"),lang=(window.I18N&&I18N.cur&&I18N.cur())||"fr",img=iaShrink(W.src,2400);
     toast(TT("Scanner HD en cours… (jusqu'à 1 minute)"));
     var b0=ov.querySelector('[data-t="hd"]');if(b0)b0.disabled=true;
-    (gr?IA.exec:IA.call)("scan",gr?{image:img,q:q,redetect:!man,rendu:rendu,lang:lang,play:true}:{image:img,q:q,redetect:!man,rendu:rendu,lang:lang},function(er,r){
+    IA.call("scan",{image:img,q:q,redetect:!man,rendu:rendu,lang:lang},function(er,r){
       if(b0)b0.disabled=false;
       if(er){toast(uErr(er));return;}
       if(!r||!r.image){toast(TT("Le Scanner HD n'a pas abouti."));return;}
@@ -12607,7 +12605,9 @@ var IA=(function(){
   try{var c=JSON.parse(localStorage.getItem(K)||"null");if(c&&c.v&&typeof c.v==="object")d=c;}catch(e){}
   function did(){var x="";try{x=localStorage.getItem("ac_did")||"";if(!x){x="d"+Date.now().toString(36)+Math.random().toString(36).slice(2,8);localStorage.setItem("ac_did",x);}}catch(e){}return x;}
   function play(){try{return window.YIRI_PLAY===true||localStorage.getItem("yiri_play")==="1";}catch(e){return window.YIRI_PLAY===true;}}
-  function free(k){return k==="scan"&&play();}
+  function free(k){return play()&&/^(scan|ocr|bg|corr[1-4]?|corr_essai)$/.test(String(k));}
+  function runFree(L,cb){ /* L : [{kind,payload}] ; une seule publicité, puis chaque appel part avec « play » (gratuit, limité par jour) */
+    var res=[],i=0;ad(function(){(function next(){if(i>=L.length){cb(null,res);return;}var x=L[i];exec(x.kind,Object.assign({},x.payload,{play:true}),function(e,j){if(e){cb(e,res);return;}res.push(j);i++;next();});})();});}
   /* Publicité récompensée (AdMob) : active seulement dans la version Play, quand le module et l'identifiant de bloc sont présents. Sinon : aucune publicité, le scan gratuit passe directement. */
   function adPlug(){try{return window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins.AdMob||null;}catch(e){return null;}}
   function adOn(){return play()&&!!window.YIRI_AD_UNIT&&!!adPlug();}
@@ -12834,6 +12834,7 @@ var IA=(function(){
     if(!live(kind)){toast("Ce service Yiri Assist n'est pas disponible pour le moment.");return;}
     if(!navigator.onLine){toast(String(kind).indexOf("app_")===0?"Ce service payant demande une connexion internet.":"Yiri Assist demande une connexion internet.");return;}
     if(kind==="voix"&&!age18()){ageGate(function(){call(kind,payload,cb);});return;}
+    if(free(kind)){toast(TT("Yiri Assist travaille… (gratuit)"));runFree([{kind:kind,payload:payload}],function(e,r){cb(e,r&&r[0]);});return;}
     var cost=price(kind),names={studio:"créer ton portrait studio",text:"écrire des textes",app:"exporter ton document",bg:"traiter la photo",voix:"générer la voix off",clip:"créer le clip",fond:"créer un fond d'affiche",ocr:"lire le texte de l'image",corr:"corriger ton document",style:"améliorer le style",corr_essai:"essai de correction"};
     var o=modal('<h2 style="margin-top:0">✨ Yiri Assist</h2><div id="ia_c">Cette action ('+(names[kind]||names.app)+') coûte <b>'+cost+' crédit'+(cost>1?'s':'')+'</b>.</div><div class="hint" id="ia_b">Vérification de ton solde…</div><div id="ia_es"></div><div id="ia_rd" style="display:none">'+CODEHTML+'</div><div class="row" style="margin-top:10px"><button class="btn sec" id="ia_no">Annuler</button><button class="btn" id="ia_ok" disabled>Confirmer</button></div>');
     o.querySelector("#ia_no").onclick=function(){o.remove();try{onCancel&&onCancel();}catch(e){}};
@@ -12862,6 +12863,7 @@ var IA=(function(){
   function callList(L,title,cb){
     if(!L.length)return;if(L.some(function(x){return !live(x.kind);})){toast("Ce service Yiri Assist n'est pas disponible pour le moment.");return;}
     if(!navigator.onLine){toast("Yiri Assist demande une connexion internet.");return;}
+    if(L.every(function(x){return free(x.kind);})){toast(TT("Yiri Assist travaille… (gratuit)"));runFree(L,cb);return;}
     var n=L.length,cost=L.reduce(function(a,x){return a+price(x.kind);},0);
     var o=modal('<h2 style="margin-top:0">✨ Yiri Assist</h2><div>'+title+' · <b>'+cost+'</b> '+esc(TT(cost>1?"crédits au total":"crédit"))+'.</div><div class="hint" id="ia_b">Vérification de ton solde…</div><div id="ia_es"></div><div id="ia_rd" style="display:none">'+CODEHTML+'</div><div class="row" style="margin-top:10px"><button class="btn sec" id="ia_no">Annuler</button><button class="btn" id="ia_ok" disabled>Confirmer</button></div>');
     o.querySelector("#ia_no").onclick=function(){o.remove();};

@@ -273,9 +273,26 @@ jobs:
           <?xml version="1.0" encoding="utf-8"?>
           <layer-list xmlns:android="http://schemas.android.com/apk/res/android">
               <item><color android:color="#0F766E"/></item>
-              <item android:gravity="center" android:width="120dp" android:height="120dp"><bitmap android:src="@mipmap/ic_launcher" android:gravity="center"/></item>
           </layer-list>
           XML
+          # Android 12+ : l'écran système n'affiche plus l'icône, seulement le fond vert (l'animation de l'app prend le relais)
+          cat > android/app/src/main/res/drawable/vide.xml <<'XML'
+          <?xml version="1.0" encoding="utf-8"?>
+          <shape xmlns:android="http://schemas.android.com/apk/res/android"><solid android:color="#00000000"/><size android:width="1dp" android:height="1dp"/></shape>
+          XML
+          python3 - <<'PY'
+          import re
+          p = "android/app/src/main/res/values/styles.xml"
+          s = open(p, encoding="utf-8").read()
+          m = re.search(r'(<style name="AppTheme.NoActionBarLaunch"[^>]*parent="Theme.SplashScreen"[^>]*>)', s)
+          if m and "windowSplashScreenAnimatedIcon" not in s:
+              s = s.replace(m.group(1), m.group(1) + '\n        <item name="windowSplashScreenBackground">#0F766E</item>\n        <item name="windowSplashScreenAnimatedIcon">@drawable/vide</item>', 1)
+              open(p, "w", encoding="utf-8").write(s)
+              print("écran système sans icône")
+          else:
+              print("styles.xml : thème de démarrage non modifié")
+          print(s)
+          PY
           # versionCode = numéro de fabrication (permet les mises à jour) ; versionName affiché = 1.0.N
           VNAME="1.0.${{ github.run_number }}"
           echo "$VNAME" > /tmp/vname

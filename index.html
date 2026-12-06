@@ -191,7 +191,7 @@ d.addEventListener("click",function(){d.style.animation="yspOut .3s ease-in forw
 d.addEventListener("animationend",function(e){if(e.target===d)end();});setTimeout(end,7600);})();</script>
 <!--SPLASH_END-->
 <div class="err" id="err"></div>
-<header><button id="back" style="display:none">‹ Retour</button><h1 id="ttl">YiriDesign</h1><button id="srchb" aria-label="Rechercher" style="font-size:18px;padding:6px 11px">🔍</button><button id="idb">Mon identité</button><button id="setb" aria-label="Paramètres" style="font-size:18px;padding:6px 11px">⚙</button></header>
+<header><button id="back" style="display:none">‹ Retour</button><h1 id="ttl">YiriDesign</h1><button id="srchb" aria-label="Rechercher" style="font-size:18px;padding:6px 11px">🔍</button><button id="svmb" style="display:none;font-size:15px;padding:6px 10px" aria-label="Menu du service">🏠 Menu</button><button id="idb">Mon identité</button><button id="setb" aria-label="Paramètres" style="font-size:18px;padding:6px 11px">⚙</button></header>
 <main id="app"></main>
 
 <script>
@@ -1030,7 +1030,7 @@ function brandVal(b){
 var SET_DEF={fxMig:0,theme:"auto",ts:100,q:93,wm:false,wmt:"Créé avec YiriDesign",devise:"FCFA",mention:"",ind:"226",tpl:0,fmt:"A4",fit:"contain",vmode:"ad",vfmt:"v",vdur:4,vfx:"zoom",vend:true,vfps:30,vres:720,vtr:0.55,vvol:90,vbr:"auto",vwake:true,marge:0,wmpos:"bas",wmop:35,cols:2,hide:[],datefmt:"num",invPre:"",invNext:1,autosave:true,pin:"",perf:"auto"};var SET=(function(){var o={},sv=lsGet("ac_set",{}),k;for(k in SET_DEF)o[k]=SET_DEF[k];if(sv&&typeof sv==="object")for(k in sv)o[k]=sv[k];return o;})();
 SET.hide=SET.hide||[];if(SET.vfps==null){SET.vfps=30;SET.vres=720;SET.vtr=0.55;SET.vvol=90;SET.vbr="auto";SET.vwake=true;SET.marge=0;SET.wmpos="bas";SET.wmop=35;SET.cols=2;SET.datefmt="num";SET.invPre="";SET.invNext=1;SET.autosave=true;SET.pin="";SET.vmode="ad";SET.vfmt="v";SET.vdur=4;SET.vfx="zoom";SET.vend=true;}
 var UIIMG={st:0,q:[]};function uiImg(cb){if(window.UI_IMG){cb();return;}UIIMG.q.push(cb);if(UIIMG.st)return;UIIMG.st=1;var sc=document.createElement("script");sc.src="ui-img.js?v="+(window.VER||0);sc.onload=function(){var q=UIIMG.q;UIIMG.q=[];q.forEach(function(f){try{f();}catch(e){}});};sc.onerror=function(){UIIMG.st=0;UIIMG.q=[];};document.head.appendChild(sc);}
-var VER=494;function verTxt(){return Math.floor(VER/100)+"."+(VER-380)+".0";}window.addEventListener('online',function(){document.body.classList.remove('off');});window.addEventListener('offline',function(){document.body.classList.add('off');});if(!navigator.onLine)document.addEventListener('DOMContentLoaded',function(){document.body.classList.add('off');});var BACK=null;var CP=0,XP="img";
+var VER=495;function verTxt(){return Math.floor(VER/100)+"."+(VER-380)+".0";}window.addEventListener('online',function(){document.body.classList.remove('off');});window.addEventListener('offline',function(){document.body.classList.add('off');});if(!navigator.onLine)document.addEventListener('DOMContentLoaded',function(){document.body.classList.add('off');});var BACK=null;var CP=0,XP="img";
 function saveSet(){lsSet("ac_set",SET);}
 /* Retour au style simple : les brouillons enregistrés en ambiance « Stylé » repassent une fois en « Sobre » */
 (function(){try{if(SET.fxMig!==29){Object.keys(localStorage).filter(function(k){return k.indexOf("ac_d_")===0;}).forEach(function(k){var o=JSON.parse(localStorage.getItem(k));if(o&&o._st&&(o._st.fx===1||o._st.fx===0)){o._st.fx=3;localStorage.setItem(k,JSON.stringify(o));}});SET.fxMig=29;saveSet();}}catch(e){}})();
@@ -3733,7 +3733,7 @@ function loadDraft(cfg){
 }
 
 /* ============ Vues ============ */
-function screen(t,back){banStop();try{app.classList.remove("stw","noprev","scn","setp");}catch(e){}CUR=null;BACK=back||null;ttl.textContent=t;backB.style.display="";document.body.classList.remove("inhome");document.getElementById("idb").style.display="none";document.getElementById("setb").style.display="none";document.getElementById("srchb").style.display="none";try{window.scrollTo(0,0);app.scrollTop=0;}catch(e){}}
+function screen(t,back){banStop();try{app.classList.remove("stw","noprev","scn","setp");}catch(e){}CUR=null;BACK=back||null;ttl.textContent=t;backB.style.display="";document.body.classList.remove("inhome");try{svmShow();}catch(e){}document.getElementById("idb").style.display="none";document.getElementById("setb").style.display="none";document.getElementById("srchb").style.display="none";try{window.scrollTo(0,0);app.scrollTop=0;}catch(e){}}
 function menuHtml(items){return '<div class="menu">'+items.map(function(m){return '<button class="mi" data-m="'+m[0]+'"><span class="i">'+m[1]+'</span><div><b>'+esc(m[2])+'</b><small>'+esc(m[3])+'</small></div><span class="ar">›</span></button>';}).join("")+'</div>';}
 function menuBind(fn){Array.prototype.forEach.call(app.querySelectorAll(".mi"),function(b){b.onclick=function(){fn(b.getAttribute("data-m"));};});}
 var BANT=null,BI=0;
@@ -3973,7 +3973,7 @@ function evtBind(){var b=evtNext(),g=document.getElementById("evt_go"),x=documen
  g.onclick=function(){clearInterval(window.EVT_T);try{localStorage.setItem(b.ks,String(b.st));localStorage.setItem("yiri_evt_t",String(Date.now()));}catch(e){}pfLog("evt",b.e[0]);evtGo(b.e);};
  x.onclick=function(){try{localStorage.setItem(b.k,"1");}catch(e){}var c=document.getElementById("evt_c");if(c)c.remove();};}
 function home(){try{app.classList.remove("stw","noprev","stepsmode","scn","setp");}catch(e){}
-  try{localStorage.removeItem("ac_last");}catch(e){}banStop();LASTCAT=null;CUR=null;BACK=null;ttl.textContent="YiriDesign";backB.style.display="none";document.body.classList.add("inhome");document.getElementById("idb").style.display="";document.getElementById("setb").style.display="";document.getElementById("srchb").style.display="";try{window.scrollTo(0,0);}catch(e){}
+  try{localStorage.removeItem("ac_last");}catch(e){}banStop();SVCUR=null;try{svmShow();}catch(e){}LASTCAT=null;CUR=null;BACK=null;ttl.textContent="YiriDesign";backB.style.display="none";document.body.classList.add("inhome");document.getElementById("idb").style.display="";document.getElementById("setb").style.display="";document.getElementById("srchb").style.display="";try{window.scrollTo(0,0);}catch(e){}
   var sm=simpleOn(),h=(sm?"":PROMO.html())+(window.REMOTE?REMOTE.html():"")+banHtml()+((sm&&BR.me)?'':'<div class="note" style="margin:0 0 6px;display:flex;justify-content:space-between;align-items:center;gap:8px"><span>Fiche active : <b>'+esc(BR.me?'Moi':'Client')+(BR.nom?' · '+esc(BR.nom):'')+'</b></span><button class="btn sec" id="chg" style="padding:8px 12px">Changer</button></div>');
   var crc="";try{crc=crContHtml();}catch(e){}
   if(!crc){var nd=0;try{nd=myDrafts().length;}catch(e){}nd+=(+lsGet("ac_sgn",0)||0)>0?1:0;if(nd)crc='<button class="btn sec full" id="mycr" style="margin:0 0 10px">📂 Mes créations</button>';}
@@ -4066,6 +4066,20 @@ function openSv(id){
 }
 /* v482 : AFFICHE ULTRA RÉALISTE (Yiri Assist) — l'IA crée l'image, l'application écrit les textes (option : l'IA écrit aussi les textes) */
 var AIA={};
+
+/* v495 : bouton « 🏠 Menu » dans tous les services : revient au menu du service sans quitter le service ni perdre le travail en cours */
+var SVCUR=null,SVROOT=false;
+function svmShow(){var b=document.getElementById("svmb");if(!b)return;var on=!!SVCUR&&!SVROOT&&!document.body.classList.contains("inhome")&&!(SVCUR.k==="ed"&&window.TAB==="c");SVROOT=false;b.style.display=on?"":"none";}
+function svmSet(k,root,cfg){SVCUR={k:k,cfg:cfg||null};SVROOT=!!root;}
+(function(){
+ var W=[["scnHome","scan",1],["scnScreen","scan",0],["idpScreen","idphoto",1],["stuScreen","studio",1],["cvScreen","cv",1],["videoScreen","video",1],["fqScreen","facture",1],["sgTypes","sg",1],["sgForm","sg",0],["sgResults","sg",0],["sgDetail","sg",0]];
+ W.forEach(function(w){var o=window[w[0]];if(typeof o!=="function")return;window[w[0]]=function(){svmSet(w[1],w[2]);var r=o.apply(this,arguments);if(!w[2])try{svmShow();}catch(e){}return r;};});
+ var ed=window.editor;if(typeof ed==="function")window.editor=function(){svmSet("ed",0,CUR);var r=ed.apply(this,arguments);try{svmShow();}catch(e){}return r;};
+ var pn=window.pane;if(typeof pn==="function")window.pane=function(){var r=pn.apply(this,arguments);try{svmShow();}catch(e){}return r;};
+ var b=document.getElementById("svmb");
+ if(b)b.onclick=function(){var c=SVCUR;if(!c)return;var m={scan:scnHome,idphoto:idpScreen,studio:stuScreen,cv:cvScreen,video:videoScreen,facture:fqScreen,sg:sgTypes}[c.k];
+  if(m){m();return;}if(c.k==="ed"&&c.cfg){CUR=c.cfg;TAB="c";editor();}};
+})();
 var AIAT=[["mariage","💍 Mariage","Nous nous marions"],["anniversaire","🎂 Anniversaire","Joyeux anniversaire"],["bapteme","👶 Baptême","Baptême"],["deces","🕊️ Décès / hommage","In memoriam"],["fete","🎉 Fête / soirée","Grande soirée"],["promo","🛍️ Promotion","Grande promo"],["religieux","🙏 Événement religieux","Célébration"],["diplome","🎓 Diplôme","Félicitations"]];
 var AIAS=[["dore","Chic doré","#c9a24a"],["faso","Faso Dan Fani","#a3472c"],["wax","Pagne wax","#e8553b"],["royal","Royal","#7a1f3d"],["floral","Romantique floral","#d98aa8"],["moderne","Moderne épuré","#334155"],["nuit","Nuit étoilée","#1e293b"],["nature","Plein air","#5f8d3a"],["studio","Studio photo","#6b7280"],["fete","Lumières de fête","#d97706"]];
 /* mise en page des textes selon le style : [position, couleur texte, couleur accent, police titre] */
@@ -7672,6 +7686,7 @@ function scnHome(){
   scnCvPreload();screen(TT("Scanner & PDF"),null);BACK=scnBack;
   var tiles=[["cam","📷","Scan","#0f766e"],["gal",SVG_IMG,"Importer des images","#2563eb"],["cni","🪪","Cartes d'identité","#0d9488"],["ocr","🔤","Extraire le texte","#059669"],["txt","📝","Page de texte","#7c3aed"],["idp","🧑","Photo d'identité","#db2777"],["cv","💼","CV et lettres","#d97706"],["pdf","📄","Outils PDF","#dc2626"]];
   var h='<div id="hm_top" style="margin:-12px -12px 0;padding:12px 12px 10px;background:var(--card)">'
+   +(SCN.pages.length?'<button class="btn full" id="hm_resume" style="margin:0 0 12px">📄 '+esc(TT("Reprendre mes pages"))+' ('+SCN.pages.length+')</button>':'')
    +'<div style="display:flex;align-items:center;gap:8px;background:var(--bg);border:1px solid var(--bd);border-radius:14px;padding:0 12px"><span style="font-size:20px">🔍</span><input type="text" id="hm_q" placeholder="'+esc(TT("Rechercher un document…"))+'" style="border:0;background:transparent;font-size:18px;padding:14px 4px;flex:1;min-width:0"></div>'
    +'<div style="display:grid;grid-template-columns:repeat(4,1fr);align-items:start;gap:12px 4px;margin-top:14px">'
    +tiles.map(function(t){return '<button data-hm="'+t[0]+'" style="background:none;border:0;padding:0;color:var(--tx);font:inherit;text-align:center"><span style="display:flex;align-items:center;justify-content:center;width:62px;height:62px;margin:0 auto 6px;border-radius:50%;background:var(--bg);border:1px solid var(--bd);font-size:28px;box-shadow:0 1px 4px rgba(0,0,0,.08)">'+t[1]+'</span><span style="display:block;font-size:14px;font-weight:600;line-height:1.2">'+esc(TT(t[2]))+'</span></button>';}).join("")
@@ -7682,7 +7697,7 @@ function scnHome(){
    +'<button id="hm_fab" aria-label="Scan" style="position:fixed;right:18px;bottom:84px;width:68px;height:68px;border-radius:50%;border:0;background:var(--ac);color:#fff;font-size:30px;box-shadow:0 6px 18px rgba(0,0,0,.3);z-index:21">📷</button>'
    +'<div style="position:fixed;left:0;right:0;bottom:0;background:var(--bg);border-top:1px solid var(--bd);display:flex;padding:6px 0 calc(6px + env(safe-area-inset-bottom));z-index:20">'
    +[["home","🏠","Accueil"],["files",SVG_FILES,"Fichiers"],["tools","🧰","Outils"],["me","👤","Moi"]].map(function(t,i){return '<button data-hb="'+t[0]+'" style="flex:1;background:none;border:0;font:inherit;padding:6px 0;color:'+(i?'var(--mut)':'var(--ac)')+';font-weight:'+(i?'500':'700')+'"><span style="display:flex;align-items:center;justify-content:center;height:30px;font-size:24px">'+t[1]+'</span><span style="font-size:14px">'+esc(TT(t[2]))+'</span></button>';}).join("")+'</div>';
-  app.innerHTML=h;
+  app.innerHTML=h;var rsm=document.getElementById("hm_resume");if(rsm)rsm.onclick=function(){scnScreen();};
   function $(id){return document.getElementById(id);}
   var camOld=function(){camLive({multi:true,hi:true,detect:true,msg:TT("Place le document dans le cadre, les 4 coins bien visibles, puis appuie sur le bouton rond.")+" "+TT("Lumière du jour, fond foncé, pas d'ombre sur la feuille.")},function(f){scnAddFiles(f,false);},function(){$("sc_fc").click();});};
   function cam(){scnGoogle(function(f){scnAddFiles(f,false);},camOld);}

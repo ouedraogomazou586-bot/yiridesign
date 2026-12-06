@@ -1030,7 +1030,7 @@ function brandVal(b){
 var SET_DEF={fxMig:0,theme:"auto",ts:100,q:93,wm:false,wmt:"Créé avec YiriDesign",devise:"FCFA",mention:"",ind:"226",tpl:0,fmt:"A4",fit:"contain",vmode:"ad",vfmt:"v",vdur:4,vfx:"zoom",vend:true,vfps:30,vres:720,vtr:0.55,vvol:90,vbr:"auto",vwake:true,marge:0,wmpos:"bas",wmop:35,cols:2,hide:[],datefmt:"num",invPre:"",invNext:1,autosave:true,pin:"",perf:"auto"};var SET=(function(){var o={},sv=lsGet("ac_set",{}),k;for(k in SET_DEF)o[k]=SET_DEF[k];if(sv&&typeof sv==="object")for(k in sv)o[k]=sv[k];return o;})();
 SET.hide=SET.hide||[];if(SET.vfps==null){SET.vfps=30;SET.vres=720;SET.vtr=0.55;SET.vvol=90;SET.vbr="auto";SET.vwake=true;SET.marge=0;SET.wmpos="bas";SET.wmop=35;SET.cols=2;SET.datefmt="num";SET.invPre="";SET.invNext=1;SET.autosave=true;SET.pin="";SET.vmode="ad";SET.vfmt="v";SET.vdur=4;SET.vfx="zoom";SET.vend=true;}
 var UIIMG={st:0,q:[]};function uiImg(cb){if(window.UI_IMG){cb();return;}UIIMG.q.push(cb);if(UIIMG.st)return;UIIMG.st=1;var sc=document.createElement("script");sc.src="ui-img.js?v="+(window.VER||0);sc.onload=function(){var q=UIIMG.q;UIIMG.q=[];q.forEach(function(f){try{f();}catch(e){}});};sc.onerror=function(){UIIMG.st=0;UIIMG.q=[];};document.head.appendChild(sc);}
-var VER=496;function verTxt(){return Math.floor(VER/100)+"."+(VER-380)+".0";}window.addEventListener('online',function(){document.body.classList.remove('off');});window.addEventListener('offline',function(){document.body.classList.add('off');});if(!navigator.onLine)document.addEventListener('DOMContentLoaded',function(){document.body.classList.add('off');});var BACK=null;var CP=0,XP="img";
+var VER=497;function verTxt(){return Math.floor(VER/100)+"."+(VER-380)+".0";}window.addEventListener('online',function(){document.body.classList.remove('off');});window.addEventListener('offline',function(){document.body.classList.add('off');});if(!navigator.onLine)document.addEventListener('DOMContentLoaded',function(){document.body.classList.add('off');});var BACK=null;var CP=0,XP="img";
 function saveSet(){lsSet("ac_set",SET);}
 /* Retour au style simple : les brouillons enregistrés en ambiance « Stylé » repassent une fois en « Sobre » */
 (function(){try{if(SET.fxMig!==29){Object.keys(localStorage).filter(function(k){return k.indexOf("ac_d_")===0;}).forEach(function(k){var o=JSON.parse(localStorage.getItem(k));if(o&&o._st&&(o._st.fx===1||o._st.fx===0)){o._st.fx=3;localStorage.setItem(k,JSON.stringify(o));}});SET.fxMig=29;saveSet();}}catch(e){}})();
@@ -7610,7 +7610,7 @@ function scnConvRun(f){
   if(f.size>5000000){toast(TT("Ce fichier est trop lourd (5 Mo maximum)."));return;}
   if(!IA.live("pdf")){toast(TT("Ce service n'est pas disponible pour le moment."));return;}
   if(!navigator.onLine){toast(TT("Pas de connexion internet : la conversion exige internet."));return;}
-  if(!confirm(TT("Ce document sera envoyé à Yiri Assist pour être converti en PDF.")+" "+TT("N'envoie pas de document confidentiel (carte d'identité, santé, banque). Continuer ?")))return;
+  if(!confirm(TT("Ce document sera converti en PDF.")+" "+TT("Continuer ?")))return;
   f.arrayBuffer().then(function(ab){
     var u=new Uint8Array(ab),s="",i;for(i=0;i<u.length;i+=8192)s+=String.fromCharCode.apply(null,u.subarray(i,i+8192));
     IA.call("pdf",{fichier:btoa(s),ext:ext},function(er,r){
@@ -10293,7 +10293,7 @@ function scnOcr(c,pre){
   var oai=$o("oc_ai");if(oai)oai.onclick=function(){
     if(window.SCN&&SCN.model==="cni"){toast(TT("Lecture améliorée indisponible pour les cartes d'identité."));return;}
     if(!IA.price("ocr")){toast(TT("La lecture améliorée n'est pas encore disponible."));return;}
-    if(!confirm(TT("Cette image sera envoyée à un service Yiri Assist pour lire le texte. N'envoie pas de document confidentiel (carte d'identité, santé, banque). Continuer ?")))return;
+    if(!confirm(TT("Le texte de cette image sera extrait.")+" "+TT("Continuer ?")))return;
     IA.call("ocr",{image:iaShrink(c,1600),lang:(window.I18N&&I18N.cur&&I18N.cur())||"fr"},function(er,r){if(dead)return;if(er){toast(uErr(er));return;}
       var t=((r&&r.texte)||"").trim();if(!t){toast(TT("Aucun texte reconnu. Essaie avec une photo plus nette et bien éclairée."));return;}
       $o("oc_t").value=t.slice(0,20000);$o("oc_st").textContent="✓ "+TT("Texte extrait. Tu peux le corriger avant de le copier.");});};
@@ -10388,7 +10388,7 @@ function scnEdit(idx,fromCam,mode0){
     if(!IA.live("scan")){toast(TT("Le Scanner HD n'est pas disponible pour le moment."));return;}
     if(!navigator.onLine){toast(TT("Pas de connexion internet : le Scanner HD exige internet."));return;}
     var n=IA.price("scan"),gr=IA.free("scan");
-    if(!confirm(TT("Scanner HD : cette page sera envoyée à Yiri Assist pour être redressée, nettoyée et lue.")+" "+(gr?TT("Gratuit : 5 par jour"):TT("Coût :")+" "+n+" "+TT("crédits"))+". "+TT("N'envoie pas de document confidentiel (carte d'identité, santé, banque). Continuer ?")))return;
+    if(!confirm(TT("Scanner HD : redresser, nettoyer et lire cette page.")+" "+(gr?TT("Gratuit : 5 par jour"):TT("Coût :")+" "+n+" "+TT(n>1?"crédits":"crédit"))+". "+TT("Continuer ?")))return;
     var Wd=W.src.width,Hd=W.src.height,q=W.q.map(function(a){return {x:a.x/Wd,y:a.y/Hd};}),man=!!(W.qman||p.qman),fl=W.flt,br=W.br,ct=W.ct,th=W.th,sh=W.sh;
     var rendu=fl==="bw"?"nb":(fl==="gray"?"gris":"couleur"),lang=(window.I18N&&I18N.cur&&I18N.cur())||"fr",img=iaShrink(W.src,2400);
     toast(TT("Scanner HD en cours… (jusqu'à 1 minute)"));

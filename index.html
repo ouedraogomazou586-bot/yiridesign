@@ -1030,7 +1030,7 @@ function brandVal(b){
 var SET_DEF={fxMig:0,theme:"auto",ts:100,q:93,wm:false,wmt:"Créé avec YiriDesign",devise:"FCFA",mention:"",ind:"226",tpl:0,fmt:"A4",fit:"contain",vmode:"ad",vfmt:"v",vdur:4,vfx:"zoom",vend:true,vfps:30,vres:720,vtr:0.55,vvol:90,vbr:"auto",vwake:true,marge:0,wmpos:"bas",wmop:35,cols:2,hide:[],datefmt:"num",invPre:"",invNext:1,autosave:true,pin:"",perf:"auto"};var SET=(function(){var o={},sv=lsGet("ac_set",{}),k;for(k in SET_DEF)o[k]=SET_DEF[k];if(sv&&typeof sv==="object")for(k in sv)o[k]=sv[k];return o;})();
 SET.hide=SET.hide||[];if(SET.vfps==null){SET.vfps=30;SET.vres=720;SET.vtr=0.55;SET.vvol=90;SET.vbr="auto";SET.vwake=true;SET.marge=0;SET.wmpos="bas";SET.wmop=35;SET.cols=2;SET.datefmt="num";SET.invPre="";SET.invNext=1;SET.autosave=true;SET.pin="";SET.vmode="ad";SET.vfmt="v";SET.vdur=4;SET.vfx="zoom";SET.vend=true;}
 var UIIMG={st:0,q:[]};function uiImg(cb){if(window.UI_IMG){cb();return;}UIIMG.q.push(cb);if(UIIMG.st)return;UIIMG.st=1;var sc=document.createElement("script");sc.src="ui-img.js?v="+(window.VER||0);sc.onload=function(){var q=UIIMG.q;UIIMG.q=[];q.forEach(function(f){try{f();}catch(e){}});};sc.onerror=function(){UIIMG.st=0;UIIMG.q=[];};document.head.appendChild(sc);}
-var VER=493;function verTxt(){return Math.floor(VER/100)+"."+(VER-380)+".0";}window.addEventListener('online',function(){document.body.classList.remove('off');});window.addEventListener('offline',function(){document.body.classList.add('off');});if(!navigator.onLine)document.addEventListener('DOMContentLoaded',function(){document.body.classList.add('off');});var BACK=null;var CP=0,XP="img";
+var VER=494;function verTxt(){return Math.floor(VER/100)+"."+(VER-380)+".0";}window.addEventListener('online',function(){document.body.classList.remove('off');});window.addEventListener('offline',function(){document.body.classList.add('off');});if(!navigator.onLine)document.addEventListener('DOMContentLoaded',function(){document.body.classList.add('off');});var BACK=null;var CP=0,XP="img";
 function saveSet(){lsSet("ac_set",SET);}
 /* Retour au style simple : les brouillons enregistrés en ambiance « Stylé » repassent une fois en « Sobre » */
 (function(){try{if(SET.fxMig!==29){Object.keys(localStorage).filter(function(k){return k.indexOf("ac_d_")===0;}).forEach(function(k){var o=JSON.parse(localStorage.getItem(k));if(o&&o._st&&(o._st.fx===1||o._st.fx===0)){o._st.fx=3;localStorage.setItem(k,JSON.stringify(o));}});SET.fxMig=29;saveSet();}}catch(e){}})();
@@ -12704,7 +12704,7 @@ var IA=(function(){
   function ad(cb){if(!adOn()){cb(true);return;}var A=adPlug(),done=false;function fin(v){if(done)return;done=true;cb(v);}
     try{A.prepareRewardVideoAd({adId:window.YIRI_AD_UNIT}).then(function(){return A.showRewardVideoAd();}).then(function(){fin(true);}).catch(function(){fin(true);});}catch(e){fin(true);}}
   function live(k){return !!(d&&d.v&&d.v.actif===true&&Date.now()-(d.t||0)<7*86400000)&&(!k||price(k)>0||free(k)||(/_essai$/.test(k)&&d.v.prix&&d.v.prix[k]===0));}
-  function price(k){return (d&&d.v&&d.v.prix&&d.v.prix[k])||0;}
+  function price(k){if(play()&&!free(k))return 0;return (d&&d.v&&d.v.prix&&d.v.prix[k])||0;}
   function rpc(fn,args,cb){var ac=window.AbortController?new AbortController():null,tm=setTimeout(function(){try{ac&&ac.abort();}catch(e){}},9000);
     fetch(BASE+"/rest/v1/rpc/"+fn,{method:"POST",headers:{"Content-Type":"application/json","apikey":KEY},body:JSON.stringify(args||{}),signal:ac?ac.signal:undefined}).then(function(r){return r.json().catch(function(){return null;}).then(function(j){return {ok:r.ok,j:j};});}).then(function(o){clearTimeout(tm);cb(o.ok?null:((o.j&&o.j.message)||"erreur"),o.ok?o.j:null);}).catch(function(){clearTimeout(tm);cb("reseau",null);});}
   function load(){if(busy||!navigator.onLine)return;busy=true;rpc("get_ia",{},function(e,v){busy=false;if(!e&&v&&typeof v.actif==="boolean"){var old=JSON.stringify((d&&d.v)||null);d={t:Date.now(),v:v};try{localStorage.setItem(K,JSON.stringify(d));}catch(x){}
@@ -12874,7 +12874,7 @@ var IA=(function(){
         else m.textContent=TT("Regarde ton téléphone et confirme le paiement avec ton code secret.");
         pfLog&&pfLog("ap_pay",kind);poll(j.ref,0);})
       .catch(function(){clearTimeout(tm);go.disabled=false;m.textContent=TT("Le paiement est indisponible pour le moment.");});};}
-  function wallet(){var of=offres(),pay=(d&&d.v&&d.v.paiement)||{};
+  function wallet(){if(play()){toast(TT("Option non disponible dans cette version."));return;}var of=offres(),pay=(d&&d.v&&d.v.paiement)||{};
     var h='<h2 style="margin-top:0">💎 Premium</h2><div style="font-size:26px;font-weight:800" id="ia_bal">…</div><div class="hint" id="ia_abo"></div><div class="hint">Les crédits et l\'abonnement sont liés à ce téléphone.</div><div id="ia_can"></div><div id="ia_es"></div>';
     if(of&&((of.packs&&of.packs.length)||of.abo)){
       h+='<h3 style="margin:14px 0 6px">Choisis ton offre</h3>';
@@ -12984,7 +12984,7 @@ var IA=(function(){
   /* v455 : diagnostic des services Yiri Assist (écran À propos) */
   function diag(){var o={online:navigator.onLine!==false,has:!!(d&&d.v),actif:!!(d&&d.v&&d.v.actif===true),age:d&&d.t?Date.now()-d.t:null,prix:[]};try{var P=(d&&d.v&&d.v.prix)||{};Object.keys(P).sort().forEach(function(k){if(P[k]>0&&!/^app_|^corr\d|^style\d|_essai$/.test(k))o.prix.push([k,P[k]]);});}catch(e){}o.logo=price("logo");o.fresh=o.age!=null&&o.age<7*86400000;return o;}
   /* v480 : petit rappel des crédits à l'ouverture d'un service premium (disparaît seul après 5 s) */
-  function nudge(kind){try{if(!kind||!live(kind)||!navigator.onLine)return;var old=document.getElementById("ianu");if(old)old.remove();
+  function nudge(kind){try{if(play()||!kind||!live(kind)||!navigator.onLine)return;var old=document.getElementById("ianu");if(old)old.remove();
     stat(function(v){if(!v||document.getElementById("ianu"))return;var p=price(kind),n=v.abo?-1:Math.floor((v.solde||0)/(p||1)),lab=CANL[kind]||["utilisation","utilisations"];
       var t=v.abo?TT("Abonnement actif : ce service est inclus."):n>0?TT("Tu as")+" "+v.solde+" "+TT("crédit(s)")+" : "+TT("de quoi faire")+" "+n+" "+TT(lab[n>1?1:0])+".":TT("Tu n'as plus de crédit pour ce service.");
       var e=document.createElement("div");e.id="ianu";e.setAttribute("role","status");e.style.cssText="position:fixed;left:14px;right:14px;top:calc(var(--hh,56px) + 10px);z-index:90;background:var(--card);color:var(--tx);border:1px solid var(--bd);border-left:5px solid "+(n===0?"#f59e0b":"var(--ac)")+";border-radius:14px;padding:12px 14px;box-shadow:0 8px 24px rgba(0,0,0,.18);display:flex;gap:10px;align-items:center;transition:opacity .4s,transform .4s;opacity:0;transform:translateY(-8px)";

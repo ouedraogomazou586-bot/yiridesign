@@ -1087,7 +1087,7 @@ function brandVal(b){
 var SET_DEF={pays:"",fxMig:0,sonOuv:"0",theme:"auto",ts:100,q:93,wm:false,wmt:"Créé avec YiriDesign",devise:"FCFA",mention:"",ind:"226",tpl:0,fmt:"A4",fit:"contain",vmode:"ad",vfmt:"v",vdur:4,vfx:"zoom",vend:true,vfps:30,vres:720,vtr:0.55,vvol:90,vbr:"auto",vwake:true,marge:0,wmpos:"bas",wmop:35,cols:2,hide:[],datefmt:"num",invPre:"",invNext:1,autosave:true,pin:"",perf:"auto"};var SET=(function(){var o={},sv=lsGet("ac_set",{}),k;for(k in SET_DEF)o[k]=SET_DEF[k];if(sv&&typeof sv==="object")for(k in sv)o[k]=sv[k];return o;})();
 SET.hide=SET.hide||[];if(SET.vfps==null){SET.vfps=30;SET.vres=720;SET.vtr=0.55;SET.vvol=90;SET.vbr="auto";SET.vwake=true;SET.marge=0;SET.wmpos="bas";SET.wmop=35;SET.cols=2;SET.datefmt="num";SET.invPre="";SET.invNext=1;SET.autosave=true;SET.pin="";SET.vmode="ad";SET.vfmt="v";SET.vdur=4;SET.vfx="zoom";SET.vend=true;}
 var UIIMG={st:0,q:[]};function uiImg(cb){if(window.UI_IMG){cb();return;}UIIMG.q.push(cb);if(UIIMG.st)return;UIIMG.st=1;var sc=document.createElement("script");sc.src="ui-img.js?v="+(window.VER||0);sc.onload=function(){var q=UIIMG.q;UIIMG.q=[];q.forEach(function(f){try{f();}catch(e){}});};sc.onerror=function(){UIIMG.st=0;UIIMG.q=[];};document.head.appendChild(sc);}
-var VER=508;function verTxt(){return Math.floor(VER/100)+"."+(VER-380)+".0";}window.addEventListener('online',function(){document.body.classList.remove('off');});window.addEventListener('offline',function(){document.body.classList.add('off');});if(!navigator.onLine)document.addEventListener('DOMContentLoaded',function(){document.body.classList.add('off');});var BACK=null;var CP=0,XP="img";
+var VER=509;function verTxt(){return Math.floor(VER/100)+"."+(VER-380)+".0";}window.addEventListener('online',function(){document.body.classList.remove('off');});window.addEventListener('offline',function(){document.body.classList.add('off');});if(!navigator.onLine)document.addEventListener('DOMContentLoaded',function(){document.body.classList.add('off');});var BACK=null;var CP=0,XP="img";
 function saveSet(){lsSet("ac_set",SET);}
 /* Retour au style simple : les brouillons enregistrés en ambiance « Stylé » repassent une fois en « Sobre » */
 (function(){try{if(SET.fxMig!==29){Object.keys(localStorage).filter(function(k){return k.indexOf("ac_d_")===0;}).forEach(function(k){var o=JSON.parse(localStorage.getItem(k));if(o&&o._st&&(o._st.fx===1||o._st.fx===0)){o._st.fx=3;localStorage.setItem(k,JSON.stringify(o));}});SET.fxMig=29;saveSet();}}catch(e){}})();
@@ -2097,7 +2097,7 @@ try{SET.opens=(+SET.opens||0)+1;saveSet();}catch(e){}
 function launchGo(){var q;try{q=new URLSearchParams(location.search);}catch(e){return false;}var go=q.get("go"),sh=q.get("shared");if(!go&&sh==null)return false;
   try{history.replaceState(null,"",location.pathname);}catch(e){}
   if(go==="qk"){sgOpen();return true;}
-  if(go==="11dec"||go==="11decembre"){var ix=FS.evnames.indexOf("11 Décembre : Faso clair");if(ix>=0)ST.evt=ix;ST.sl=0;if(SV.fetes&&!SV.fetes.off){openSv("fetes");if(ix>=0)ST.evt=ix;return true;}}
+  if(go==="11dec"||go==="11decembre"){var ix=FS.evnames.indexOf("11 Décembre : Faso clair");if(ix>=0)ST.evt=ix;ST.sl=0;if(SV.fetes&&!SV.fetes.off){dec11Screen(ix);return true;}}
   if(go&&SV[go]&&!SV[go].off){openSv(go);return true;}
   if(sh!=null){sgOpen();var n=Math.min(6,parseInt(sh,10)||0);if(!n||!window.caches){toast(TT("Aucune photo reçue."));return true;}
     caches.open("yiri-share").then(function(c){var k=0;(function nx(){if(k>=n){c.keys().then(function(ks){ks.forEach(function(r){c.delete(r);});});SGS.keep=SGS.P.length?1:0;sgTypes();if(SGS.P.length)toast(TT("Photos reçues : choisis le type d'affiche."));return;}
@@ -4108,6 +4108,21 @@ function warmUp(k){try{if(WARM[k]||LOWMEM||(SET&&SET.perf==="eco"))return;WARM[k
     if(k==="idphoto"){ortSess().catch(function(){});}
     if(k==="scan"){segModel(function(){});}
   }catch(e){}},{timeout:3000});}catch(e){}}
+/* v509 : lien direct ?go=11dec : une seule étape, choisir la photo, puis télécharger */
+function dec11Screen(ix){
+  try{CUR=SV.fetes;loadDraft(CUR);XM.reset();TAB="c";CP=0;banStop();BACK=home;ST.evt=ix;ST.sl=0;ST.photo=null;ST.pbase=null;ST.logo=false;ST.pm=defMode();Object.keys(DATA).forEach(function(k){DATA[k]="";});
+    try{app.classList.remove("stw","noprev","stepsmode","scn","setp");}catch(e){}
+    ttl.textContent="11 Décembre";backB.style.display="";document.body.classList.remove("inhome");["idb","setb","srchb"].forEach(function(i){var e=document.getElementById(i);if(e)e.style.display="none";});
+    app.innerHTML='<style>#pv canvas,#pv img{max-height:60vh!important;width:auto!important;max-width:100%!important;height:auto!important;margin:0 auto;display:block}</style><div class="pv" id="pv"></div><div id="d11c" style="margin:12px 0"></div><input type="file" id="d11f" accept="image/*" style="display:none">';
+    var c=document.getElementById("d11c"),f=document.getElementById("d11f");
+    function ui(has){c.innerHTML=has?'<button class="btn full" id="d11d">'+"⬇ "+TT("Télécharger mon affiche")+'</button><button class="btn sec full" id="d11s" style="margin-top:8px">'+"📤 "+TT("Partager")+'</button><button class="btn sec full" id="d11p" style="margin-top:8px">'+"📷 "+TT("Changer de photo")+'</button>':'<button class="btn full" id="d11p" style="padding:16px;font-size:18px">'+"📷 "+TT("Choisir ma photo")+'</button>';
+      document.getElementById("d11p").onclick=function(){f.value="";f.click();};
+      var d=document.getElementById("d11d");if(d)d.onclick=function(){if(!PRE||!PRE[0])return;PRE[0].c.toBlob(function(b){if(b)dl(b,"11-decembre.png");},"image/png");};
+      var sh=document.getElementById("d11s");if(sh)sh.onclick=function(){if(!PRE||!PRE[0])return;PRE[0].c.toBlob(function(b){if(!b)return;try{var fl=new File([b],"11-decembre.png",{type:"image/png"});if(navigator.canShare&&navigator.canShare({files:[fl]})){navigator.share({files:[fl],text:"11 Décembre : j'y serai !"}).catch(function(){});return;}}catch(e){}dl(b,"11-decembre.png");},"image/png");};}
+    f.onchange=function(){var fl=f.files&&f.files[0];if(!fl)return;bigImg(fl,function(im){if(!im){toast("Image illisible");return;}smartPhoto(im,function(cv){ST.pbase=cv;ST.pm=defMode();ST.pa=copyPA();ST.photo=photoProc(cv,ST.pm,ST.pa,1100);renderAll();ui(true);},true);});};
+    ui(false);renderAll();
+  }catch(e){openSv("fetes");}
+}
 function openSv(id){
   var cfg=SV[id];try{if(cfg)warmUp(cfg.kind);}catch(e){}if(svOff(id)){toast("Ce service est momentanément fermé.");return;}delete PAYD[id];if(cfg.off){toast("Cette fonction arrive dans une prochaine version.");return;}
   try{var PK={studio:"studio",idphoto:"bg",video:"voix",scan:"ocr"}[cfg.kind];if(PK)setTimeout(function(){IA.nudge(PK);},700);}catch(e){}

@@ -44,7 +44,8 @@ footer{border-top:1px solid var(--bd);padding:24px 0 40px;color:var(--mut);font-
 <h1>Crée de belles affiches, cartes et certificats, directement sur ton téléphone</h1>
 <p class="lead">Affiches publicitaires, faire-parts, menus, cartes de visite, badges, certificats, logos et factures. Tout fonctionne <b>sans internet</b>, une fois l'application installée.</p>
 <div class="cta">
-<a class="btn main" id="fete" href="https://yiridesign.com/?go=11dec" style="background:linear-gradient(90deg,#009a44,#f4c20d,#ef2b2d);color:#111;font-weight:800">🎉 Crée ton affiche de fête : choisis ta photo</a>
+<div style="margin:0 0 14px;max-width:420px"><label for="ft" style="display:block;font-size:13px;opacity:.8;margin:0 0 4px">Ajouter un texte sur l'affiche (facultatif)</label><textarea id="ft" rows="2" maxlength="90" placeholder="Ton message. Sinon un slogan est proposé." style="width:100%;box-sizing:border-box;padding:10px;border-radius:10px;border:1px solid #8886;font:inherit;resize:none"></textarea></div>
+<a class="btn main" id="fete" href="https://yiridesign.com/?go=11dec" style="background:linear-gradient(90deg,#009a44,#f4c20d,#ef2b2d);color:#111;font-weight:800">🎉 Choisir ma photo</a>
 <a class="btn main" id="inst" href="#">📲 Installer sur l'écran d'accueil</a>
 <a class="btn ghost" id="apk" href="#" style="display:none">📦 Télécharger l'APK</a>
 <a class="btn ghost" id="open" href="#">Ouvrir dans le navigateur</a>
@@ -98,6 +99,7 @@ footer{border-top:1px solid var(--bd);padding:24px 0 40px;color:var(--mut);font-
 var APP_URL="https://yiridesign.com/";
 var url=APP_URL||(location.origin+"/yiridesign/");
 var a=document.getElementById("open");a.href=url;
+var ft=document.getElementById("ft"),fb=document.getElementById("fete");if(fb)fb.onclick=function(){var t=(ft&&ft.value||"").trim();fb.href="https://yiridesign.com/?go=11dec"+(t?"&txt="+encodeURIComponent(t.slice(0,90)):"");};
 var dp=null,inst=document.getElementById("inst");
 window.addEventListener("beforeinstallprompt",function(e){e.preventDefault();dp=e;});
 /* le site partage l'application : Chrome peut proposer l'installation directement ici */

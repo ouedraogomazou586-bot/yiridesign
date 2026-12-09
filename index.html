@@ -1087,7 +1087,7 @@ function brandVal(b){
 var SET_DEF={pays:"",fxMig:0,sonOuv:"0",theme:"auto",ts:100,q:93,wm:false,wmt:"Créé avec YiriDesign",devise:"FCFA",mention:"",ind:"226",tpl:0,fmt:"A4",fit:"contain",vmode:"ad",vfmt:"v",vdur:4,vfx:"zoom",vend:true,vfps:30,vres:720,vtr:0.55,vvol:90,vbr:"auto",vwake:true,marge:0,wmpos:"bas",wmop:35,cols:2,hide:[],datefmt:"num",invPre:"",invNext:1,autosave:true,pin:"",perf:"auto"};var SET=(function(){var o={},sv=lsGet("ac_set",{}),k;for(k in SET_DEF)o[k]=SET_DEF[k];if(sv&&typeof sv==="object")for(k in sv)o[k]=sv[k];return o;})();
 SET.hide=SET.hide||[];if(SET.vfps==null){SET.vfps=30;SET.vres=720;SET.vtr=0.55;SET.vvol=90;SET.vbr="auto";SET.vwake=true;SET.marge=0;SET.wmpos="bas";SET.wmop=35;SET.cols=2;SET.datefmt="num";SET.invPre="";SET.invNext=1;SET.autosave=true;SET.pin="";SET.vmode="ad";SET.vfmt="v";SET.vdur=4;SET.vfx="zoom";SET.vend=true;}
 var UIIMG={st:0,q:[]};function uiImg(cb){if(window.UI_IMG){cb();return;}UIIMG.q.push(cb);if(UIIMG.st)return;UIIMG.st=1;var sc=document.createElement("script");sc.src="ui-img.js?v="+(window.VER||0);sc.onload=function(){var q=UIIMG.q;UIIMG.q=[];q.forEach(function(f){try{f();}catch(e){}});};sc.onerror=function(){UIIMG.st=0;UIIMG.q=[];};document.head.appendChild(sc);}
-var VER=512;function verTxt(){return Math.floor(VER/100)+"."+(VER-380)+".0";}window.addEventListener('online',function(){document.body.classList.remove('off');});window.addEventListener('offline',function(){document.body.classList.add('off');});if(!navigator.onLine)document.addEventListener('DOMContentLoaded',function(){document.body.classList.add('off');});var BACK=null;var CP=0,XP="img";
+var VER=513;function verTxt(){return Math.floor(VER/100)+"."+(VER-380)+".0";}window.addEventListener('online',function(){document.body.classList.remove('off');});window.addEventListener('offline',function(){document.body.classList.add('off');});if(!navigator.onLine)document.addEventListener('DOMContentLoaded',function(){document.body.classList.add('off');});var BACK=null;var CP=0,XP="img";
 function saveSet(){lsSet("ac_set",SET);}
 /* Retour au style simple : les brouillons enregistrés en ambiance « Stylé » repassent une fois en « Sobre » */
 (function(){try{if(SET.fxMig!==29){Object.keys(localStorage).filter(function(k){return k.indexOf("ac_d_")===0;}).forEach(function(k){var o=JSON.parse(localStorage.getItem(k));if(o&&o._st&&(o._st.fx===1||o._st.fx===0)){o._st.fx=3;localStorage.setItem(k,JSON.stringify(o));}});SET.fxMig=29;saveSet();}}catch(e){}})();
@@ -2094,7 +2094,7 @@ function ntfInviteBind(){var y=document.getElementById("ntf_y"),n=document.getEl
   function hide(){SET.ntfAsk=1;saveSet();box.remove();}y.onclick=function(){hide();ntfOn();};n.onclick=hide;}
 try{SET.opens=(+SET.opens||0)+1;saveSet();}catch(e){}
 /* v352 : ouverture depuis un raccourci de l'icône (?go=…) ou depuis « Partager vers YiriDesign » (?shared=n) */
-function launchGo(){var q;try{q=new URLSearchParams(location.search);}catch(e){return false;}var go=q.get("go"),sh=q.get("shared");if(!go&&sh==null)return false;
+function launchGo(){var q;try{q=new URLSearchParams(location.search);}catch(e){return false;}var go=q.get("go"),sh=q.get("shared");if(!go&&sh==null)return false;try{window.GOTXT=(q.get("txt")||"").slice(0,90);}catch(e){}
   try{history.replaceState(null,"",location.pathname);}catch(e){}
   if(go==="qk"){sgOpen();return true;}
   if(go==="11dec"||go==="11decembre"){var ix=FS.evnames.indexOf("11 Décembre : Faso clair");if(ix>=0)ST.evt=ix;ST.sl=null;if(SV.fetes&&!SV.fetes.off){dec11Screen(ix);return true;}}
@@ -4131,12 +4131,26 @@ function dec11Screen(ix){
         (function fr(){var t=(performance.now()-t0)/1000;c2.drawImage(base,0,0,720,1280);FS.anim(c2,720,1280,t);if(t<D)requestAnimationFrame(fr);else rec.stop();})();};
       var dk=document.getElementById("d11k");if(dk)dk.onclick=async function(){try{if(FS.hymne()){var rh=await fetch("assets/ditanye.mp3");if(rh.ok){var AH=window.AudioContext||window.webkitAudioContext;if(window.D11AC){try{window.D11AC.close();}catch(e){}}var ah=new AH();window.D11AC=ah;var bh=await ah.decodeAudioData(await rh.arrayBuffer()),sh2=ah.createBufferSource(),gh=ah.createGain();sh2.buffer=bh;sh2.connect(gh);gh.connect(ah.destination);gh.gain.setValueAtTime(1,ah.currentTime+13.4);gh.gain.linearRampToValueAtTime(0,ah.currentTime+14.9);sh2.start();return;}}var AC3=window.AudioContext||window.webkitAudioContext;if(window.D11AC){try{window.D11AC.close();}catch(e){}}var a3=new AC3();window.D11AC=a3;var g3=a3.createGain(),c3=a3.createDynamicsCompressor();g3.gain.setValueAtTime(0.55,a3.currentTime+4.8);g3.gain.linearRampToValueAtTime(0,a3.currentTime+5.9);g3.connect(c3);c3.connect(a3.destination);FS.sound(a3,g3,a3.currentTime+0.05,5.9,ST.evt);}catch(e){}};
       var sh=document.getElementById("d11s");if(sh)sh.onclick=function(){if(!PRE||!PRE[0])return;PRE[0].c.toBlob(function(b){if(!b)return;try{var fl=new File([b],"11-decembre.png",{type:"image/png"});if(navigator.canShare&&navigator.canShare({files:[fl]})){navigator.share({files:[fl],text:"11 Décembre : j'y serai !"}).catch(function(){});return;}}catch(e){}dl(b,"11-decembre.png");},"image/png");};}
-    var tx=document.getElementById("d11t"),tmr=null;if(tx)tx.oninput=function(){DATA.titre=tx.value.trim();clearTimeout(tmr);tmr=setTimeout(function(){if(ST.photo){renderAll();setTimeout(d11Anim,60);}},500);};
+    var tx=document.getElementById("d11t"),tmr=null;try{var q=window.GOTXT;if(q&&tx){tx.value=q;DATA.titre=q.trim();window.GOTXT="";}}catch(e){}if(tx)tx.oninput=function(){DATA.titre=tx.value.trim();clearTimeout(tmr);tmr=setTimeout(function(){if(ST.photo){renderAll();setTimeout(d11Anim,60);}},500);};
     f.onchange=function(){var fl=f.files&&f.files[0];if(!fl)return;bigImg(fl,function(im){if(!im){toast("Image illisible");return;}smartPhoto(im,function(cv){ST.pbase=cv;ST.pm=defMode();ST.pa=copyPA();ST.photo=photoProc(cv,ST.pm,ST.pa,1100);renderAll();ui(true);setTimeout(d11Anim,60);},true);});};
     ui(false);renderAll();setTimeout(d11Anim,60);
   }catch(e){openSv("fetes");}
 }
+function fetesHome(){
+  try{CUR=SV.fetes;banStop();BACK=home;try{app.classList.remove("stw","noprev","stepsmode","scn","setp");}catch(e){}
+    ttl.textContent=TT("Fêtes et événements");backB.style.display="";document.body.classList.remove("inhome");["idb","setb","srchb"].forEach(function(i){var e=document.getElementById(i);if(e)e.style.display="none";});
+    var L=FS.evnames.map(function(n,i){var j=FS.jours(i);return {n:n,i:i,j:j==null?9999:j};}).filter(function(o){return !/^11 Décembre : Faso (clair|faso)$/.test("")&&true;});
+    var seen={};L=L.filter(function(o){var k=o.n.split(" : ")[0];if(seen[k])return false;seen[k]=1;return true;}).sort(function(a,b){return a.j-b.j;});
+    var h='<p style="margin:4px 0 12px;font-size:15px">'+esc(TT("Choisis la fête, puis ta photo. C'est tout."))+'</p><div style="display:grid;gap:8px">';
+    L.forEach(function(o){var nm=o.n.split(" : ")[0],tag=o.j===0?TT("Aujourd'hui"):(o.j<=30?"J-"+o.j:"");h+='<button class="btn sec full fhb" data-i="'+o.i+'" style="display:flex;justify-content:space-between;align-items:center;text-align:left"><span>'+esc(nm)+'</span><b style="opacity:.7;font-size:13px">'+tag+'</b></button>';});
+    h+='</div><button class="btn sec full" id="fhe" style="margin-top:14px;opacity:.8">✋ '+esc(TT("Atelier libre (avancé)"))+'</button>';
+    app.innerHTML=h;
+    Array.prototype.forEach.call(app.querySelectorAll(".fhb"),function(b){b.onclick=function(){dec11Screen(+b.getAttribute("data-i"));};});
+    document.getElementById("fhe").onclick=function(){window.FETES_ED=1;openSv("fetes");};
+  }catch(e){window.FETES_ED=1;openSv("fetes");}
+}
 function openSv(id){
+  if(id==="fetes"&&!window.FETES_ED&&SV.fetes&&!SV.fetes.off){fetesHome();return;}window.FETES_ED=0;
   var cfg=SV[id];try{if(cfg)warmUp(cfg.kind);}catch(e){}if(svOff(id)){toast("Ce service est momentanément fermé.");return;}delete PAYD[id];if(cfg.off){toast("Cette fonction arrive dans une prochaine version.");return;}
   try{var PK={studio:"studio",idphoto:"bg",video:"voix",scan:"ocr"}[cfg.kind];if(PK)setTimeout(function(){IA.nudge(PK);},700);}catch(e){}
   try{localStorage.setItem("ac_last",JSON.stringify({id:id,cat:LASTCAT||null}));}catch(e){} /* v479 : tous les services, y compris photo d'identité, vidéo, CV, studio, scanner */
@@ -6351,7 +6365,7 @@ function sndKind(n){var M=[["11 Décembre","fanfare"],["5 août","fanfare"],["F�
     try{if(i>=EVT.length)i=0;var nn=nJours(EVT[i].dt),yy=new Date(Date.now()+(nn==null?0:nn)*864e5).getFullYear();YOFF=(yy-2026)*101;GEO=null;YR=yy;YV=0;YH=((yy*37)%21)-10;YA=((yy*53)%70)/100;YP=yy%2;YC=(yy*47)%360;if(EVT[i].clair)evClair(x,cfg.w,cfg.h,I,EVT[i],im);else if(EVT[i].faso)evFaso(x,cfg.w,cfg.h,I,EVT[i],im);else evDraw(x,cfg.w,cfg.h,I,EVT[i],im,i);}catch(e){x.fillStyle="#fff";x.fillRect(0,0,cfg.w,cfg.h);}
     if(ST.logo&&LOGOIMG){var ls=cfg.w*0.13,rl=Math.min(ls/LOGOIMG.width,ls/LOGOIMG.height),lw=LOGOIMG.width*rl,lh=LOGOIMG.height*rl,lx=cfg.w-cfg.w*0.04-lw-12,ly=cfg.h*0.012+10;x.fillStyle="rgba(255,255,255,.96)";roundRect(x,lx-10,ly-10,lw+20,lh+20,14);x.fill();x.drawImage(LOGOIMG,lx,ly,lw,lh);}
     return [{c:c,name:cfg.id}];}
-  return {hymne:function(){try{var n=EVT[ST.evt||0].n;return paysCode()==="226"&&/^11 Décembre/.test(n);}catch(e){return false;}},sound:function(ac,out,t0,dur,idx){try{var n=EVT[idx==null?(ST.evt||0):idx].n;synth(ac,out,t0,dur,sndKind(n),YR+1);}catch(e){}},soundKind:function(){try{return sndKind(EVT[ST.evt||0].n);}catch(e){return "calme";}},anim:function(x,W,H,t){try{animLayer(x,W,H,t);}catch(e){}},slogans:function(){return slogans();},pays:Object.keys(CTRY).map(function(k){return [k,CTRY[k][0]];}),evnames:EVN,evrender:evRender,fnames:FN,snames:SN,frender:function(cfg,d){return frame(cfg,d,FR[ST.flt]);},srender:function(cfg,d){return frame(cfg,d,SR[ST.stt]);}};
+  return {jours:function(i){try{return nJours(EVT[i].dt);}catch(e){return null;}},hymne:function(){try{var n=EVT[ST.evt||0].n;return paysCode()==="226"&&/^11 Décembre/.test(n);}catch(e){return false;}},sound:function(ac,out,t0,dur,idx){try{var n=EVT[idx==null?(ST.evt||0):idx].n;synth(ac,out,t0,dur,sndKind(n),YR+1);}catch(e){}},soundKind:function(){try{return sndKind(EVT[ST.evt||0].n);}catch(e){return "calme";}},anim:function(x,W,H,t){try{animLayer(x,W,H,t);}catch(e){}},slogans:function(){return slogans();},pays:Object.keys(CTRY).map(function(k){return [k,CTRY[k][0]];}),evnames:EVN,evrender:evRender,fnames:FN,snames:SN,frender:function(cfg,d){return frame(cfg,d,FR[ST.flt]);},srender:function(cfg,d){return frame(cfg,d,SR[ST.stt]);}};
 })();
 /* ============ Menu / liste de prix : modèles propres au service ============ */
 var MEN=(function(){

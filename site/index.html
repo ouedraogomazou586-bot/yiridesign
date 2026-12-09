@@ -106,9 +106,11 @@ window.addEventListener("beforeinstallprompt",function(e){e.preventDefault();dp=
 if("serviceWorker" in navigator)navigator.serviceWorker.register("/sw.js",{scope:"/"}).catch(function(){});
 /* le bouton reste toujours visible sur le site */
 function done(){try{return localStorage.getItem("yiri_inst")==="1";}catch(e){return false;}}
-function hideInst(){inst.textContent="✅ Application installée";}
+function hideInst(){inst.style.display="none";try{var o=document.getElementById("open");o.textContent="📱 Ouvrir l'application";o.className="btn main";}catch(e){}}
+try{if(done()||(window.matchMedia&&matchMedia("(display-mode: standalone)").matches))hideInst();}catch(e){}
+try{if(navigator.getInstalledRelatedApps)navigator.getInstalledRelatedApps().then(function(L){if(L&&L.length){try{localStorage.setItem("yiri_inst","1");}catch(e){}hideInst();}}).catch(function(){});}catch(e){}
 
-window.addEventListener("beforeinstallprompt",function(){try{localStorage.removeItem("yiri_inst");}catch(e){}inst.style.display="";});
+window.addEventListener("beforeinstallprompt",function(){try{localStorage.removeItem("yiri_inst");}catch(e){}inst.style.display="";try{var o=document.getElementById("open");o.textContent="Ouvrir dans le navigateur";o.className="btn ghost";}catch(e){}});
 window.addEventListener("appinstalled",function(){try{localStorage.setItem("yiri_inst","1");}catch(e){}hideInst();});
 var ios=/iphone|ipad|ipod/i.test(navigator.userAgent);
 if(ios)document.getElementById("ios").style.display="block";

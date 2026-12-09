@@ -6,3 +6,5 @@ Object.assign(window.I18N_P.zh,{"Zoomer": "放大", "Dézoomer": "缩小"});
 Object.assign(window.I18N_P.zh,{"Choisis le fond": "选择背景", "Automatique": "自动", "Drapeau du Burkina": "布基纳法索国旗", "Nuit étoilée": "星空", "Vert et or": "绿与金", "Rouge et or": "红与金", "Terre": "大地", "Or": "金色"});
 Object.assign(window.I18N_P.zh,{"Changement du fond de la photo indisponible (pas de connexion). Ta photo garde son décor.": "无法更换照片背景（无网络连接），照片将保留原背景。"});
 Object.assign(window.I18N_P.zh,{"Fond derrière toi": "你身后的背景", "Fond de la fête": "节日背景", "Ma photo d'origine": "我的原始照片", "Choisir une image": "选择图片"});
+Object.assign(window.I18N_P.zh,{"Glisse ta photo vers la gauche ou la droite pour l'ajuster": "左右滑动照片进行调整"});
+Object.assign(window.I18N_P.zh,{"Glisse ta photo pour l'ajuster · pince avec deux doigts pour zoomer · appui long pour monter ou descendre": "滑动照片进行调整 · 双指捏合缩放 · 长按可上下移动", "Ta photo est peu nette : pour un plus beau résultat, choisis une photo de meilleure qualité (pas une capture d'écran ni une photo reçue sur WhatsApp).": "照片不够清晰：为获得更好效果，请选择质量更高的照片（不要用截图或 WhatsApp 收到的照片）。"});

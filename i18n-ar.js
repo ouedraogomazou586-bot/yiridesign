@@ -3,3 +3,6 @@ Object.assign(window.I18N_P.ar,{"Ajouter un texte (facultatif)": "أضف نصً�
 Object.assign(window.I18N_P.ar,{"Ajouter mon propre son": "إضافة صوتي الخاص", "Retirer mon son": "إزالة صوتي", "Fichier trop lourd (15 Mo maximum)": "الملف كبير جدًا (الحد الأقصى 15 ميغابايت)", "Ton son sera utilisé dans la vidéo.": "سيُستخدم صوتك في الفيديو."});
 Object.assign(window.I18N_P.ar,{"Ajuster ma photo": "ضبط صورتي", "Ajuster ma photo (zoom, cadrage)": "ضبط صورتي (تكبير، تأطير)", "Terminer": "تم"});
 Object.assign(window.I18N_P.ar,{"Zoomer": "تكبير", "Dézoomer": "تصغير"});
+Object.assign(window.I18N_P.ar,{"Choisis le fond": "اختر الخلفية", "Automatique": "تلقائي", "Drapeau du Burkina": "علم بوركينا", "Nuit étoilée": "ليلة مرصعة بالنجوم", "Vert et or": "أخضر وذهبي", "Rouge et or": "أحمر وذهبي", "Terre": "أرض", "Or": "ذهبي"});
+Object.assign(window.I18N_P.ar,{"Changement du fond de la photo indisponible (pas de connexion). Ta photo garde son décor.": "تغيير خلفية الصورة غير متاح (لا يوجد اتصال). ستحتفظ صورتك بخلفيتها."});
+Object.assign(window.I18N_P.ar,{"Fond derrière toi": "الخلفية خلفك", "Fond de la fête": "خلفية المناسبة", "Ma photo d'origine": "صورتي الأصلية", "Choisir une image": "اختر صورة"});

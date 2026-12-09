@@ -3,3 +3,6 @@ Object.assign(window.I18N_P.en,{"Ajouter un texte (facultatif)": "Add a text (op
 Object.assign(window.I18N_P.en,{"Ajouter mon propre son": "Add my own sound", "Retirer mon son": "Remove my sound", "Fichier trop lourd (15 Mo maximum)": "File too large (15 MB maximum)", "Ton son sera utilisé dans la vidéo.": "Your sound will be used in the video."});
 Object.assign(window.I18N_P.en,{"Ajuster ma photo": "Adjust my photo", "Ajuster ma photo (zoom, cadrage)": "Adjust my photo (zoom, framing)", "Terminer": "Done"});
 Object.assign(window.I18N_P.en,{"Zoomer": "Zoom in", "Dézoomer": "Zoom out"});
+Object.assign(window.I18N_P.en,{"Choisis le fond": "Choose the background", "Automatique": "Automatic", "Drapeau du Burkina": "Burkina flag", "Nuit étoilée": "Starry night", "Vert et or": "Green and gold", "Rouge et or": "Red and gold", "Terre": "Earth", "Or": "Gold"});
+Object.assign(window.I18N_P.en,{"Changement du fond de la photo indisponible (pas de connexion). Ta photo garde son décor.": "Photo background change unavailable (no connection). Your photo keeps its own background."});
+Object.assign(window.I18N_P.en,{"Fond derrière toi": "Background behind you", "Fond de la fête": "Holiday background", "Ma photo d'origine": "My original photo", "Choisir une image": "Choose an image"});

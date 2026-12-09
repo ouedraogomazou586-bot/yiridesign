@@ -3,3 +3,6 @@ Object.assign(window.I18N_P.zh,{"Ajouter un texte (facultatif)": "添加文字�
 Object.assign(window.I18N_P.zh,{"Ajouter mon propre son": "添加我自己的声音", "Retirer mon son": "移除我的声音", "Fichier trop lourd (15 Mo maximum)": "文件过大（最大 15 MB）", "Ton son sera utilisé dans la vidéo.": "视频将使用你的声音。"});
 Object.assign(window.I18N_P.zh,{"Ajuster ma photo": "调整我的照片", "Ajuster ma photo (zoom, cadrage)": "调整我的照片（缩放、取景）", "Terminer": "完成"});
 Object.assign(window.I18N_P.zh,{"Zoomer": "放大", "Dézoomer": "缩小"});
+Object.assign(window.I18N_P.zh,{"Choisis le fond": "选择背景", "Automatique": "自动", "Drapeau du Burkina": "布基纳法索国旗", "Nuit étoilée": "星空", "Vert et or": "绿与金", "Rouge et or": "红与金", "Terre": "大地", "Or": "金色"});
+Object.assign(window.I18N_P.zh,{"Changement du fond de la photo indisponible (pas de connexion). Ta photo garde son décor.": "无法更换照片背景（无网络连接），照片将保留原背景。"});
+Object.assign(window.I18N_P.zh,{"Fond derrière toi": "你身后的背景", "Fond de la fête": "节日背景", "Ma photo d'origine": "我的原始照片", "Choisir une image": "选择图片"});

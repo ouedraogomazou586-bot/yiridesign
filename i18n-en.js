@@ -15,3 +15,4 @@ Object.assign(window.I18N_P.en,{"Terminer mon affiche": "Finish my poster", "Vid
 Object.assign(window.I18N_P.en,{"11 Décembre : j'y suis !": "December 11: I'm there!", "11 Décembre : j'y étais !": "December 11: I was there!"});
 Object.assign(window.I18N_P.en,{"Ton téléphone a créé la vidéo dans un format que WhatsApp peut refuser en statut. Si c'est le cas, publie plutôt l'affiche (image).": "Your phone made the video in a format WhatsApp may reject for status. If so, post the poster (image) instead."});
 Object.assign(window.I18N_P.en,{"CRÉE TON AFFICHE EN 30 SECONDES :": "MAKE YOUR POSTER IN 30 SECONDS:"});
+Object.assign(window.I18N_P.en,{"Nom trop long (26 caractères max) : raccourcis": "Name too long (26 characters max): shorten", "Crée ta pub sur yiridesign.com": "Create your ad at yiridesign.com"});

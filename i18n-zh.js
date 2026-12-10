@@ -15,3 +15,4 @@ Object.assign(window.I18N_P.zh,{"Terminer mon affiche": "完成我的海报", "V
 Object.assign(window.I18N_P.zh,{"11 Décembre : j'y suis !": "12月11日：我在现场！", "11 Décembre : j'y étais !": "12月11日：我去过了！"});
 Object.assign(window.I18N_P.zh,{"Ton téléphone a créé la vidéo dans un format que WhatsApp peut refuser en statut. Si c'est le cas, publie plutôt l'affiche (image).": "你的手机生成的视频格式可能被 WhatsApp 动态拒绝。如果这样，请改为发布海报（图片）。"});
 Object.assign(window.I18N_P.zh,{"CRÉE TON AFFICHE EN 30 SECONDES :": "30秒制作你的海报："});
+Object.assign(window.I18N_P.zh,{"Nom trop long (26 caractères max) : raccourcis": "名称太长（最多 26 个字符）：请缩短", "Crée ta pub sur yiridesign.com": "在 yiridesign.com 制作你的广告"});

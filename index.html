@@ -1127,7 +1127,7 @@ function brandVal(b){
 var SET_DEF={pays:"",fxMig:0,sonOuv:"0",theme:"auto",ts:100,q:93,wm:false,wmt:"Créé avec YiriDesign",devise:"FCFA",mention:"",ind:"226",tpl:0,fmt:"A4",fit:"contain",vmode:"ad",vfmt:"v",vdur:4,vfx:"zoom",vend:true,vfps:30,vres:720,vtr:0.55,vvol:90,vbr:"auto",vwake:true,marge:0,wmpos:"bas",wmop:35,cols:2,hide:[],datefmt:"num",invPre:"",invNext:1,autosave:true,pin:"",perf:"auto"};var SET=(function(){var o={},sv=lsGet("ac_set",{}),k;for(k in SET_DEF)o[k]=SET_DEF[k];if(sv&&typeof sv==="object")for(k in sv)o[k]=sv[k];return o;})();
 SET.hide=SET.hide||[];if(SET.vfps==null){SET.vfps=30;SET.vres=720;SET.vtr=0.55;SET.vvol=90;SET.vbr="auto";SET.vwake=true;SET.marge=0;SET.wmpos="bas";SET.wmop=35;SET.cols=2;SET.datefmt="num";SET.invPre="";SET.invNext=1;SET.autosave=true;SET.pin="";SET.vmode="ad";SET.vfmt="v";SET.vdur=4;SET.vfx="zoom";SET.vend=true;}
 var UIIMG={st:0,q:[]};function uiImg(cb){if(window.UI_IMG){cb();return;}UIIMG.q.push(cb);if(UIIMG.st)return;UIIMG.st=1;var sc=document.createElement("script");sc.src="ui-img.js?v="+(window.VER||0);sc.onload=function(){var q=UIIMG.q;UIIMG.q=[];q.forEach(function(f){try{f();}catch(e){}});};sc.onerror=function(){UIIMG.st=0;UIIMG.q=[];};document.head.appendChild(sc);}
-var VER=539;function verTxt(){return Math.floor(VER/100)+"."+(VER-380)+".0";}window.addEventListener('online',function(){document.body.classList.remove('off');});window.addEventListener('offline',function(){document.body.classList.add('off');});if(!navigator.onLine)document.addEventListener('DOMContentLoaded',function(){document.body.classList.add('off');});var BACK=null;var CP=0,XP="img";
+var VER=540;function verTxt(){return Math.floor(VER/100)+"."+(VER-380)+".0";}window.addEventListener('online',function(){document.body.classList.remove('off');});window.addEventListener('offline',function(){document.body.classList.add('off');});if(!navigator.onLine)document.addEventListener('DOMContentLoaded',function(){document.body.classList.add('off');});var BACK=null;var CP=0,XP="img";
 function saveSet(){lsSet("ac_set",SET);}
 /* Retour au style simple : les brouillons enregistrés en ambiance « Stylé » repassent une fois en « Sobre » */
 (function(){try{if(SET.fxMig!==29){Object.keys(localStorage).filter(function(k){return k.indexOf("ac_d_")===0;}).forEach(function(k){var o=JSON.parse(localStorage.getItem(k));if(o&&o._st&&(o._st.fx===1||o._st.fx===0)){o._st.fx=3;localStorage.setItem(k,JSON.stringify(o));}});SET.fxMig=29;saveSet();}}catch(e){}})();
@@ -13464,7 +13464,7 @@ var TPL=[
 ];
 function tplApply(id){
   var t=null;TPL.forEach(function(x){if(x.id===id)t=x;});if(!t)t=TPL[0];
-  VID.tpl=t.id;VID.th=t.th;VID.tot=(t.mode==="ad"?(SET.vtot==null?30:SET.vtot):0);VID.mode=t.mode;VID.dur=t.dur;VID.fx=t.fx;VID.fmt=t.fmt;VID.intro=!!t.intro;VID.endc=t.endc!==false;VID.fps=t.fps||0;if(t.pfit)VID.pfit=t.pfit;
+  vIAclear();VID.tpl=t.id;VID.th=t.th;VID.tot=(t.mode==="ad"?(SET.vtot==null?30:SET.vtot):0);VID.mode=t.mode;VID.dur=t.dur;VID.fx=t.fx;VID.fmt=t.fmt;VID.intro=!!t.intro;VID.endc=t.endc!==false;VID.fps=t.fps||0;if(t.pfit)VID.pfit=t.pfit;
   SET.vtpl=t.id;try{saveSet();}catch(e){}
 }
 /* v321 : « Améliorer avec Yiri Assist » pour les services sérieux : champ de la fiche -> champ générique du serveur */
@@ -14122,7 +14122,10 @@ function vIntro(W,H,P,F,name,slogan,dur){
 }
 var VIG={};
 function vigCanvas(W,H){var k=W+"x"+H;if(VIG[k])return VIG[k];var c=mk(W,H),x=c.getContext("2d"),g=x.createRadialGradient(W/2,H/2,Math.min(W,H)*0.35,W/2,H/2,Math.max(W,H)*0.78);g.addColorStop(0,"rgba(0,0,0,0)");g.addColorStop(1,"rgba(0,0,0,.6)");x.fillStyle=g;x.fillRect(0,0,W,H);VIG={};VIG[k]=c;return c;}
-function vIA(){return !!(VID.voice||VID.iaTxt);}
+function vIAget(){if(VID.iaTxt)return true;try{return localStorage.getItem("yiri_vid_ia")==="1";}catch(e){return false;}}
+function vIAset(){VID.iaTxt=true;try{localStorage.setItem("yiri_vid_ia","1");}catch(e){}}
+function vIAclear(){VID.iaTxt=false;try{localStorage.removeItem("yiri_vid_ia");}catch(e){}}
+function vIA(){return !!(VID.voice||vIAget());}
 function vEnd(W,H){var T=vTheme();return drawEndCard(W,H,T?T.P:null,T?T.F:null);}
 
 /* ===== Transitions entre deux images (v209) : 8 animations, enchaînées automatiquement ou au choix ===== */
@@ -14388,7 +14391,7 @@ function videoScreen(){
   var iat=document.getElementById("ia_txt");if(iat)iat.onclick=function(){var nm=vNames().join(", ");if(!nm){toast("Écris d'abord le nom du produit.");return;}
     var cn="";VCATS.forEach(function(c){if(c[0]===(SET.vcat||"other"))cn=c[1];});
     IA.call("text",{nom:nm,cat:cn,prix:VID.pd.prix||"",lang:(window.I18N&&I18N.lang)||SET.lang||"fr"},function(e,r){if(e){toast(uErr(e));return;}
-      VID.iaTxt=true;
+      vIAset();
       if(r.accroche){VID.pd.acc=r.accroche;document.getElementById("pd_acc").value=r.accroche;}
       if(r.atouts&&r.atouts.length){VID.pd.av=r.atouts.join("\n");document.getElementById("pd_av").value=VID.pd.av;}
       SET.vpd=VID.pd;try{saveSet();}catch(x){}toast("Textes ajoutés : relis-les et modifie-les si besoin.");});};
@@ -14457,7 +14460,7 @@ function videoScreen(){
         slogan:VID.mode==="ad"?(d.slogan||""):(VID.mode==="brand"?(BR.slogan||""):""),services:sv,cta:pd.cta||"",tel:tel};
       if(!pl.nom.trim()){toast("Remplis d'abord le nom ou la fiche de ta pub.");return;}
       IA.call("text",pl,function(er,r){if(er){toast(uErr(er));return;}var t=(r&&(r.texte||r.script)||"").trim();if(!t){toast("Texte vide, réessaie.");return;}
-        VID.iaTxt=true;vtx.value=vCut(t,vLong()?1800:600);VID.vtx=vtx.value;VID.vtxAuto=undefined;vCnt();toast("Texte prêt : relis-le, puis touche « Générer la voix ».");});};
+        vIAset();vtx.value=vCut(t,vLong()?1800:600);VID.vtx=vtx.value;VID.vtxAuto=undefined;vCnt();toast("Texte prêt : relis-le, puis touche « Générer la voix ».");});};
     document.getElementById("v_vgen").onclick=function(){var t=(vtx.value||"").trim();if(t.length<3){toast("Écris le texte à lire.");return;}
       if(!IA.live("voix")){toast("La voix off Yiri Assist n'est pas disponible pour le moment.");return;}
       var parts=vLong()?vSplit(t,600):[t];

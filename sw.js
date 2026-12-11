@@ -1,4 +1,4 @@
-const V="yiri-v555",LIB="yiri-lib";
+const V="yiri-v556",LIB="yiri-lib";
 const FILES=["./","index.html","ui-img.js","manifest.webmanifest","ic192.png","ic512.png","assets/sign-logo.png","i18n.js","i18n-en.js","i18n-es.js","i18n-pt.js","i18n-ar.js","i18n-de.js","i18n-zh.js","conditions.html","confidentialite.html"];
 const WAIT=2500; // si le réseau tarde plus de 2,5 s, on ouvre tout de suite la copie enregistrée
 self.addEventListener("install",e=>{e.waitUntil(caches.open(V).then(c=>Promise.all(FILES.map(f=>c.add(f).catch(()=>{})))).then(()=>self.skipWaiting()));

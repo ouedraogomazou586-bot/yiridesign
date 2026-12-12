@@ -325,15 +325,16 @@ jobs:
           ls -la YiriDesign-*.apk
           echo "Variante : $(cat /tmp/variante)"
 
-      - name: Mettre l'APK sur yiridesign.com (adresse yiridesign.com/yiridesign.apk)
+      - name: Fiche de l'APK (l'APK lui-même est sur la page Releases, pas dans le dépôt)
         run: |
-          cp "YiriDesign-${{ github.run_number }}.apk" yiridesign.apk
-          printf '{"v":"%s","n":"%s","date":"%s","size":%s}\n' "${{ github.run_number }}" "$(cat /tmp/vname)" "$(date -u +%Y-%m-%d)" "$(stat -c%s yiridesign.apk)" > apk-info.json
+          SZ=$(stat -c%s "YiriDesign-${{ github.run_number }}.apk")
+          URL="https://github.com/${GITHUB_REPOSITORY}/releases/download/apk-${{ github.run_number }}/YiriDesign-${{ github.run_number }}.apk"
+          printf '{"v":"%s","n":"%s","date":"%s","size":%s,"url":"%s"}\n' "${{ github.run_number }}" "$(cat /tmp/vname)" "$(date -u +%Y-%m-%d)" "$SZ" "$URL" > apk-info.json
           cat apk-info.json
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add yiridesign.apk apk-info.json
-          git commit -m "APK ${{ github.run_number }} sur le site" || echo "Rien de nouveau"
+          git add apk-info.json
+          git commit -m "APK ${{ github.run_number }} : fiche mise à jour" || echo "Rien de nouveau"
           git pull --rebase origin "${GITHUB_REF_NAME}" || true
           git push origin "HEAD:${GITHUB_REF_NAME}"
 

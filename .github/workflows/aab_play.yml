@@ -1,0 +1,99 @@
+name: AAB Google Play (manuel)
+
+# Se lance seulement à la main (Actions > AAB Google Play > Run workflow).
+on:
+  workflow_dispatch:
+
+jobs:
+  aab:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      AD_UNIT: ${{ secrets.ADMOB_REWARDED_ID }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: android-actions/setup-android@v3
+
+      - name: Version AdMob compatible Capacitor 6
+        run: |
+          V=$(npm view @capacitor-community/admob@6 version | tail -n 1)
+          echo "ADMOB_VERSION=$V" >> "$GITHUB_ENV"
+          echo "Version AdMob : $V"
+
+      - name: Préparer package.json et capacitor.config.json
+        working-directory: play/capacitor
+        run: |
+          sed -i "s/PRECISER_VERSION/${ADMOB_VERSION}/" package.json
+          test -n "$AD_UNIT" || AD_UNIT="ca-app-pub-3940256099942544/5224354917"
+          echo "AD_UNIT=${AD_UNIT}" >> "$GITHUB_ENV"
+
+      - name: Construire la version web (play/www)
+        working-directory: play
+        run: sh build.sh "$AD_UNIT"
+
+      - name: Installer Capacitor et créer le projet Android
+        working-directory: play/capacitor
+        run: |
+          npm install
+          npx cap add android
+          npx cap sync android
+
+      - name: Version cible Android
+        working-directory: play/capacitor
+        run: |
+          TARGET="${TARGET_SDK:-35}"
+          sed -i -E "s/(targetSdkVersion\s*=\s*)[0-9]+/\1${TARGET}/" android/variables.gradle
+          sed -i -E "s/(compileSdkVersion\s*=\s*)[0-9]+/\1${TARGET}/" android/variables.gradle
+          grep -n "SdkVersion" android/variables.gradle
+        env:
+          TARGET_SDK: ${{ vars.TARGET_SDK }}
+
+      - name: Signature (clé stockée dans les secrets GitHub)
+        working-directory: play/capacitor/android
+        env:
+          KS_B64: ${{ secrets.ANDROID_KEYSTORE_B64 }}
+          KS_PASS: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          KEY_PASS: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          set -e
+          echo "$KS_B64" | base64 -d > "$RUNNER_TEMP/upload.jks"
+          python3 - "$RUNNER_TEMP/upload.jks" <<'PY'
+          import os, re, sys
+          ks = sys.argv[1]
+          p = 'app/build.gradle'
+          s = open(p, encoding='utf8').read()
+          block = (
+            "signingConfigs {\n"
+            "        release {\n"
+            f"            storeFile file('{ks}')\n"
+            f"            storePassword '{os.environ['KS_PASS']}'\n"
+            f"            keyAlias '{os.environ['KEY_ALIAS']}'\n"
+            f"            keyPassword '{os.environ['KEY_PASS']}'\n"
+            "        }\n"
+            "    }\n    "
+          )
+          s = s.replace("buildTypes {", block + "buildTypes {", 1)
+          s = re.sub(r"(release\s*\{)", r"\1\n            signingConfig signingConfigs.release", s, count=1)
+          open(p, 'w', encoding='utf8').write(s)
+          PY
+
+      - name: Générer l'AAB
+        working-directory: play/capacitor/android
+        run: ./gradlew bundleRelease --no-daemon
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: yiridesign-aab
+          path: play/capacitor/android/app/build/outputs/bundle/release/app-release.aab
+          retention-days: 14

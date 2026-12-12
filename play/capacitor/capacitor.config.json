@@ -1,0 +1,8 @@
+{
+  "appId": "com.yiridesign.app",
+  "appName": "YiriDesign",
+  "webDir": "../www",
+  "server": {
+    "androidScheme": "https"
+  }
+}

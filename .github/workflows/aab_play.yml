@@ -22,8 +22,6 @@ jobs:
           distribution: temurin
           java-version: '17'
 
-      - uses: android-actions/setup-android@v3
-
       - name: Version AdMob compatible Capacitor 6
         run: |
           V=$(npm view @capacitor-community/admob@6 version | tail -n 1)

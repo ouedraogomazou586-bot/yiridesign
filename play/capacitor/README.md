@@ -15,6 +15,11 @@ AD_UNIT="ca-app-pub-XXXX/YYYY" npm run sync   # prépare play/www puis copie dan
 npx cap add android                             # une seule fois
 npx cap sync android
 ```
+
+### Version cible Android (obligatoire pour Google Play)
+Après `npx cap add android`, ouvrir `android/variables.gradle` et régler :
+- `compileSdkVersion` et `targetSdkVersion` sur le niveau Android exigé par Google Play à la date de l'envoi (vérifier la règle sur la page d'aide Google Play). Capacitor 6 peut générer une valeur plus ancienne : sans cette mise à jour, l'envoi sera refusé.
+
 Puis dans Android Studio (dossier `android`) :
 - Créer la clé de signature : Build > Generate Signed App Bundle, puis créer un keystore. **Garder ce fichier et ses mots de passe en lieu sûr.**
 - Générer l'AAB : Build > Generate Signed App Bundle > Android App Bundle > release.

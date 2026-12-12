@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Télécharger YiriDesign</title>
+<style>body{font-family:system-ui,sans-serif;background:#f7f5f2;color:#1f2937;margin:0;padding:24px 16px;text-align:center}a.b{display:inline-block;margin-top:16px;background:#1d4ed8;color:#fff;font-weight:800;padding:14px 22px;border-radius:12px;text-decoration:none}</style>
+</head>
+<body>
+<h1>YiriDesign</h1>
+<p>Téléchargement de la dernière version…</p>
+<a class="b" id="dl" href="https://github.com/ouedraogomazou586-bot/yiridesign/releases/latest">Télécharger l'application</a>
+<script>
+fetch("/apk-info.json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.json():null;}).then(function(j){
+  if(j&&j.url){document.getElementById("dl").href=j.url;location.replace(j.url);}
+}).catch(function(){});
+</script>
+</body>
+</html>

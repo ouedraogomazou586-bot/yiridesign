@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Test voix off (Kokoro)</title>
+<style>
+  :root { --bg:#f6f5f1; --fg:#1d1d1b; --card:#ffffff; --ac:#0f766e; --muted:#6b6b66; }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --bg:#161715; --fg:#f2f1ec; --card:#22231f; --ac:#2dd4bf; --muted:#a8a79f; color-scheme: dark } }
+  body { margin:0; background:var(--bg); color:var(--fg); font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; padding-left:max(16px, env(safe-area-inset-left, 0px)); padding-right:max(16px, env(safe-area-inset-right, 0px)); }
+  main { max-width:640px; margin:0 auto; padding-block:24px 48px; }
+  h1 { font-size:22px; margin:0 0 6px; }
+  p.note { color:var(--muted); font-size:14px; margin:0 0 18px; }
+  .card { background:var(--card); border-radius:14px; padding:16px; margin-bottom:14px; }
+  label { display:block; font-weight:600; font-size:14px; margin-bottom:6px; }
+  textarea, select { width:100%; box-sizing:border-box; font:inherit; color:var(--fg); background:var(--bg); border:1px solid var(--muted); border-radius:10px; padding:10px; }
+  textarea { min-height:110px; resize:vertical; }
+  button { font:inherit; font-weight:700; background:var(--ac); color:#fff; border:0; border-radius:10px; padding:12px 18px; width:100%; cursor:pointer; margin-top:4px; }
+  button:disabled { opacity:.5; cursor:default; }
+  #statut { font-size:14px; color:var(--muted); min-height:1.5em; margin:12px 0 0; white-space:pre-wrap; }
+  audio { width:100%; margin-top:12px; }
+  .err { color:#b91c1c; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Test de voix off (Kokoro, gratuit)</h1>
+  <p class="note">Le modèle (environ 80 Mo) se télécharge une seule fois, puis la voix est générée dans ton téléphone. Rien n'est envoyé à un serveur.</p>
+
+  <div class="card">
+    <label for="texte">Texte à lire</label>
+    <textarea id="texte">Affiche ultra réaliste. Créez votre visuel en quelques secondes, depuis votre téléphone.</textarea>
+  </div>
+
+  <div class="card">
+    <label for="voix">Voix</label>
+    <select id="voix">
+      <option value="ff_siwis">ff_siwis (français)</option>
+      <option value="af_heart">af_heart (anglais US, comparaison)</option>
+      <option value="bf_emma">bf_emma (anglais UK, comparaison)</option>
+    </select>
+    <button id="go">Générer la voix</button>
+    <p id="statut"></p>
+    <audio id="lecteur" controls hidden></audio>
+  </div>
+</main>
+
+<script type="module">
+  const $ = (id) => document.getElementById(id);
+  const statut = (m, err) => { const el = $("statut"); el.textContent = m || ""; el.className = err ? "err" : ""; };
+  const MODELE = "onnx-community/Kokoro-82M-v1.0-ONNX";
+  let tts = null;
+  let url = null;
+
+  // Encode un WAV 16 bits à partir des échantillons Float32 (au cas où la bibliothèque n'a pas toBlob)
+  function versWav(pcm, rate) {
+    const n = pcm.length, buf = new ArrayBuffer(44 + n * 2), v = new DataView(buf);
+    const ecrire = (o, s) => { for (let i = 0; i < s.length; i++) v.setUint8(o + i, s.charCodeAt(i)); };
+    ecrire(0, "RIFF"); v.setUint32(4, 36 + n * 2, true); ecrire(8, "WAVE"); ecrire(12, "fmt ");
+    v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true);
+    v.setUint32(24, rate, true); v.setUint32(28, rate * 2, true); v.setUint16(32, 2, true); v.setUint16(34, 16, true);
+    ecrire(36, "data"); v.setUint32(40, n * 2, true);
+    for (let i = 0; i < n; i++) { const s = Math.max(-1, Math.min(1, pcm[i])); v.setInt16(44 + i * 2, s < 0 ? s * 0x8000 : s * 0x7fff, true); }
+    return new Blob([buf], { type: "audio/wav" });
+  }
+
+  async function charger() {
+    if (tts) return tts;
+    statut("Téléchargement du modèle (une seule fois, environ 80 Mo)…");
+    const { KokoroTTS } = await import("https://cdn.jsdelivr.net/npm/kokoro-js@1.2.0/+esm");
+    tts = await KokoroTTS.from_pretrained(MODELE, { dtype: "q8", device: "wasm" });
+    return tts;
+  }
+
+  $("go").addEventListener("click", async () => {
+    const texte = $("texte").value.trim();
+    const voix = $("voix").value;
+    if (!texte) { statut("Écris un texte d'abord.", true); return; }
+    $("go").disabled = true;
+    try {
+      const modele = await charger();
+      statut("Génération de la voix…");
+      const audio = await modele.generate(texte, { voice: voix });
+      const blob = (typeof audio.toBlob === "function") ? audio.toBlob() : versWav(audio.audio, audio.sampling_rate);
+      if (url) URL.revokeObjectURL(url);
+      url = URL.createObjectURL(blob);
+      const lecteur = $("lecteur");
+      lecteur.src = url; lecteur.hidden = false;
+      statut("Voix prête. Écoute-la ci-dessous.");
+      lecteur.play().catch(() => {});
+    } catch (e) {
+      statut("Erreur : " + (e && e.message ? e.message : e) + "\nVérifie ta connexion et réessaie.", true);
+    } finally {
+      $("go").disabled = false;
+    }
+  });
+</script>
+</body>
+</html>

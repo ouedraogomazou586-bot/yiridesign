@@ -82,7 +82,9 @@ jobs:
             "    }\n    "
           )
           s = s.replace("buildTypes {", block + "buildTypes {", 1)
-          s = re.sub(r"(release\s*\{)", r"\1\n            signingConfig signingConfigs.release", s, count=1)
+          i = s.index("buildTypes {")
+          tail = re.sub(r"(release\s*\{)", r"\1\n            signingConfig signingConfigs.release", s[i:], count=1)
+          s = s[:i] + tail
           open(p, 'w', encoding='utf8').write(s)
           PY
 

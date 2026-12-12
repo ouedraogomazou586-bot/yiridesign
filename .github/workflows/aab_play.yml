@@ -24,7 +24,7 @@ jobs:
 
       - name: Version AdMob compatible Capacitor 6
         run: |
-          V=$(npm view @capacitor-community/admob@6 version | tail -n 1)
+          V=$(npm view @capacitor-community/admob@6 version | tail -n 1 | grep -oE '[0-9]+\.[0-9]+\.[0-9]+')
           echo "ADMOB_VERSION=$V" >> "$GITHUB_ENV"
           echo "Version AdMob : $V"
 

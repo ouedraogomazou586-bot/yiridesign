@@ -45,6 +45,15 @@ jobs:
           npm install
           npx cap add android
           npx cap sync android
+          # identifiant d'application AdMob (requis par le SDK publicité) : identifiant de test pour l'instant
+          python3 - <<'PY'
+          import re
+          f="android/app/src/main/AndroidManifest.xml"
+          s=open(f,encoding="utf8").read()
+          tag='<meta-data android:name="com.google.android.gms.ads.APPLICATION_ID" android:value="ca-app-pub-3940256099942544~3347511713"/>'
+          s=re.sub(r'(<application[^>]*>)', lambda m: m.group(1)+tag, s, count=1)
+          open(f,"w",encoding="utf8").write(s)
+          PY
 
       - name: Version cible Android
         working-directory: play/capacitor

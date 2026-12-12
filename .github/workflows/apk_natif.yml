@@ -26,6 +26,8 @@ jobs:
   apk:
     runs-on: ubuntu-latest
     timeout-minutes: 45
+    env:
+      AD_UNIT: ${{ secrets.ADMOB_REWARDED_APK_ID }}
     steps:
       - name: Récupérer les fichiers du dépôt
         uses: actions/checkout@v4
@@ -80,6 +82,15 @@ jobs:
           # numéro de fabrication dans l'APK (pour le message « Nouvelle version disponible »)
           sed -i "s/var APKV=0;/var APKV=${{ github.run_number }};/" /tmp/natif/www/index.html
           grep -o "var APKV=[0-9]*;" /tmp/natif/www/index.html || echo "Numéro APK non écrit (ancienne application)"
+          # marqueur Play (publicité récompensée) + sons conservés comme avant dans l'APK
+          python3 - /tmp/natif/www/index.html "${AD_UNIT}" <<'PY'
+          import sys
+          f,ad=sys.argv[1],sys.argv[2]
+          s=open(f,encoding="utf8").read()
+          t='<script>window.YIRI_PLAY=true;window.YIRI_SONS_OK=true;'+('window.YIRI_AD_UNIT="'+ad+'";' if ad else '')+'</script>'
+          assert "<head>" in s
+          open(f,"w",encoding="utf8").write(s.replace("<head>","<head>"+t,1))
+          PY
           cp -r assets /tmp/natif/www/assets
           for f in manifest.webmanifest ic192.png ic512.png ui-img.js i18n.js i18n-en.js i18n-ar.js i18n-es.js i18n-pt.js i18n-de.js i18n-zh.js; do [ -f "$f" ] && cp "$f" /tmp/natif/www/ || true; done
           # traductions, dictionnaire de correction, lecture PDF et détection de visage : aussi dans l'APK
@@ -87,15 +98,27 @@ jobs:
           for d in lib/spell lib/pdf.min.mjs lib/pdf.worker.min.mjs lib/mediapipe; do [ -e "$d" ] && cp -r "$d" /tmp/natif/www/lib/ || true; done
           [ -d models/mediapipe ] && cp -r models/mediapipe /tmp/natif/www/models/ || true
           cd /tmp/natif
+          ADMOB_V=$(npm view @capacitor-community/admob@6 version | tail -n 1 | grep -oE '[0-9]+\.[0-9]+\.[0-9]+' | head -n 1)
+          echo "Version AdMob (APK) : $ADMOB_V"
           cat > package.json <<'JSON'
           {"name":"yiridesign","version":"1.0.0","private":true,"dependencies":{"@capacitor/android":"^6.2.0","@capacitor/app":"^6.0.0","@capacitor/cli":"^6.2.0","@capacitor/core":"^6.2.0","@capacitor/filesystem":"^6.0.0","@capacitor/share":"^6.0.0"}}
           JSON
+          sed -i "s#\"@capacitor/filesystem\"#\"@capacitor-community/admob\":\"${ADMOB_V}\",\"@capacitor/filesystem\"#" package.json
           cat > capacitor.config.json <<'JSON'
           {"appId":"bf.yiridesign.app","appName":"YiriDesign","webDir":"www","server":{"androidScheme":"https"},"backgroundColor":"#0F766E"}
           JSON
           npm install --no-audit --no-fund
           npx cap add android
           npx cap sync android
+          # identifiant d'application AdMob (requis par le SDK publicité) : identifiant de test pour l'instant
+          python3 - <<'PY'
+          import re
+          f="android/app/src/main/AndroidManifest.xml"
+          s=open(f,encoding="utf8").read()
+          tag='<meta-data android:name="com.google.android.gms.ads.APPLICATION_ID" android:value="ca-app-pub-3940256099942544~3347511713"/>'
+          s=re.sub(r'(<application[^>]*>)', lambda m: m.group(1)+tag, s, count=1)
+          open(f,"w",encoding="utf8").write(s)
+          PY
           echo "Fichiers embarqués dans l'APK :"
           find android/app/src/main/assets/public -type f | wc -l
           du -sh android/app/src/main/assets/public

@@ -54,6 +54,24 @@ jobs:
           s=re.sub(r'(<application[^>]*>)', lambda m: m.group(1)+tag, s, count=1)
           open(f,"w",encoding="utf8").write(s)
           PY
+          # module natif : voix off gratuite avec la synthèse vocale du téléphone
+          D="android/app/src/main/java/com/yiridesign/app"
+          mkdir -p "$D"
+          cp native/VoixNativePlugin.java "$D/VoixNativePlugin.java"
+          cat > "$D/MainActivity.java" <<'JAVA'
+          package com.yiridesign.app;
+
+          import android.os.Bundle;
+          import com.getcapacitor.BridgeActivity;
+
+          public class MainActivity extends BridgeActivity {
+            @Override
+            public void onCreate(Bundle savedInstanceState) {
+              registerPlugin(VoixNativePlugin.class);
+              super.onCreate(savedInstanceState);
+            }
+          }
+          JAVA
 
       - name: Version cible Android
         working-directory: play/capacitor

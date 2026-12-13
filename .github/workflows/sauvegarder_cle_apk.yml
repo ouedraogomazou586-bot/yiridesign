@@ -1,0 +1,52 @@
+# Sauvegarde CHIFFRÉE de la clé de signature de l'APK.
+# La clé reste secrète : elle est chiffrée (AES-256) avec un mot de passe que TU as saisi toi-même dans les secrets GitHub
+# (nom du secret : SAUVEGARDE_CLE_MDP). Le fichier chiffré est déposé dans « Artifacts » : télécharge-le et garde-le hors de GitHub
+# (Drive, e-mail à toi-même). Sans le mot de passe, personne ne peut le lire.
+# Lancement : onglet Actions -> « Sauvegarder la clé de l'APK » -> Run workflow.
+name: Sauvegarder la clé de l'APK
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  sauvegarder:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Relire la clé (la même que celle qui signe l'APK)
+        id: cle
+        uses: actions/cache/restore@v4
+        with:
+          path: ~/.android/debug.keystore
+          key: yiridesign-debug-keystore-v2
+          fail-on-cache-miss: true
+
+      - name: Vérifier que le mot de passe de sauvegarde existe
+        env:
+          MDP: ${{ secrets.SAUVEGARDE_CLE_MDP }}
+        run: |
+          if [ -z "$MDP" ] || [ "${#MDP}" -lt 12 ]; then
+            echo "::error::Crée d'abord le secret SAUVEGARDE_CLE_MDP (au moins 12 caractères) dans Settings > Secrets and variables > Actions."
+            exit 1
+          fi
+
+      - name: Chiffrer la clé
+        env:
+          MDP: ${{ secrets.SAUVEGARDE_CLE_MDP }}
+        run: |
+          openssl enc -aes-256-cbc -pbkdf2 -iter 600000 -salt -in ~/.android/debug.keystore -out cle-apk-chiffree.enc -pass env:MDP
+          # contrôle : on relit le fichier chiffré et on compare avec l'original
+          openssl enc -d -aes-256-cbc -pbkdf2 -iter 600000 -in cle-apk-chiffree.enc -out /tmp/controle.keystore -pass env:MDP
+          cmp ~/.android/debug.keystore /tmp/controle.keystore && echo "✅ Sauvegarde vérifiée (déchiffrement identique)."
+          rm -f /tmp/controle.keystore
+          echo "Empreinte publique de la clé (sert à reconnaître la bonne clé, ne permet pas de signer) :"
+          keytool -list -v -keystore ~/.android/debug.keystore -storepass android | grep -E "SHA256:" || true
+
+      - name: Déposer le fichier chiffré (conservé 90 jours)
+        uses: actions/upload-artifact@v4
+        with:
+          name: cle-apk-chiffree
+          path: cle-apk-chiffree.enc
+          retention-days: 90

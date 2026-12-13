@@ -5,6 +5,11 @@ name: Fabriquer YiriDesign (APK natif)
 
 on:
   workflow_dispatch:
+    inputs:
+      nouvelle_cle:
+        description: "DANGER : créer une NOUVELLE clé de signature (tous les clients devront désinstaller l'application). À laisser décoché."
+        type: boolean
+        default: false
   # se lance tout seul quand l'application change sur GitHub
   push:
     branches: [main]
@@ -54,6 +59,13 @@ jobs:
         with:
           path: ~/.android/debug.keystore
           key: yiridesign-debug-keystore-v2
+
+      - name: STOP si la clé de signature a disparu (protège les clients)
+        if: steps.cle.outputs.cache-hit != 'true' && !(github.event_name == 'workflow_dispatch' && inputs.nouvelle_cle)
+        run: |
+          echo "::error::La clé de signature de l'APK est introuvable. Fabriquer maintenant un APK avec une autre clé empêcherait tous les clients de se mettre à jour (ils devraient désinstaller et perdraient leurs documents). Fabrication arrêtée."
+          echo "Restaure d'abord la clé (voir la sauvegarde chiffrée). Si tu veux VRAIMENT une nouvelle clé : Run workflow avec « nouvelle_cle » coché."
+          exit 1
 
       - name: Créer la clé une seule fois (seulement si elle n'existe pas encore)
         if: steps.cle.outputs.cache-hit != 'true'

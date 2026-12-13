@@ -566,7 +566,7 @@ function cplCutCompose(){var P=CPL.filter(function(q){return q.cut&&q.cut.width>
   c._alpha=bgm===0;return c;}
 function cplApply(){var c=(CPM===2?cplCutCompose():null)||cplCompose();if(!c)return;if(CPTONE&&CPTF[CPTONE]){try{var ct=mk(c.width,c.height),cx2=ct.getContext("2d");cx2.filter=CPTF[CPTONE];cx2.drawImage(c,0,0);cx2.filter="none";ct._alpha=c._alpha;c=ct;}catch(e){}}if(CPFX){var c2=mk(c.width,c.height);c2.getContext("2d").drawImage(c,0,0);c2._alpha=c._alpha;c=cplFx(c2);}ST.pbase=c;if(c._alpha){ST.pm="off";ST.pa=copyPA();ST.photo=c;}else{ST.pm=defMode();ST.pa=copyPA();ST.photo=photoProc(c,ST.pm,ST.pa,1100);}}
 function cutLocal(im,cb,fail){smartCutout(im,cb,fail,(typeof CUR!=="undefined"&&CUR&&/^(promo|menu)$/.test(CUR.id))?"objet":undefined);}
-/* v239 : détourage de chaque personne du couple (Photoroom si Premium, sinon MODNet). Toutes les personnes doivent être détourées, sinon on ne compose pas. */
+/* v239 : détourage de chaque personne du couple (serveur si Premium, sinon MODNet). Toutes les personnes doivent être détourées, sinon on ne compose pas. */
 function cplCut(done){var L=CPL.filter(function(q){return q&&q.w;}),i=0,ok=0;if(!L.length){done(false);return;}
   (function nx(){if(i>=L.length){done(ok===L.length);return;}var q=L[i++];if(q.cut&&q.cut.width>0){ok++;nx();return;}
     try{toast(TT("Détourage de la personne")+" "+i+"/"+L.length+"…");}catch(e){}
@@ -1060,7 +1060,7 @@ function aiCutoutTf(im,cb,fail,prog){
     },function(e){URL.revokeObjectURL(url);if(!prog)toast("La retouche Yiri Assist n'a pas pu s'exécuter (connexion ou téléphone trop lent).");fail&&fail(e);});
   },"image/png");
 }
-/* v198 : MODNet reste le mode gratuit (en ligne, bouton explicite) ; Premium = Photoroom Basic, plus précis. */
+/* v198 : MODNet reste le mode gratuit (en ligne, bouton explicite) ; Premium = détourage serveur, plus précis. */
 var CUTC=[];/* v465 : même photo, même mode -> on réutilise le résultat déjà payé */
 function cutKey(b64,mode){var h=2166136261,i,st=Math.max(1,Math.floor(b64.length/4000));for(i=0;i<b64.length;i+=st){h^=b64.charCodeAt(i);h=Math.imul(h,16777619);}return (mode||"")+"|"+b64.length+"|"+(h>>>0);}
 function cutPremium(im,cb,fail,mode,chk){
@@ -1085,7 +1085,7 @@ function cutPremium(im,cb,fail,mode,chk){
       cb(c);toast("Photo détourée");}catch(e){fail&&fail(e);}});
   });
 }
-/* v236 : Photoroom (Premium) d'abord ; s'il échoue (crédits, connexion, erreur), on bascule sur MODNet au lieu d'abandonner. */
+/* v236 : détourage serveur (Premium) d'abord ; s'il échoue (crédits, connexion, erreur), on bascule sur MODNet au lieu d'abandonner. */
 function cutFree(im,cb,fail,prog){/* v271 : MODNet d'abord (plus précis, avec internet) ; détourage rapide intégré en secours ou hors ligne */
   if(navigator.onLine){aiCutout(im,cb,function(e1){mpCutout(im,cb,function(e2){fail&&fail(e2,e1);},prog);},prog);}else{mpCutout(im,cb,function(e1){aiCutout(im,cb,function(e2){fail&&fail(e2,e1);},prog);},prog);}}
 function cutBest(im,cb,fail,prog,mode){if(!IA.live()){cutFree(im,cb,fail,prog);return;}cutPremium(im,cb,function(){toast("Détourage Premium indisponible : détourage interne.");cutFree(im,cb,fail,prog);},mode);}
@@ -1132,7 +1132,7 @@ function brandVal(b){
 var SET_DEF={pays:"",fxMig:0,sonOuv:"0",theme:"auto",ts:100,q:93,wm:false,wmt:"Créé avec YiriDesign",devise:"FCFA",mention:"",ind:"226",tpl:0,fmt:"A4",fit:"contain",vmode:"ad",vfmt:"v",vdur:4,vfx:"zoom",vend:true,vfps:30,vres:720,vtr:0.55,vvol:90,vbr:"auto",vwake:true,marge:0,wmpos:"bas",wmop:35,cols:2,hide:[],datefmt:"num",invPre:"",invNext:1,autosave:true,pin:"",perf:"auto"};var SET=(function(){var o={},sv=lsGet("ac_set",{}),k;for(k in SET_DEF)o[k]=SET_DEF[k];if(sv&&typeof sv==="object")for(k in sv)o[k]=sv[k];return o;})();
 SET.hide=SET.hide||[];if(SET.vfps==null){SET.vfps=30;SET.vres=720;SET.vtr=0.55;SET.vvol=90;SET.vbr="auto";SET.vwake=true;SET.marge=0;SET.wmpos="bas";SET.wmop=35;SET.cols=2;SET.datefmt="num";SET.invPre="";SET.invNext=1;SET.autosave=true;SET.pin="";SET.vmode="ad";SET.vfmt="v";SET.vdur=4;SET.vfx="zoom";SET.vend=true;}
 var UIIMG={st:0,q:[]};function uiImg(cb){if(window.UI_IMG){cb();return;}UIIMG.q.push(cb);if(UIIMG.st)return;UIIMG.st=1;var sc=document.createElement("script");sc.src="ui-img.js?v="+(window.VER||0);sc.onload=function(){var q=UIIMG.q;UIIMG.q=[];q.forEach(function(f){try{f();}catch(e){}});};sc.onerror=function(){UIIMG.st=0;UIIMG.q=[];};document.head.appendChild(sc);}
-var VER=579;function verTxt(){return Math.floor(VER/100)+"."+(VER-380)+".0";}window.addEventListener('online',function(){document.body.classList.remove('off');});window.addEventListener('offline',function(){document.body.classList.add('off');});if(!navigator.onLine)document.addEventListener('DOMContentLoaded',function(){document.body.classList.add('off');});var BACK=null;var CP=0,XP="img";
+var VER=580;function verTxt(){return Math.floor(VER/100)+"."+(VER-380)+".0";}window.addEventListener('online',function(){document.body.classList.remove('off');});window.addEventListener('offline',function(){document.body.classList.add('off');});if(!navigator.onLine)document.addEventListener('DOMContentLoaded',function(){document.body.classList.add('off');});var BACK=null;var CP=0,XP="img";
 function saveSet(){lsSet("ac_set",SET);}
 /* Retour au style simple : les brouillons enregistrés en ambiance « Stylé » repassent une fois en « Sobre » */
 (function(){try{if(SET.fxMig!==29){Object.keys(localStorage).filter(function(k){return k.indexOf("ac_d_")===0;}).forEach(function(k){var o=JSON.parse(localStorage.getItem(k));if(o&&o._st&&(o._st.fx===1||o._st.fx===0)){o._st.fx=3;localStorage.setItem(k,JSON.stringify(o));}});SET.fxMig=29;saveSet();}}catch(e){}})();
@@ -2193,7 +2193,7 @@ function rtRun(action){var src=ST.pbase||ST.photo;if(!src||!src.width)return;var
 function rtBind(p){Array.prototype.forEach.call(p.querySelectorAll("[data-rt]"),function(b){b.onclick=function(){rtRun(b.getAttribute("data-rt"));};});
   Array.prototype.forEach.call(p.querySelectorAll("[data-docf]"),function(b){b.onclick=function(){var t=b.getAttribute("data-docf");docRun(t,t==="menu"||t==="facture"?"items":"serv");};});}
 setTimeout(function(){try{dicInit();}catch(e){}},0);
-/* ===== v351 : signalement d'erreurs (Sentry, seulement si l'adresse DSN est remplie) et banque de photos gratuites (Pexels) ===== */
+/* ===== v351 : signalement d'erreurs (Sentry, seulement si l'adresse DSN est remplie) et banque de photos gratuites ===== */
 var SENTRY_DSN="https://7ef7c4b99ee18a8faff268e1c5547c88@o4512470689972224.ingest.de.sentry.io/4512470776283216";
 (function(){var Q=[];function q(e){if(Q.length<20)Q.push(e);}
   window.addEventListener("error",function(ev){q(ev&&ev.error||new Error(String(ev&&ev.message||"erreur")));});
@@ -3768,7 +3768,7 @@ function vecWin(){
   o.querySelector("#vc_p").onclick=function(){if(!RES)return;var im=new Image();im.onload=function(){var c=mk(RES.w*2,RES.h*2),x=c.getContext("2d");x.drawImage(im,0,0,c.width,c.height);canvasBlob(c,"image/png",1,function(b){dl(b,"logo-vectorise.png");});};im.src="data:image/svg+xml;charset=utf-8,"+encodeURIComponent(RES.svg);};
   o.querySelector("#vc_x").onclick=function(){o.remove();};
 }
-/* ===== v258 : import d'un menu depuis une photo (OCR Tesseract, comme « Extraire le texte ») ===== */
+/* ===== v258 : import d'un menu depuis une photo (lecture du texte, comme « Extraire le texte ») ===== */
 function menuParse(text){
   var out=[],lines=String(text||"").split(/\r?\n/);
   function fmt(n){return String(n).replace(/\B(?=(\d{3})+(?!\d))/g," ");}
@@ -8395,7 +8395,7 @@ function scnPdfPick(tool){
   var fi=document.createElement("input");fi.type="file";fi.accept="application/pdf,image/*";fi.multiple=tool!=="split"&&tool!=="shrink";fi.style.display="none";document.body.appendChild(fi);
   fi.onchange=function(){var f=fi.files;fi.remove();if(f&&f.length)scnPdfImport(f,tool);};fi.click();
 }
-/* Word / Excel / PowerPoint → PDF (Yiri Assist : LibreOffice sur le serveur) */
+/* Word / Excel / PowerPoint → PDF (Yiri Assist : sur le serveur) */
 function scnConvPick(){
   var fi=document.createElement("input");fi.type="file";fi.accept=".docx,.doc,.odt,.rtf,.txt,.xlsx,.xls,.ods,.csv,.pptx,.ppt,.odp";fi.style.display="none";document.body.appendChild(fi);
   fi.onchange=function(){var f=fi.files&&fi.files[0];fi.remove();if(f)scnConvRun(f);};fi.click();
@@ -12377,7 +12377,7 @@ function stuCut(c){
       stuBody();});
   },function(){STU.busy=false;stuBody();});
 }
-/* ===== v483 : Portrait studio — bascule « Montage photo » / « Vrai studio » (Yiri Assist, Gemini) ===== */
+/* ===== v483 : Portrait studio — bascule « Montage photo » / « Vrai studio » (Yiri Assist) ===== */
 var STIA=[["gris","🎞","Studio gris pro"],["blanc","⚪","Studio blanc lumineux"],["noir","⚫","Studio noir dramatique"],["couleur","🎨","Studio couleur mode"],["bureau","💼","Portrait d'entreprise"],["plateau","💡","Plateau avec matériel"],["dore","✨","Lumières dorées"],["nature","🌅","Extérieur golden hour"]];
 function stuModes(){var m=[];try{if(IA.live("studio"))m.push("photo");if(IA.live("studio_ia"))m.push("ia");}catch(e){}return m;}
 function stuMode(){var m=stuModes();return m.indexOf(STU.mode)>=0?STU.mode:(m[0]||"photo");}
@@ -13559,7 +13559,7 @@ var IA=(function(){
   function free(k){return ads()&&/^(scan|ocr|bg|pdf|corr[1-4]?|corr_essai)$/.test(String(k));}
   function runFree(L,cb){ /* L : [{kind,payload}] ; une seule publicité, puis chaque appel part avec « play » (gratuit, limité par jour) */
     var res=[],i=0;ad(function(){(function next(){if(i>=L.length){cb(null,res);return;}var x=L[i];exec(x.kind,Object.assign({},x.payload,{play:true}),function(e,j){if(e){cb(e,res);return;}res.push(j);i++;next();});})();});}
-  /* Publicité récompensée (AdMob) : active seulement dans la version Play, quand le module et l'identifiant de bloc sont présents. Sinon : aucune publicité, le scan gratuit passe directement. */
+  /* Publicité récompensée : active seulement dans la version Play, quand le module et l'identifiant de bloc sont présents. Sinon : aucune publicité, le scan gratuit passe directement. */
   function adPlug(){try{return window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins.AdMob||null;}catch(e){return null;}}
   function adOn(){return ads()&&!!window.YIRI_AD_UNIT&&!!adPlug();}
   function ad(cb){if(!adOn()){if(window.YIRI_APK_ADS){try{toastL("Pub : "+(!window.YIRI_AD_UNIT?"identifiant absent":(!adPlug()?"module absent":"inactive")),15000);}catch(e){}}cb(true);return;}var A=adPlug(),done=false;function fin(v){if(done)return;done=true;cb(v);}
@@ -13567,7 +13567,7 @@ var IA=(function(){
     try{var ini=window.YIRI_AD_INI||(window.YIRI_AD_INI=Promise.resolve(A.initialize?A.initialize({}):0).catch(function(){}));
       ini.then(function(){return A.prepareRewardVideoAd({adId:window.YIRI_AD_UNIT});}).then(function(){return A.showRewardVideoAd();}).then(function(){fin(true);}).catch(function(x){try{var ds="";try{ds=(x&&x.message)||(typeof x==="string"?x:JSON.stringify(x))||"";if(x&&x.code!=null)ds+=" [code "+x.code+"]";}catch(z){ds=String(x);}window.YIRI_AD_ERR=ds;console.log("pub: "+ds);if(window.YIRI_APK_ADS)toastL("Pub indisponible :\n"+(ds||"aucun détail").replace(/[^\w .:,()\[\]\-]/g,"").slice(0,160),20000);}catch(y){}fin(true);});}catch(e){fin(true);}}
   function live(k){return !!(d&&d.v&&d.v.actif===true&&Date.now()-(d.t||0)<7*86400000)&&(!k||price(k)>0||free(k)||(/_essai$/.test(k)&&d.v.prix&&d.v.prix[k]===0));}
-  var IMG_PAUSE=["logo","fond","retouche","costume","app_costume","studio_ia"];/* pause : images Gemini, facturation non activée. Vider cette liste pour réactiver. */
+  var IMG_PAUSE=["logo","fond","retouche","costume","app_costume","studio_ia"];/* pause : images IA, facturation non activée. Vider cette liste pour réactiver. */
   function price(k){if(IMG_PAUSE.indexOf(k)>=0)return 0;if(play()&&!free(k))return 0;return (d&&d.v&&d.v.prix&&d.v.prix[k])||0;}
   function rpc(fn,args,cb){var ac=window.AbortController?new AbortController():null,tm=setTimeout(function(){try{ac&&ac.abort();}catch(e){}},9000);
     fetch(BASE+"/rest/v1/rpc/"+fn,{method:"POST",headers:{"Content-Type":"application/json","apikey":KEY},body:JSON.stringify(args||{}),signal:ac?ac.signal:undefined}).then(function(r){return r.json().catch(function(){return null;}).then(function(j){return {ok:r.ok,j:j};});}).then(function(o){clearTimeout(tm);cb(o.ok?null:((o.j&&o.j.message)||"erreur"),o.ok?o.j:null);}).catch(function(){clearTimeout(tm);cb("reseau",null);});}
@@ -13601,7 +13601,7 @@ var IA=(function(){
           z.innerHTML='<div class="card" style="padding:10px;margin:8px 0">🎁 1 crédit offert ! '+esc(okTxt)+'</div>';toast("🎁 1 crédit offert");
           solde(function(v){after(v);});});};});}
   /* v430 : paiement automatique Orange Money / Moov Money (optionnel : le bouton n'apparaît que si l'administrateur l'a activé) */
-  /* v466 : paiement par la page de paiement sécurisé : le client choisit son pays puis son opérateur sur le site AlphaPay */
+  /* v466 : paiement par la page de paiement sécurisé : le client choisit son pays puis son opérateur sur le site de paiement */
   function apStore(v){try{if(v)localStorage.setItem("yiri_ap_ref",JSON.stringify(v));else localStorage.removeItem("yiri_ap_ref");}catch(e){}}
   function apStored(){try{var v=JSON.parse(localStorage.getItem("yiri_ap_ref")||"null");if(v&&v.ref&&Date.now()-v.t<1800000)return v;}catch(e){}return null;}
   /* v467 : nouvelle fonction « alphapay-page » ; si elle n'existe pas encore, on passe par « alphapay-pay » */
@@ -13650,7 +13650,7 @@ var IA=(function(){
       if(cur.reseaux.length===1)pickNet(cur.reseaux[0]);}
     apFn({action:"reseaux"}).then(function(r){return r.json().catch(function(){return null;});}).then(function(j){if(stop)return;
       if(!j||!j.ok||!j.pays||!j.pays.length){box.innerHTML='<div class="hint">'+esc(TT("Le paiement est indisponible pour le moment."))+'</div>';return;}
-      /* v471 : si ton compte AlphaPay est en « frais déduits », on ouvre leur site (aucun frais visible) ; sinon on reste ici */
+      /* v471 : si ton compte de paiement est en « frais déduits », on ouvre leur site (aucun frais visible) ; sinon on reste ici */
       if(j.deduit===true){close();apPayPage(w,k,after);return;}
       PAYS=j.pays;var h='<label>'+esc(TT("Ton pays"))+'</label><select id="ap_pays" style="width:100%">';
       PAYS.forEach(function(p){h+='<option value="'+esc(p.pays)+'">'+esc(p.nom)+'</option>';});

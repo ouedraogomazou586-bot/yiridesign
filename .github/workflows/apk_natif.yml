@@ -87,7 +87,7 @@ jobs:
           import sys
           f,ad=sys.argv[1],sys.argv[2]
           s=open(f,encoding="utf8").read()
-          t='<script>window.YIRI_PLAY=true;window.YIRI_SONS_OK=true;'+('window.YIRI_AD_UNIT="'+ad+'";' if ad else '')+'</script>'
+          t='<script>window.YIRI_APK_ADS=true;'+('window.YIRI_AD_UNIT="'+ad+'";' if ad else '')+'</script>'
           assert "<head>" in s
           open(f,"w",encoding="utf8").write(s.replace("<head>","<head>"+t,1))
           PY

@@ -1132,7 +1132,7 @@ function brandVal(b){
 var SET_DEF={pays:"",fxMig:0,sonOuv:"0",theme:"auto",ts:100,q:93,wm:false,wmt:"Créé avec YiriDesign",devise:"FCFA",mention:"",ind:"226",tpl:0,fmt:"A4",fit:"contain",vmode:"ad",vfmt:"v",vdur:4,vfx:"zoom",vend:true,vfps:30,vres:720,vtr:0.55,vvol:90,vbr:"auto",vwake:true,marge:0,wmpos:"bas",wmop:35,cols:2,hide:[],datefmt:"num",invPre:"",invNext:1,autosave:true,pin:"",perf:"auto"};var SET=(function(){var o={},sv=lsGet("ac_set",{}),k;for(k in SET_DEF)o[k]=SET_DEF[k];if(sv&&typeof sv==="object")for(k in sv)o[k]=sv[k];return o;})();
 SET.hide=SET.hide||[];if(SET.vfps==null){SET.vfps=30;SET.vres=720;SET.vtr=0.55;SET.vvol=90;SET.vbr="auto";SET.vwake=true;SET.marge=0;SET.wmpos="bas";SET.wmop=35;SET.cols=2;SET.datefmt="num";SET.invPre="";SET.invNext=1;SET.autosave=true;SET.pin="";SET.vmode="ad";SET.vfmt="v";SET.vdur=4;SET.vfx="zoom";SET.vend=true;}
 var UIIMG={st:0,q:[]};function uiImg(cb){if(window.UI_IMG){cb();return;}UIIMG.q.push(cb);if(UIIMG.st)return;UIIMG.st=1;var sc=document.createElement("script");sc.src="ui-img.js?v="+(window.VER||0);sc.onload=function(){var q=UIIMG.q;UIIMG.q=[];q.forEach(function(f){try{f();}catch(e){}});};sc.onerror=function(){UIIMG.st=0;UIIMG.q=[];};document.head.appendChild(sc);}
-var VER=581;function verTxt(){return Math.floor(VER/100)+"."+(VER-380)+".0";}window.addEventListener('online',function(){document.body.classList.remove('off');});window.addEventListener('offline',function(){document.body.classList.add('off');});if(!navigator.onLine)document.addEventListener('DOMContentLoaded',function(){document.body.classList.add('off');});var BACK=null;var CP=0,XP="img";
+var VER=582;function verTxt(){return Math.floor(VER/100)+"."+(VER-380)+".0";}window.addEventListener('online',function(){document.body.classList.remove('off');});window.addEventListener('offline',function(){document.body.classList.add('off');});if(!navigator.onLine)document.addEventListener('DOMContentLoaded',function(){document.body.classList.add('off');});var BACK=null;var CP=0,XP="img";
 function saveSet(){lsSet("ac_set",SET);}
 /* Retour au style simple : les brouillons enregistrés en ambiance « Stylé » repassent une fois en « Sobre » */
 (function(){try{if(SET.fxMig!==29){Object.keys(localStorage).filter(function(k){return k.indexOf("ac_d_")===0;}).forEach(function(k){var o=JSON.parse(localStorage.getItem(k));if(o&&o._st&&(o._st.fx===1||o._st.fx===0)){o._st.fx=3;localStorage.setItem(k,JSON.stringify(o));}});SET.fxMig=29;saveSet();}}catch(e){}})();
@@ -7890,23 +7890,37 @@ if(f==="light")return scnFilter(c,"auto",br+24,ct+14,th);if(f==="orig"&&!br&&!ct
   var w=c.width,h=c.height,x=c.getContext("2d"),im=x.getImageData(0,0,w,h),d=im.data,i,k,N=w*h;
   if(f==="auto"||f==="gray"||f==="bw"||f==="magic"||f==="shadow"){
     var an=scnAnalyse(d,w,h),sw=Math.max(16,Math.round(w/8)),sh=Math.max(16,Math.round(h/8)),s=mk(sw,sh),sx=s.getContext("2d");sx.imageSmoothingQuality="high";sx.drawImage(c,0,0,sw,sh);
-    var raw=sx.getImageData(0,0,sw,sh),si=new ImageData(new Uint8ClampedArray(raw.data),sw,sh);scnMaxBlur(si.data,sw,sh,Math.max(2,Math.round(Math.min(sw,sh)/(f==="shadow"?90:45))));
+    var raw=sx.getImageData(0,0,sw,sh),si=new ImageData(new Uint8ClampedArray(raw.data),sw,sh);scnMaxBlur(si.data,sw,sh,Math.max(2,Math.round(Math.min(sw,sh)/(f==="shadow"?90:12))));
     var dk=0,pi,tint=0,bri=0;for(pi=0;pi<sw*sh;pi++){var q4=pi*4;if(scnLum(si.data,q4)<150)dk++;
       var rl=scnLum(raw.data,q4);if(rl>170){bri++;if(Math.max(raw.data[q4],raw.data[q4+1],raw.data[q4+2])-Math.min(raw.data[q4],raw.data[q4+1],raw.data[q4+2])>22)tint++;}}
     dk/=sw*sh;var tinted=bri>0&&tint/bri>0.5;
     var rd=0,rn=0,gx,gy,mg=Math.max(2,Math.round(Math.min(sw,sh)*0.12));for(gy=0;gy<sh;gy++)for(gx=0;gx<sw;gx++){if(gx<mg||gy<mg||gx>=sw-mg||gy>=sh-mg){rn++;if(scnLum(si.data,(gy*sw+gx)*4)<150)rd++;}}
     var shadowy=(dk>0.10&&an.paper>=0.30&&rn>0&&rd/rn>0.2);
     var photoLike=(f==="auto")&&((dk>0.10&&!shadowy)||an.color>0.35||an.paper<0.18||tinted);
-    var lo=Math.min(120,scnPct(an.hist,an.n,0.006)),hi=(f==="magic"?222:(f==="shadow"?240:235));
+    var lo=Math.min(120,scnPct(an.hist,an.n,0.006)),hi=(f==="magic"?222:(f==="shadow"?240:(f==="auto"?244:240)));
     if(photoLike){
       /* cartes, photos, documents en couleur : on garde les couleurs, on corrige seulement lumière et contraste globaux */
+      /* v582 : on adoucit les ombres larges (pli, bord de page) en gardant les couleurs : gain doux, limité, sauf sur les zones très colorées ou très sombres */
+      sx.putImageData(si,0,0);var B0=mk(w,h),b0x=B0.getContext("2d");b0x.imageSmoothingQuality="high";b0x.drawImage(s,0,0,w,h);var bd0=b0x.getImageData(0,0,w,h).data,hs0=new Array(256).fill(0),nn0=0,st0=Math.max(1,Math.floor(N/40000))*4,q9;
+      for(q9=0;q9<bd0.length;q9+=st0){hs0[scnLum(bd0,q9)|0]++;nn0++;}
+      var ref0=scnPct(hs0,nn0,0.9);
+      for(q9=0;q9<bd0.length;q9+=4){var bl0=scnLum(bd0,q9),bm0=Math.max(bd0[q9],bd0[q9+1],bd0[q9+2]),bn0=Math.min(bd0[q9],bd0[q9+1],bd0[q9+2]);
+        if(bm0-bn0>0.35*bm0||bl0<30)continue;var g0=ref0/Math.max(bl0,1);if(g0<=1.02)continue;g0=1+(Math.min(1.6,g0)-1)*0.7;
+        for(k=0;k<3;k++){var v9=d[q9+k]*g0;d[q9+k]=v9>255?255:v9;}}
+      an=scnAnalyse(d,w,h);
       var lo2=scnPct(an.hist,an.n,0.004),hi2=Math.max(lo2+60,scnPct(an.hist,an.n,0.996)),sc=246/Math.max(1,hi2-lo2*0.8);
       for(i=0;i<d.length;i+=4){for(k=0;k<3;k++){var v=(d[i+k]-lo2*0.8)*sc;d[i+k]=v<0?0:(v>255?255:v);}}
     }else{
+      /* v582 : 2e estimation du fond à plus petit rayon : on rattrape les bandes d'ombre étroites (plis, relief) sans toucher aux aplats foncés (fond ≥ 110) */
+      var si2=new ImageData(new Uint8ClampedArray(raw.data),sw,sh);scnMaxBlur(si2.data,sw,sh,Math.max(2,Math.round(Math.min(sw,sh)/34)));
+      sx.putImageData(si2,0,0);var B2=mk(w,h),b2x=B2.getContext("2d");b2x.imageSmoothingQuality="high";b2x.drawImage(s,0,0,w,h);var bd2=b2x.getImageData(0,0,w,h).data;
       sx.putImageData(si,0,0);
-      var B=mk(w,h),bx=B.getContext("2d");bx.imageSmoothingQuality="high";bx.drawImage(s,0,0,w,h);var bd=bx.getImageData(0,0,w,h).data;
-      var gam=(f==="magic"?1.0:(f==="shadow"?1.05:(f==="auto"?1.28:1.12))),top=(f==="auto"?247:255),LUT=new Uint8Array(256),kk=255/(hi-lo),vv; /* « Couleur nette » : papier un peu moins blanc, écriture plus foncée */
+      var B=mk(w,h),bx=B.getContext("2d");bx.imageSmoothingQuality="high";bx.drawImage(s,0,0,w,h);var bdI=bx.getImageData(0,0,w,h),bd=bdI.data,q8;
+      for(q8=0;q8<bd.length;q8+=4){var l1=scnLum(bd,q8),l2=scnLum(bd2,q8);
+        if(l2>=110&&l2<l1*0.93){var mm=0.7*Math.min(1,(l1-l2)/(l1*0.2));for(k=0;k<3;k++)bd[q8+k]=bd[q8+k]*(1-mm)+bd2[q8+k]*mm;}}
+      var gam=(f==="magic"?1.0:(f==="shadow"?1.05:(f==="auto"?1.05:1.06))),top=(f==="auto"?245:252),LUT=new Uint8Array(256),kk=255/(hi-lo),vv; /* « Couleur nette » : papier un peu moins blanc, écriture plus foncée */
       for(vv=0;vv<256;vv++)LUT[vv]=Math.round(top*Math.pow(vv/255,gam));
+      if(f==="auto"||f==="gray"){var AL0=(f==="auto"?0.65:0.85);for(i=0;i<bd.length;i++){bd[i]=Math.round(255*Math.pow((bd[i]||1)/255,AL0));}} /* v582 : rendu Auto plus doux, moins de contraste */
       for(i=0;i<d.length;i+=4){
         var v0=(d[i]*255/(bd[i]||1)-lo)*kk,v1=(d[i+1]*255/(bd[i+1]||1)-lo)*kk,v2b=(d[i+2]*255/(bd[i+2]||1)-lo)*kk;
         d[i]=LUT[v0<0?0:(v0>255?255:(v0+0.5)|0)];d[i+1]=LUT[v1<0?0:(v1>255?255:(v1+0.5)|0)];d[i+2]=LUT[v2b<0?0:(v2b>255?255:(v2b+0.5)|0)];}

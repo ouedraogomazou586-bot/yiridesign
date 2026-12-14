@@ -1133,7 +1133,7 @@ function brandVal(b){
 var SET_DEF={pays:"",fxMig:0,sonOuv:"0",theme:"auto",ts:100,q:93,wm:false,wmt:"Créé avec YiriDesign",devise:"FCFA",mention:"",ind:"226",tpl:0,fmt:"A4",fit:"contain",vmode:"ad",vfmt:"v",vdur:4,vfx:"zoom",vend:true,vfps:30,vres:720,vtr:0.55,vvol:90,vbr:"auto",vwake:true,marge:0,wmpos:"bas",wmop:35,cols:2,hide:[],datefmt:"num",invPre:"",invNext:1,autosave:true,pin:"",perf:"auto"};var SET=(function(){var o={},sv=lsGet("ac_set",{}),k;for(k in SET_DEF)o[k]=SET_DEF[k];if(sv&&typeof sv==="object")for(k in sv)o[k]=sv[k];return o;})();
 SET.hide=SET.hide||[];if(SET.vfps==null){SET.vfps=30;SET.vres=720;SET.vtr=0.55;SET.vvol=90;SET.vbr="auto";SET.vwake=true;SET.marge=0;SET.wmpos="bas";SET.wmop=35;SET.cols=2;SET.datefmt="num";SET.invPre="";SET.invNext=1;SET.autosave=true;SET.pin="";SET.vmode="ad";SET.vfmt="v";SET.vdur=4;SET.vfx="zoom";SET.vend=true;}
 var UIIMG={st:0,q:[]};function uiImg(cb){if(window.UI_IMG){cb();return;}UIIMG.q.push(cb);if(UIIMG.st)return;UIIMG.st=1;var sc=document.createElement("script");sc.src="ui-img.js?v="+(window.VER||0);sc.onload=function(){var q=UIIMG.q;UIIMG.q=[];q.forEach(function(f){try{f();}catch(e){}});};sc.onerror=function(){UIIMG.st=0;UIIMG.q=[];};document.head.appendChild(sc);}
-var VER=594;function verTxt(){return Math.floor(VER/100)+"."+(VER-380)+".0";}window.addEventListener('online',function(){document.body.classList.remove('off');});window.addEventListener('offline',function(){document.body.classList.add('off');});if(!navigator.onLine)document.addEventListener('DOMContentLoaded',function(){document.body.classList.add('off');});var BACK=null;var CP=0,XP="img";
+var VER=596;function verTxt(){return Math.floor(VER/100)+"."+(VER-380)+".0";}window.addEventListener('online',function(){document.body.classList.remove('off');});window.addEventListener('offline',function(){document.body.classList.add('off');});if(!navigator.onLine)document.addEventListener('DOMContentLoaded',function(){document.body.classList.add('off');});var BACK=null;var CP=0,XP="img";
 function saveSet(){lsSet("ac_set",SET);}
 /* Retour au style simple : les brouillons enregistrés en ambiance « Stylé » repassent une fois en « Sobre » */
 (function(){try{if(SET.fxMig!==29){Object.keys(localStorage).filter(function(k){return k.indexOf("ac_d_")===0;}).forEach(function(k){var o=JSON.parse(localStorage.getItem(k));if(o&&o._st&&(o._st.fx===1||o._st.fx===0)){o._st.fx=3;localStorage.setItem(k,JSON.stringify(o));}});SET.fxMig=29;saveSet();}}catch(e){}})();
@@ -9266,7 +9266,7 @@ function crBind(){function g(i){return document.getElementById(i);}crAiBind();fu
 var CRCVF=[["ecole","Université / école","Ex : Université Joseph Ki-Zerbo"],["filiere","Faculté / filière","Ex : UFR SEG · Licence 3 Comptabilité"],["theme","Thème","Ex : Gestion de la trésorerie à la SONABEL"],["auteur","Présenté par","Ex : Awa OUÉDRAOGO"],["encad","Encadreur","Ex : Dr Moussa KABORÉ"],["maitre","Maître de stage (facultatif)","Ex : M. Ali SAWADOGO"],["struct","Structure d'accueil (facultatif)","Ex : SONABEL, Ouagadougou"],["annee","Année académique","Ex : 2025-2026"]];
 function crCv(){if(!CR.cv){try{CR.cv=JSON.parse(localStorage.getItem("yiri_cr_cover")||"{}");}catch(e){CR.cv={};}}return CR.cv;}
 function crCvSave(){try{localStorage.setItem("yiri_cr_cover",JSON.stringify(CR.cv||{}));}catch(e){}}
-function crOpt(){if(!CR.opt)CR.opt={cover:false,toc:false,tdm:false,pag:false,track:false};return CR.opt;}
+function crOpt(){if(!CR.opt)CR.opt={cover:false,toc:false,tdm:false,pag:false,cnum:true,track:false};return CR.opt;}
 /* v390 : bouton « Générer » — ce qu'il ajoute selon le type de document */
 var CRGEN={memoire:["cover","toc","tdm","pag"],rapport:["cover","toc","tdm","pag"],autre:["cover","toc","tdm","pag"],cr:["cover","toc","pag"],pv:["pag"]};
 var CRGENH={memoire:"Mémoire : page de garde, sommaire au début, table des matières à la fin, numéros de page.",rapport:"Rapport de stage : page de garde, sommaire au début, table des matières à la fin, numéros de page.",autre:"Page de garde, sommaire au début, table des matières à la fin, numéros de page.",cr:"Compte rendu : page de garde, sommaire, numéros de page.",pv:"Procès-verbal : numéros de page."};
@@ -9275,8 +9275,8 @@ function crGen(){var o=crOpt(),L=CRGEN[CR.type]||crGxList(),hs=crHeads(crFinal()
  toast(TT("Ajouté :")+" "+done.join(", ")+(hs<2&&L.indexOf("toc")>=0?" — "+TT("pas de sommaire : aucun titre trouvé"):""));crScreen();
  var cv=crCv(),e=o.cover?document.querySelector('[data-cv="'+(["ecole","theme","auteur"].filter(function(k){return !(cv[k]||"").trim();})[0]||"")+'"]'):null,bx=document.getElementById("cr_gbox");
  if(e){e.scrollIntoView({block:"center"});try{e.focus();}catch(x){}setTimeout(function(){toast(TT("Remplis la page de garde : université, thème, ton nom…"));},2800);}else if(bx)bx.scrollIntoView({block:"start"});}
-var CRGX={cover:["📄","Page de garde"],toc:["📑","Sommaire"],tdm:["📚","Table des matières"],pag:["🔢","Pagination"]};
-function crGxList(){var L=[];if(crCoverOk())L.push("cover");if(!/^(lettre|demande)$/.test(CR.type))L.push("toc","tdm");L.push("pag");return L;}
+var CRGX={cover:["📄","Page de garde"],toc:["📑","Sommaire"],tdm:["📚","Table des matières"],pag:["🔢","Pagination"],cnum:["1️⃣","Page de garde numérotée"]};
+function crGxList(){var L=[];if(crCoverOk())L.push("cover");if(!/^(lettre|demande)$/.test(CR.type))L.push("toc","tdm");L.push("pag");if(crCoverOk())L.push("cnum");return L;}
 function crGx(k){var o=crOpt(),hs=crHeads(crFinal()).length;if(!o[k]&&(k==="toc"||k==="tdm")&&hs<2){toast(TT("Aucun titre trouvé : mets tes titres en gras ou en style « Titre 1 » dans Word, puis importe à nouveau le fichier."));return;}
  o[k]=!o[k];pfLog("cr_gen",k);toast((o[k]?"✅ "+TT("Ajouté :"):"✖ "+TT("Retiré"))+" "+TT(CRGX[k][1]));crScreen();
  var bx=document.getElementById("cr_gbox");if(o[k]&&k==="cover"){var cv=crCv(),e=document.querySelector('[data-cv="'+(["ecole","theme","auteur"].filter(function(x){return !(cv[x]||"").trim();})[0]||"")+'"]');if(e){e.scrollIntoView({block:"center"});try{e.focus();}catch(x){}return;}}if(bx)bx.scrollIntoView({block:"start"});}
@@ -9293,7 +9293,7 @@ function crFlow(P,cf,dry){var W=cf.W,H=cf.H,M=cf.M,FN="Calibri,Carlito,Arial,san
 var CRPDF={W:1240,H:1754,M:130,s:27,s1:36,s2:31,lh:1.45},CRWRD={W:627,H:1002,M:0,s:14.7,s1:20,s2:17.3,lh:1.3};
 /* sommaire = grands titres ; table des matières = tous les titres ; numéros = page réelle (garde et sommaire comptés) */
 function crToc(o,F,cf,epp){var fl=crFlow(F,cf,true),Hd=fl.heads,nC=o.cover&&crCoverOk()?1:0,L1=Hd.filter(function(h){return h.h===1;}),S=o.toc?(L1.length>=2?L1:Hd):[];if(S.length<2)S=[];
- var nS=S.length?Math.ceil(S.length/epp):0,off=nC+nS,mp=function(L){return L.map(function(h){return {t:h.t,h:h.h,pn:h.pg+off};});},T=(o.tdm&&Hd.length>=2)?Hd:[];
+ var nS=S.length?Math.ceil(S.length/epp):0,off=(nC&&o.cnum===false?0:nC)+nS,mp=function(L){return L.map(function(h){return {t:h.t,h:h.h,pn:h.pg+off};});},T=(o.tdm&&Hd.length>=2)?Hd:[];
  return {S:mp(S),T:mp(T),nC:nC,nS:nS,off:off,lvS:L1.length>=2?1:2};}
 /* Word : sommaire / table des matières en vrai champ Word (Word recalcule les numéros à l'ouverture) */
 function crTocField(title,E,lvl){var h='<w:p><w:pPr><w:jc w:val="center"/><w:spacing w:after="240"/></w:pPr><w:r><w:rPr><w:b/><w:sz w:val="32"/></w:rPr><w:t>'+crX(title)+'</w:t></w:r></w:p>';
@@ -9344,7 +9344,7 @@ function crDocxNew2(){var o=crOpt(),F=crFinal(),body="",tc=crToc(o,F,CRWRD,30);i
   acc.forEach(function(it){x+=run(p.t.slice(k,it.s));x+='<w:del'+crTrkAttr()+'><w:r>'+rPr+'<w:delText xml:space="preserve">'+crX(it.from)+'</w:delText></w:r></w:del>';if(it.to)x+='<w:ins'+crTrkAttr()+'>'+run(it.to)+'</w:ins>';k=it.e;});x+=run(p.t.slice(k));
   body+='<w:p>'+pPr+x+'</w:p>';});
  if(tc.T.length)body+=CRBRK+crTocField(TT("TABLE DES MATIÈRES"),tc.T,2);
- return crPack(body,o.pag,!!tc.nC,!!(tc.S.length||tc.T.length));}
+ return crPack(body,o.pag,!!tc.nC&&o.cnum===false,!!(tc.S.length||tc.T.length));}
 /* paquet Word avec pied de page numéroté et mise à jour des champs à l'ouverture */
 function crPack(body,pag,cov,upd){var NM=!!(CR&&CR.opt&&CR.opt.norm),X='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>',enc=new TextEncoder(),FN=NM?"Times New Roman":"Calibri",NS='xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"';
  var F=[{name:"[Content_Types].xml",data:enc.encode(X+'<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/><Override PartName="/word/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml"/><Override PartName="/word/settings.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.settings+xml"/><Override PartName="/word/footer1.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.footer+xml"/></Types>')},
@@ -9353,7 +9353,7 @@ function crPack(body,pag,cov,upd){var NM=!!(CR&&CR.opt&&CR.opt.norm),X='<?xml ve
   {name:"word/styles.xml",data:enc.encode(X+'<w:styles xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:docDefaults><w:rPrDefault><w:rPr><w:rFonts w:ascii="'+FN+'" w:hAnsi="'+FN+'" w:cs="'+FN+'" w:eastAsia="'+FN+'"/><w:sz w:val="'+(NM?24:22)+'"/><w:lang w:val="fr-FR"/></w:rPr></w:rPrDefault><w:pPrDefault><w:pPr><w:spacing w:after="'+(NM?120:60)+'" w:line="'+(NM?360:264)+'" w:lineRule="auto"/></w:pPr></w:pPrDefault></w:docDefaults><w:style w:type="paragraph" w:default="1" w:styleId="Normal"><w:name w:val="Normal"/></w:style></w:styles>')},
   {name:"word/settings.xml",data:enc.encode(X+'<w:settings xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">'+(upd?'<w:updateFields w:val="true"/>':'')+'</w:settings>')},
   {name:"word/footer1.xml",data:enc.encode(crFootXml())},
-  {name:"word/document.xml",data:enc.encode(X+'<w:document '+NS+'><w:body>'+body+'<w:sectPr>'+(pag?'<w:footerReference w:type="default" r:id="rId3"/>':'')+'<w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="'+(NM?1418:900)+'" w:right="'+(NM?1418:1250)+'" w:bottom="'+(NM?1418:900)+'" w:left="'+(NM?1418:1250)+'" w:header="500" w:footer="500" w:gutter="0"/>'+'</w:sectPr></w:body></w:document>')}];
+  {name:"word/document.xml",data:enc.encode(X+'<w:document '+NS+'><w:body>'+body+'<w:sectPr>'+(pag?'<w:footerReference w:type="default" r:id="rId3"/>':'')+'<w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="'+(NM?1418:900)+'" w:right="'+(NM?1418:1250)+'" w:bottom="'+(NM?1418:900)+'" w:left="'+(NM?1418:1250)+'" w:header="500" w:footer="500" w:gutter="0"/>'+(pag&&cov?'<w:pgNumType w:start="0"/><w:titlePg/>':'')+'</w:sectPr></w:body></w:document>')}];
  return new Blob([zipMake(F)],{type:"application/vnd.openxmlformats-officedocument.wordprocessingml.document"});}
 /* Word d'origine : mêmes styles, corrections remises en place (avec ou sans suivi) */
 /* v417 : mise en forme « université » (option) : Times New Roman 12, interligne 1,5, texte justifié, marges 2,5 cm — titres et tableaux gardent leur taille */
@@ -9394,6 +9394,7 @@ function crDocxOut2(){var o=crOpt(),files=CR.docx.files,xml=new DOMParser().pars
  var addF=false;if(o.pag&&body){if(!sp){sp=el("sectPr");body.appendChild(sp);}
   var hasF=Array.prototype.some.call(sp.childNodes,function(n){return n.localName==="footerReference"&&(n.getAttributeNS(CRW,"type")||"default")==="default";});
   if(!hasF){var fr2=el("footerReference");at(fr2,"type","default");fr2.setAttributeNS(RNS,"r:id","rIdYD9");sp.insertBefore(fr2,sp.firstChild);addF=true;}
+  if(tc.nC&&o.cnum===false&&!Array.prototype.some.call(sp.childNodes,function(n){return n.localName==="titlePg";})){var pn0=Array.prototype.filter.call(sp.childNodes,function(n){return n.localName==="pgNumType";})[0];if(!pn0){pn0=el("pgNumType");var pm=Array.prototype.filter.call(sp.childNodes,function(n){return n.localName==="pgMar";})[0];sp.insertBefore(pn0,pm?pm.nextSibling:sp.firstChild);}at(pn0,"start","0");var tp=el("titlePg"),bef=Array.prototype.filter.call(sp.childNodes,function(n){return /^(textDirection|bidi|rtlGutter|docGrid|printerSettings|sectPrChange)$/.test(n.localName);})[0];sp.insertBefore(tp,bef||null);}
   }
  var F=[],enc=new TextEncoder(),dec=new TextDecoder(),xs=new XMLSerializer().serializeToString(xml),OV={"word/document.xml":enc.encode(xs)};
  if(addF){OV["word/footerYD.xml"]=enc.encode(crFootXml());
@@ -9418,7 +9419,7 @@ function crPdf2(){var o=crOpt(),P=crFinal(),W=1240,H=1754,M=130,FN="Calibri,Carl
    t.fillText(lab,ix,ty);var lw=t.measureText(lab).width;t.textAlign="right";t.fillText(pn,W-M,ty);t.fillStyle="#9ca3af";t.textAlign="left";var dots="";while(t.measureText(dots+" .").width<W-M-ix-lw-t.measureText(pn).width-30)dots+=" .";t.fillText(dots,ix+lw+6,ty);t.fillStyle="#111";ty+=46;});return out;}
  if(tc.S.length)front=front.concat(list(TT("SOMMAIRE"),tc.S));
  var all=front.concat(pages,tc.T.length?list(TT("TABLE DES MATIÈRES"),tc.T):[]);
- if(o.pag||tc.S.length||tc.T.length)all.forEach(function(pc,i){var g2=pc.getContext("2d");g2.fillStyle="#6b7280";g2.font="400 22px "+FN;g2.textAlign="center";g2.fillText(String(i+1),W/2,H-60);});
+ if(o.pag||tc.S.length||tc.T.length)all.forEach(function(pc,i){if(i===0&&tc.nC&&o.cnum===false)return;var g2=pc.getContext("2d");g2.fillStyle="#6b7280";g2.font="400 22px "+FN;g2.textAlign="center";g2.fillText(String(tc.nC&&o.cnum===false?i:i+1),W/2,H-60);});
  return makePdfMulti(all.map(function(cc){return {c:cc,pw:595.28};}));}
 
 /* v392 : PDF texte (Helvetica) — 300 pages = quelques centaines de Ko ; les langues non latines gardent l'ancien PDF image */
@@ -9444,7 +9445,7 @@ function crPdfText(prog){var o=crOpt(),P=crFinal(),PW=595.28,PH=841.89,M=62,TW=P
  var map=function(L){return L.map(function(h){return {t:h.t,h:h.h,pn:h.pg+off};});};
  if(S.length)list(TT("SOMMAIRE"),map(S));
  pages=pages.concat(body);if(TD.length)list(TT("TABLE DES MATIÈRES"),map(TD));
- if(o.pag||S.length||TD.length)pages.forEach(function(pg,i){if(i===0&&nC)return;var t=String(i+1);pg.push("0.42 g");pg.push("BT /F1 9 Tf "+((PW-fsW(t,0,9))/2).toFixed(2)+" 30 Td ("+t+") Tj ET");pg.push("0 g");});
+ if(o.pag||S.length||TD.length)pages.forEach(function(pg,i){if(i===0&&nC&&o.cnum===false)return;var t=String(nC&&o.cnum===false?i:i+1);pg.push("0.42 g");pg.push("BT /F1 9 Tf "+((PW-fsW(t,0,9))/2).toFixed(2)+" 30 Td ("+t+") Tj ET");pg.push("0 g");});
  return crPdfPack(pages.map(function(L){return L.join("\n");}),prog);}
 function crPdfPack(streams,prog){var bins=streams.map(fsBin),k=0,zs=[];
  return new Promise(function(done){(function zip(){Promise.all(bins.slice(k,k+40).map(fsDeflate)).then(function(z){z.forEach(function(v,j){zs[k+j]=v;});k+=40;if(prog)prog(Math.min(k,bins.length),bins.length);if(k<bins.length){setTimeout(zip,0);return;}

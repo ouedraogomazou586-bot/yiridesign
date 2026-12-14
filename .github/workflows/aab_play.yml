@@ -1,48 +1,96 @@
+# Fabrique l'application YiriDesign pour GOOGLE PLAY (fichier .aab), nom de package bf.yiridesign.app.
+# Lancement à la main seulement : onglet Actions -> « AAB Google Play » -> Run workflow.
+# Publicités : identifiants de TEST uniquement (les testeurs ne doivent jamais toucher de vraies pubs).
+# Signature : la même clé que l'APK (clé d'envoi) ; Google Play signe ensuite avec sa propre clé.
 name: AAB Google Play (manuel)
 
-# Se lance seulement à la main (Actions > AAB Google Play > Run workflow).
 on:
   workflow_dispatch:
+
+concurrency:
+  group: aab-play
+  cancel-in-progress: false
+
+permissions:
+  contents: read
 
 jobs:
   aab:
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    timeout-minutes: 45
     env:
-      AD_UNIT: ${{ secrets.ADMOB_REWARDED_ID }}
+      AD_UNIT: ca-app-pub-3940256099942544/5224354917
     steps:
-      - uses: actions/checkout@v4
+      - name: Récupérer les fichiers du dépôt
+        uses: actions/checkout@v4
+
+      - name: Vérifier les fichiers de l'application
+        run: |
+          test -f index.html || { echo "ERREUR : index.html est introuvable à la racine du dépôt."; exit 1; }
+          test -d assets/fonds || { echo "ERREUR : le dossier assets est absent. Lance d'abord « Installer la bibliothèque d'images »."; exit 1; }
+          ls -la
+          du -sh assets
 
       - uses: actions/setup-node@v4
         with:
-          node-version: '20'
+          node-version: 20
 
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: '17'
+          java-version: 17
 
-      - name: Version AdMob compatible Capacitor 6
+      - name: Relire la clé de signature (toujours la même)
+        id: cle
+        uses: actions/cache/restore@v4
+        with:
+          path: ~/.android/debug.keystore
+          key: yiridesign-debug-keystore-v2
+
+      - name: STOP si la clé de signature a disparu (protège les clients)
+        if: steps.cle.outputs.cache-hit != 'true'
         run: |
-          V=$(npm view @capacitor-community/admob@6 version | tail -n 1 | grep -oE '[0-9]+\.[0-9]+\.[0-9]+' | head -n 1)
-          echo "ADMOB_VERSION=$V" >> "$GITHUB_ENV"
-          echo "Version AdMob : $V"
+          echo "::error::La clé de signature de l'APK est introuvable. Fabriquer maintenant un APK avec une autre clé empêcherait tous les clients de se mettre à jour (ils devraient désinstaller et perdraient leurs documents). Fabrication arrêtée."
+          echo "Restaure d'abord la clé (voir la sauvegarde chiffrée)."
+          exit 1
 
-      - name: Préparer package.json et capacitor.config.json
-        working-directory: play/capacitor
+      - name: Utiliser cette clé pour signer l'APK
         run: |
-          sed -i "s/PRECISER_VERSION/${ADMOB_VERSION}/" package.json
-          test -n "$AD_UNIT" || AD_UNIT="ca-app-pub-3940256099942544/5224354917"
-          echo "AD_UNIT=${AD_UNIT}" >> "$GITHUB_ENV"
+          echo "ANDROID_USER_HOME=$HOME/.android" >> "$GITHUB_ENV"
+          echo "Clé trouvée dans la mémoire : ${{ steps.cle.outputs.cache-hit }}"
+          keytool -list -v -keystore ~/.android/debug.keystore -storepass android | grep -E "SHA256:" || true
 
-      - name: Construire la version web (play/www)
-        working-directory: play
-        run: sh build.sh "$AD_UNIT"
-
-      - name: Installer Capacitor et créer le projet Android
-        working-directory: play/capacitor
+      - name: Créer le projet Android
         run: |
-          npm install
+          mkdir -p /tmp/natif/www
+          cp index.html /tmp/natif/www/
+          # version Play : pas de numéro APK (pas de message de mise à jour par APK)
+          # marqueur Play (publicité récompensée) + sons conservés comme avant dans l'APK
+          python3 - /tmp/natif/www/index.html "${AD_UNIT}" <<'PY'
+          import sys
+          f,ad=sys.argv[1],sys.argv[2]
+          s=open(f,encoding="utf8").read()
+          t='<script>window.YIRI_APK_ADS=true;'+('window.YIRI_AD_UNIT="'+ad+'";' if ad else '')+'</script>'
+          assert "<head>" in s
+          open(f,"w",encoding="utf8").write(s.replace("<head>","<head>"+t,1))
+          PY
+          cp -r assets /tmp/natif/www/assets
+          for f in manifest.webmanifest ic192.png ic512.png ui-img.js i18n.js i18n-en.js i18n-ar.js i18n-es.js i18n-pt.js i18n-de.js i18n-zh.js; do [ -f "$f" ] && cp "$f" /tmp/natif/www/ || true; done
+          # traductions, dictionnaire de correction, lecture PDF et détection de visage : aussi dans l'APK
+          mkdir -p /tmp/natif/www/lib /tmp/natif/www/models
+          for d in lib/spell lib/pdf.min.mjs lib/pdf.worker.min.mjs lib/mediapipe; do [ -e "$d" ] && cp -r "$d" /tmp/natif/www/lib/ || true; done
+          [ -d models/mediapipe ] && cp -r models/mediapipe /tmp/natif/www/models/ || true
+          cd /tmp/natif
+          ADMOB_V=$(npm view @capacitor-community/admob@6 version | tail -n 1 | grep -oE '[0-9]+\.[0-9]+\.[0-9]+' | head -n 1)
+          echo "Version AdMob (APK) : $ADMOB_V"
+          cat > package.json <<'JSON'
+          {"name":"yiridesign","version":"1.0.0","private":true,"dependencies":{"@capacitor/android":"^6.2.0","@capacitor/app":"^6.0.0","@capacitor/cli":"^6.2.0","@capacitor/core":"^6.2.0","@capacitor/filesystem":"^6.0.0","@capacitor/share":"^6.0.0"}}
+          JSON
+          sed -i "s#\"@capacitor/filesystem\"#\"@capacitor-community/admob\":\"${ADMOB_V}\",\"@capacitor/filesystem\"#" package.json
+          cat > capacitor.config.json <<'JSON'
+          {"appId":"bf.yiridesign.app","appName":"YiriDesign","webDir":"www","server":{"androidScheme":"https"},"backgroundColor":"#0F766E"}
+          JSON
+          npm install --no-audit --no-fund
           npx cap add android
           npx cap sync android
           # identifiant d'application AdMob (requis par le SDK publicité) : identifiant de test pour l'instant
@@ -54,12 +102,114 @@ jobs:
           s=re.sub(r'(<application[^>]*>)', lambda m: m.group(1)+tag, s, count=1)
           open(f,"w",encoding="utf8").write(s)
           PY
-          # module natif : voix off gratuite avec la synthèse vocale du téléphone
-          D="android/app/src/main/java/com/yiridesign/app"
-          mkdir -p "$D"
-          cp native/VoixNativePlugin.java "$D/VoixNativePlugin.java"
-          cat > "$D/MainActivity.java" <<'JAVA'
-          package com.yiridesign.app;
+          echo "Fichiers embarqués dans l'APK :"
+          find android/app/src/main/assets/public -type f | wc -l
+          du -sh android/app/src/main/assets/public
+
+      - name: Ajouter le scanner de documents Google (ML Kit)
+        run: |
+          cd /tmp/natif/android
+          cat > /tmp/scanner.py <<'PY'
+          import os, re, shutil
+          pkg = "bf/yiridesign/app"
+          d = "app/src/main/java/" + pkg
+          os.makedirs(d, exist_ok=True)
+          main = d + "/MainActivity.java"
+          assert os.path.exists(main), "MainActivity.java introuvable : " + main
+          shutil.copy(main, "/tmp/MainActivity.java.bak")
+          shutil.copy("app/build.gradle", "/tmp/build.gradle.bak")
+          open(d + "/DocScannerPlugin.java", "w", encoding="utf-8").write("""package bf.yiridesign.app;
+
+          import android.app.Activity;
+          import android.content.IntentSender;
+          import androidx.activity.result.ActivityResultLauncher;
+          import androidx.activity.result.IntentSenderRequest;
+          import androidx.activity.result.contract.ActivityResultContracts;
+          import com.getcapacitor.JSArray;
+          import com.getcapacitor.JSObject;
+          import com.getcapacitor.Plugin;
+          import com.getcapacitor.PluginCall;
+          import com.getcapacitor.PluginMethod;
+          import com.getcapacitor.annotation.CapacitorPlugin;
+          import com.google.mlkit.vision.documentscanner.GmsDocumentScannerOptions;
+          import com.google.mlkit.vision.documentscanner.GmsDocumentScanning;
+          import com.google.mlkit.vision.documentscanner.GmsDocumentScanningResult;
+
+          @CapacitorPlugin(name = "DocumentScanner")
+          public class DocScannerPlugin extends Plugin {
+            private ActivityResultLauncher<IntentSenderRequest> launcher;
+            private PluginCall pending;
+
+            @Override
+            public void load() {
+              launcher = getActivity().registerForActivityResult(new ActivityResultContracts.StartIntentSenderForResult(), result -> {
+                PluginCall call = pending;
+                pending = null;
+                if (call == null) return;
+                if (result.getResultCode() != Activity.RESULT_OK || result.getData() == null) {
+                  call.reject("canceled");
+                  return;
+                }
+                try {
+                  GmsDocumentScanningResult r = GmsDocumentScanningResult.fromActivityResultIntent(result.getData());
+                  JSArray arr = new JSArray();
+                  if (r != null && r.getPages() != null) {
+                    for (GmsDocumentScanningResult.Page p : r.getPages()) arr.put(p.getImageUri().toString());
+                  }
+                  JSObject o = new JSObject();
+                  o.put("scannedImages", arr);
+                  call.resolve(o);
+                } catch (Exception e) {
+                  call.reject(String.valueOf(e.getMessage()));
+                }
+              });
+            }
+
+            @PluginMethod
+            public void isGoogleDocumentScannerModuleAvailable(PluginCall call) {
+              JSObject o = new JSObject();
+              o.put("available", true);
+              call.resolve(o);
+            }
+
+            @PluginMethod
+            public void installGoogleDocumentScannerModule(PluginCall call) {
+              call.resolve();
+            }
+
+            @PluginMethod
+            public void scanDocument(PluginCall call) {
+              if (pending != null) {
+                call.reject("busy");
+                return;
+              }
+              Integer limit = call.getInt("pageLimit", 20);
+              Boolean gal = call.getBoolean("galleryImportAllowed", true);
+              GmsDocumentScannerOptions options = new GmsDocumentScannerOptions.Builder()
+                .setGalleryImportAllowed(gal == null ? true : gal)
+                .setPageLimit(limit == null ? 20 : limit)
+                .setResultFormats(GmsDocumentScannerOptions.RESULT_FORMAT_JPEG)
+                .setScannerMode(GmsDocumentScannerOptions.SCANNER_MODE_FULL)
+                .build();
+              pending = call;
+              GmsDocumentScanning.getClient(options)
+                .getStartScanIntent(getActivity())
+                .addOnSuccessListener(intentSender -> {
+                  try {
+                    launcher.launch(new IntentSenderRequest.Builder(intentSender).build());
+                  } catch (Exception e) {
+                    pending = null;
+                    call.reject(String.valueOf(e.getMessage()));
+                  }
+                })
+                .addOnFailureListener(e -> {
+                  pending = null;
+                  call.reject(String.valueOf(e.getMessage()));
+                });
+            }
+          }
+          """)
+          open(main, "w", encoding="utf-8").write("""package bf.yiridesign.app;
 
           import android.os.Bundle;
           import com.getcapacitor.BridgeActivity;
@@ -67,60 +217,147 @@ jobs:
           public class MainActivity extends BridgeActivity {
             @Override
             public void onCreate(Bundle savedInstanceState) {
-              registerPlugin(VoixNativePlugin.class);
+              registerPlugin(DocScannerPlugin.class);
               super.onCreate(savedInstanceState);
             }
           }
-          JAVA
-
-      - name: Version cible Android
-        working-directory: play/capacitor
-        run: |
-          TARGET="${TARGET_SDK:-35}"
-          sed -i -E "s/(targetSdkVersion\s*=\s*)[0-9]+/\1${TARGET}/" android/variables.gradle
-          sed -i -E "s/(compileSdkVersion\s*=\s*)[0-9]+/\1${TARGET}/" android/variables.gradle
-          grep -n "SdkVersion" android/variables.gradle
-        env:
-          TARGET_SDK: ${{ vars.TARGET_SDK }}
-
-      - name: Signature (clé stockée dans les secrets GitHub)
-        working-directory: play/capacitor/android
-        env:
-          KS_B64: ${{ secrets.ANDROID_KEYSTORE_B64 }}
-          KS_PASS: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
-          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
-          KEY_PASS: ${{ secrets.ANDROID_KEY_PASSWORD }}
-        run: |
-          set -e
-          echo "$KS_B64" | base64 -d > "$RUNNER_TEMP/upload.jks"
-          python3 - "$RUNNER_TEMP/upload.jks" <<'PY'
-          import os, re, sys
-          ks = sys.argv[1]
-          p = 'app/build.gradle'
-          s = open(p, encoding='utf8').read()
-          block = (
-            "signingConfigs {\n"
-            "        release {\n"
-            f"            storeFile file('{ks}')\n"
-            f"            storePassword '{os.environ['KS_PASS']}'\n"
-            f"            keyAlias '{os.environ['KEY_ALIAS']}'\n"
-            f"            keyPassword '{os.environ['KEY_PASS']}'\n"
-            "        }\n"
-            "    }\n    "
-          )
-          s = s.replace("buildTypes {", block + "buildTypes {", 1)
-          i = s.index("buildTypes {")
-          tail = re.sub(r"(release\s*\{)", r"\1\n            signingConfig signingConfigs.release", s[i:], count=1)
-          s = s[:i] + tail
-          open(p, 'w', encoding='utf8').write(s)
+          """)
+          g = open("app/build.gradle", encoding="utf-8").read()
+          assert "\ndependencies {" in g, "bloc dependencies introuvable"
+          g = g.replace("\ndependencies {", "\ndependencies {\n    implementation 'com.google.android.gms:play-services-mlkit-document-scanner:16.0.0'", 1)
+          open("app/build.gradle", "w", encoding="utf-8").write(g)
+          print("scanner Google ajouté")
           PY
+          python3 /tmp/scanner.py
+          echo scanner > /tmp/variante
 
-      - name: Générer l'AAB
-        working-directory: play/capacitor/android
-        run: ./gradlew bundleRelease --no-daemon
+      - name: Régler Android (icône, orientation, écran de démarrage, version)
+        run: |
+          cd /tmp/natif
+          cat > /tmp/regler.py <<'PY'
+          p = "android/app/src/main/AndroidManifest.xml"
+          s = open(p, encoding="utf-8").read()
+          assert "<activity" in s, "manifeste inattendu : balise activity introuvable"
+          for perm in ("CAMERA", "RECORD_AUDIO", "MODIFY_AUDIO_SETTINGS"):
+              ligne = '<uses-permission android:name="android.permission.' + perm + '" />'
+              if ligne not in s:
+                  s = s.replace("<application", ligne + "\n    <application", 1)
+          for feat in ("camera", "camera.autofocus", "microphone"):
+              ligne = '<uses-feature android:name="android.hardware.' + feat + '" android:required="false" />'
+              if ligne not in s:
+                  s = s.replace("<application", ligne + "\n    <application", 1)
+          if "screenOrientation" not in s:
+              s = s.replace("<activity", '<activity android:screenOrientation="portrait"', 1)
+          open(p, "w", encoding="utf-8").write(s)
+          print(s)
+          PY
+          python3 /tmp/regler.py
+          pip install --quiet pillow
+          cat > /tmp/icones.py <<'PY'
+          import os, shutil
+          from PIL import Image
+          src = None
+          for n in ("ic512.png", "ic192.png"):
+              if os.path.exists("www/" + n):
+                  src = Image.open("www/" + n).convert("RGBA"); break
+          if src is None:
+              print("pas d'icône : icône par défaut"); raise SystemExit
+          res = "android/app/src/main/res"
+          shutil.rmtree(res + "/mipmap-anydpi-v26", ignore_errors=True)
+          for d, px in (("mdpi", 48), ("hdpi", 72), ("xhdpi", 96), ("xxhdpi", 144), ("xxxhdpi", 192)):
+              folder = res + "/mipmap-" + d
+              os.makedirs(folder, exist_ok=True)
+              im = src.resize((px, px), Image.LANCZOS)
+              for nom in ("ic_launcher.png", "ic_launcher_round.png", "ic_launcher_foreground.png"):
+                  im.save(folder + "/" + nom)
+          PY
+          python3 /tmp/icones.py
+          # écran de démarrage : fond vert YiriDesign à la place du logo Capacitor
+          find android/app/src/main/res -name 'splash*.png' -delete || true
+          mkdir -p android/app/src/main/res/drawable
+          cat > android/app/src/main/res/drawable/splash.xml <<'XML'
+          <?xml version="1.0" encoding="utf-8"?>
+          <layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+              <item><color android:color="#0F766E"/></item>
+          </layer-list>
+          XML
+          # Android 12+ : l'écran système n'affiche plus l'icône, seulement le fond vert (l'animation de l'app prend le relais)
+          cat > android/app/src/main/res/drawable/vide.xml <<'XML'
+          <?xml version="1.0" encoding="utf-8"?>
+          <shape xmlns:android="http://schemas.android.com/apk/res/android"><solid android:color="#00000000"/><size android:width="1dp" android:height="1dp"/></shape>
+          XML
+          python3 - <<'PY'
+          import re
+          p = "android/app/src/main/res/values/styles.xml"
+          s = open(p, encoding="utf-8").read()
+          m = re.search(r'(<style name="AppTheme.NoActionBarLaunch"[^>]*parent="Theme.SplashScreen"[^>]*>)', s)
+          if m and "windowSplashScreenAnimatedIcon" not in s:
+              s = s.replace(m.group(1), m.group(1) + '\n        <item name="windowSplashScreenBackground">#0F766E</item>\n        <item name="windowSplashScreenAnimatedIcon">@drawable/vide</item>', 1)
+              open(p, "w", encoding="utf-8").write(s)
+              print("écran système sans icône")
+          else:
+              print("styles.xml : thème de démarrage non modifié")
+          print(s)
+          PY
+          # versionCode = numéro de fabrication (permet les mises à jour) ; versionName affiché = 1.0.N
+          VNAME="1.0.${{ github.run_number }}"
+          echo "$VNAME" > /tmp/vname
+          sed -i "s/versionCode 1$/versionCode ${{ github.run_number }}/; s/versionCode 1 /versionCode ${{ github.run_number }} /; s/versionName \"1.0\"/versionName \"$VNAME\"/" android/app/build.gradle
+          grep -n "versionCode\|versionName\|applicationId" android/app/build.gradle
+
+      - name: Signature de la version Play (clé d'envoi = clé de l'APK)
+        working-directory: /tmp/natif/android
+        run: |
+          cat > /tmp/signature.gradle <<GRADLE
+
+          android {
+              signingConfigs {
+                  release {
+                      storeFile file("$HOME/.android/debug.keystore")
+                      storePassword "android"
+                      keyAlias "androiddebugkey"
+                      keyPassword "android"
+                  }
+              }
+              buildTypes {
+                  release {
+                      signingConfig signingConfigs.release
+                  }
+              }
+          }
+          GRADLE
+          cat /tmp/signature.gradle >> app/build.gradle
+
+      - name: Fabriquer l'AAB (avec le scanner Google)
+        id: avec
+        continue-on-error: true
+        working-directory: /tmp/natif/android
+        run: |
+          chmod +x ./gradlew
+          ./gradlew bundleRelease --no-daemon --stacktrace
+
+      - name: Si le scanner Google bloque, on le retire et on recompile
+        if: steps.avec.outcome == 'failure'
+        working-directory: /tmp/natif/android
+        run: |
+          echo "ATTENTION : fabrication sans le scanner Google."
+          cp /tmp/MainActivity.java.bak app/src/main/java/bf/yiridesign/app/MainActivity.java
+          cp /tmp/build.gradle.bak app/build.gradle
+          cat /tmp/signature.gradle >> app/build.gradle
+          rm -f app/src/main/java/bf/yiridesign/app/DocScannerPlugin.java
+          sed -i "s/versionCode 1$/versionCode ${{ github.run_number }}/; s/versionCode 1 /versionCode ${{ github.run_number }} /; s/versionName \"1.0\"/versionName \"$(cat /tmp/vname)\"/" app/build.gradle
+          echo sans > /tmp/variante
+          ./gradlew bundleRelease --no-daemon --stacktrace
+
+      - name: Préparer le fichier
+        run: |
+          cp /tmp/natif/android/app/build/outputs/bundle/release/app-release.aab "YiriDesign-play-${{ github.run_number }}.aab"
+          ls -la YiriDesign-play-*.aab
+          echo "Variante : $(cat /tmp/variante)"
+          keytool -printcert -jarfile "YiriDesign-play-${{ github.run_number }}.aab" | grep -E "SHA256:" || true
 
       - uses: actions/upload-artifact@v4
         with:
           name: yiridesign-aab
-          path: play/capacitor/android/app/build/outputs/bundle/release/app-release.aab
-          retention-days: 14
+          path: YiriDesign-play-${{ github.run_number }}.aab
+          retention-days: 30

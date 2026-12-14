@@ -305,13 +305,49 @@ jobs:
           sed -i "s/versionCode 1$/versionCode ${{ github.run_number }}/; s/versionCode 1 /versionCode ${{ github.run_number }} /; s/versionName \"1.0\"/versionName \"$VNAME\"/" android/app/build.gradle
           grep -n "versionCode\|versionName\|applicationId" android/app/build.gradle
 
-      - name: Version Play réservée à Android 7 et plus (exigence de la protection Google Play)
+      - name: Version Play - Android 7 minimum, niveau cible 36 (exigences de Google Play)
         working-directory: /tmp/natif/android
         run: |
-          grep -n "minSdkVersion" variables.gradle
-          sed -i -E "s/(minSdkVersion\s*=\s*)[0-9]+/\124/" variables.gradle
-          grep -n "minSdkVersion" variables.gradle
+          grep -n "SdkVersion" variables.gradle
+          sed -i -E "s/(minSdkVersion\s*=\s*)[0-9]+/\124/; s/(compileSdkVersion\s*=\s*)[0-9]+/\136/; s/(targetSdkVersion\s*=\s*)[0-9]+/\136/" variables.gradle
+          grep -n "SdkVersion" variables.gradle
           grep -q "minSdkVersion = 24" variables.gradle
+          grep -q "targetSdkVersion = 36" variables.gradle
+          grep -q "compileSdkVersion = 36" variables.gradle
+          # le plugin Android de Capacitor 6 ne connaît pas encore le niveau 36 : on l'autorise
+          echo "android.suppressUnsupportedCompileSdk=36" >> gradle.properties
+          cat gradle.properties
+
+      - name: Écran décalé sous les barres système (Android 15 et plus)
+        working-directory: /tmp/natif/android
+        run: |
+          cat > /tmp/insets.py <<'PY'
+          import re
+          p = "app/src/main/java/bf/yiridesign/app/MainActivity.java"
+          s = open(p, encoding="utf-8").read()
+          if "setOnApplyWindowInsetsListener" in s:
+              raise SystemExit
+          imports = ("import android.os.Build;\nimport android.view.View;\nimport androidx.core.graphics.Insets;\n"
+                     "import androidx.core.view.ViewCompat;\nimport androidx.core.view.WindowInsetsCompat;\n")
+          s = re.sub(r"(package [^;]+;\n)", lambda m: m.group(1) + "\n" + imports, s, count=1)
+          code = ("    if (Build.VERSION.SDK_INT >= 35) {\n"
+                  "      View racine = findViewById(android.R.id.content);\n"
+                  "      ViewCompat.setOnApplyWindowInsetsListener(racine, (v, ins) -> {\n"
+                  "        Insets b = ins.getInsets(WindowInsetsCompat.Type.systemBars() | WindowInsetsCompat.Type.displayCutout() | WindowInsetsCompat.Type.ime());\n"
+                  "        v.setPadding(b.left, b.top, b.right, b.bottom);\n"
+                  "        return WindowInsetsCompat.CONSUMED;\n"
+                  "      });\n"
+                  "    }\n")
+          if "super.onCreate(savedInstanceState);" in s:
+              s = s.replace("super.onCreate(savedInstanceState);", "super.onCreate(savedInstanceState);\n" + code, 1)
+          else:
+              s = re.sub(r"extends BridgeActivity\s*\{\s*\}",
+                         "extends BridgeActivity {\n  @Override\n  public void onCreate(android.os.Bundle savedInstanceState) {\n    super.onCreate(savedInstanceState);\n" + code + "  }\n}", s, count=1)
+          assert "setOnApplyWindowInsetsListener" in s, "MainActivity inattendue"
+          open(p, "w", encoding="utf-8").write(s)
+          print(s)
+          PY
+          python3 /tmp/insets.py
 
       - name: Signature de la version Play (clé d'envoi = clé de l'APK)
         working-directory: /tmp/natif/android
@@ -353,6 +389,7 @@ jobs:
           cp /tmp/build.gradle.bak app/build.gradle
           cat /tmp/signature.gradle >> app/build.gradle
           rm -f app/src/main/java/bf/yiridesign/app/DocScannerPlugin.java
+          python3 /tmp/insets.py
           sed -i "s/versionCode 1$/versionCode ${{ github.run_number }}/; s/versionCode 1 /versionCode ${{ github.run_number }} /; s/versionName \"1.0\"/versionName \"$(cat /tmp/vname)\"/" app/build.gradle
           echo sans > /tmp/variante
           ./gradlew bundleRelease --no-daemon --stacktrace

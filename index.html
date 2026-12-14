@@ -1133,7 +1133,7 @@ function brandVal(b){
 var SET_DEF={pays:"",fxMig:0,sonOuv:"0",theme:"auto",ts:100,q:93,wm:false,wmt:"Créé avec YiriDesign",devise:"FCFA",mention:"",ind:"226",tpl:0,fmt:"A4",fit:"contain",vmode:"ad",vfmt:"v",vdur:4,vfx:"zoom",vend:true,vfps:30,vres:720,vtr:0.55,vvol:90,vbr:"auto",vwake:true,marge:0,wmpos:"bas",wmop:35,cols:2,hide:[],datefmt:"num",invPre:"",invNext:1,autosave:true,pin:"",perf:"auto"};var SET=(function(){var o={},sv=lsGet("ac_set",{}),k;for(k in SET_DEF)o[k]=SET_DEF[k];if(sv&&typeof sv==="object")for(k in sv)o[k]=sv[k];return o;})();
 SET.hide=SET.hide||[];if(SET.vfps==null){SET.vfps=30;SET.vres=720;SET.vtr=0.55;SET.vvol=90;SET.vbr="auto";SET.vwake=true;SET.marge=0;SET.wmpos="bas";SET.wmop=35;SET.cols=2;SET.datefmt="num";SET.invPre="";SET.invNext=1;SET.autosave=true;SET.pin="";SET.vmode="ad";SET.vfmt="v";SET.vdur=4;SET.vfx="zoom";SET.vend=true;}
 var UIIMG={st:0,q:[]};function uiImg(cb){if(window.UI_IMG){cb();return;}UIIMG.q.push(cb);if(UIIMG.st)return;UIIMG.st=1;var sc=document.createElement("script");sc.src="ui-img.js?v="+(window.VER||0);sc.onload=function(){var q=UIIMG.q;UIIMG.q=[];q.forEach(function(f){try{f();}catch(e){}});};sc.onerror=function(){UIIMG.st=0;UIIMG.q=[];};document.head.appendChild(sc);}
-var VER=592;function verTxt(){return Math.floor(VER/100)+"."+(VER-380)+".0";}window.addEventListener('online',function(){document.body.classList.remove('off');});window.addEventListener('offline',function(){document.body.classList.add('off');});if(!navigator.onLine)document.addEventListener('DOMContentLoaded',function(){document.body.classList.add('off');});var BACK=null;var CP=0,XP="img";
+var VER=594;function verTxt(){return Math.floor(VER/100)+"."+(VER-380)+".0";}window.addEventListener('online',function(){document.body.classList.remove('off');});window.addEventListener('offline',function(){document.body.classList.add('off');});if(!navigator.onLine)document.addEventListener('DOMContentLoaded',function(){document.body.classList.add('off');});var BACK=null;var CP=0,XP="img";
 function saveSet(){lsSet("ac_set",SET);}
 /* Retour au style simple : les brouillons enregistrés en ambiance « Stylé » repassent une fois en « Sobre » */
 (function(){try{if(SET.fxMig!==29){Object.keys(localStorage).filter(function(k){return k.indexOf("ac_d_")===0;}).forEach(function(k){var o=JSON.parse(localStorage.getItem(k));if(o&&o._st&&(o._st.fx===1||o._st.fx===0)){o._st.fx=3;localStorage.setItem(k,JSON.stringify(o));}});SET.fxMig=29;saveSet();}}catch(e){}})();
@@ -2859,8 +2859,10 @@ function pfPick(){CRH.all(function(L){L=L.filter(function(x){return x.img&&x.th;
  Array.prototype.forEach.call(o.querySelectorAll("[data-pfi]"),function(b){b.onclick=function(){var id=b.getAttribute("data-pfi"),i=sel.indexOf(id);if(i>=0)sel.splice(i,1);else if(sel.length<12)sel.push(id);else toast(TT("12 créations au maximum."));paint();};});paint();
  o.querySelector("#pf_c").onclick=function(){o.remove();};
  o.querySelector("#pf_ok").onclick=function(){o.remove();DATA.pfids=sel.join(",");DATA.pf=sel.length?"Oui":"Non";var se=document.querySelector('select[data-k="pf"]');if(se)se.value=DATA.pf;var pb=document.getElementById("pf_pick");if(pb)pb.textContent="🖼️ "+TT("Choisir mes créations")+" ("+sel.length+")";pfLoad(function(){later();});};});}
+/* v593 : numéro WhatsApp à 8 chiffres -> on ajoute l'indicatif du pays (sinon le lien et le QR de la mini-page ne marchent pas) */
+function pgWa(v){var g=String(v||"").replace(/[^0-9]/g,"");if(/^00/.test(g))g=g.slice(2);else if(g.length===8)g=(SET.ind||"226")+g;return g;}
 function pageQr(d,h){
-  try{var wa=String(d.wa||"").replace(/[^0-9]/g,"");if(d.pqr!=="Oui"||wa.length<8)return h;
+  try{var wa=pgWa(d.wa);if(d.pqr!=="Oui"||wa.length<8)return h;
     var q=QRM.make("https://wa.me/"+wa);if(!q)return h;var qz=2,N=q.n+2*qz,dd="";
     for(var y=0;y<q.n;y++)for(var x=0;x<q.n;x++)if(q.m[y][x])dd+="M"+(x+qz)+" "+(y+qz)+"h1v1h-1z";
     var blk='<div style="text-align:center;padding:18px 18px 26px"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 '+N+' '+N+'" width="180" height="180" shape-rendering="crispEdges" role="img" aria-label="QR WhatsApp"><rect width="'+N+'" height="'+N+'" fill="#fff"/><path d="'+dd+'" fill="#111"/></svg><div style="font:600 15px sans-serif;margin-top:8px;color:#222;background:#fff;display:inline-block;padding:4px 10px;border-radius:8px">'+esc(TT("Scannez pour nous écrire sur WhatsApp"))+'</div></div>';
@@ -2870,7 +2872,7 @@ function pageQr(d,h){
 function buildPage0(d){
   var P=PAL[ST.pal],F=FONTS[ST.font];
   var serv=(d.serv||"").split("\n").map(function(l){return l.trim();}).filter(Boolean).map(function(l){var p=l.split("|");return '<li><span>'+esc(p[0].trim())+'</span><b>'+esc((p[1]||"").trim())+'</b></li>';}).join("");
-  var wa=(d.wa||"").replace(/[^0-9]/g,"");
+  var wa=pgWa(d.wa);
   var logo=(BR.logo&&ST.logo)?'<img class="lg" src="'+BR.logo+'" alt="">':"";
   var lg0="fr";try{lg0=(window.I18N&&I18N.cur&&I18N.cur())||"fr";}catch(e){}
   var rtl=isRTL((d.nom||"")+(d.desc||"")+(d.slogan||""))||(lg0==="ar"&&!/[a-z]{4}/i.test((d.nom||"")+(d.desc||""))),dsc=String(d.desc||d.slogan||"").replace(/\s+/g," ").slice(0,160);
@@ -6843,7 +6845,7 @@ var PGT=(function(){
   function build(d,i){
     var html0=buildPage0(d),k=html0.indexOf("<style>"),pre=html0.slice(0,k),P=PAL[ST.pal],F=FONTS[ST.font],ac=P.ac,ac2=(P.ac2&&P.ac2!==P.ac)?P.ac2:P.fg,bg=P.bg,fg=P.fg;
     var S=String(d.serv||"").split("\n").map(function(l){return l.trim();}).filter(Boolean).map(function(l){var p=l.split("|");return {n:p[0].trim(),p:(p[1]||"").trim()};});
-    var wa=String(d.wa||"").replace(/[^0-9]/g,""),logo=(BR.logo&&ST.logo)?'<img class="lg" src="'+BR.logo+'" alt="">':"";
+    var wa=pgWa(d.wa),logo=(BR.logo&&ST.logo)?'<img class="lg" src="'+BR.logo+'" alt="">':"";
     var nom=esc(d.nom||""),slg=esc(d.slogan||""),dsc=esc(d.desc||"").replace(/\n/g,"<br>"),adr=esc(d.adr||""),h2=esc(TT("Nos services")),wl=esc(TT("Écrire sur WhatsApp"));
     var lis=function(c){return S.map(function(s){return '<li><span>'+esc(s.n)+'</span>'+(s.p?'<b>'+esc(s.p)+'</b>':'')+'</li>';}).join("");};
     var base='*{box-sizing:border-box}body{margin:0;font-family:'+F.b+';-webkit-text-size-adjust:100%}h1,h2{font-family:'+F.h+';font-weight:'+F.hw+'}ul{list-style:none;padding:0;margin:0}.lg{width:96px;height:96px;object-fit:contain;background:#fff;border-radius:50%;padding:6px;display:block}a{text-decoration:none}';
@@ -9351,7 +9353,7 @@ function crPack(body,pag,cov,upd){var NM=!!(CR&&CR.opt&&CR.opt.norm),X='<?xml ve
   {name:"word/styles.xml",data:enc.encode(X+'<w:styles xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:docDefaults><w:rPrDefault><w:rPr><w:rFonts w:ascii="'+FN+'" w:hAnsi="'+FN+'" w:cs="'+FN+'" w:eastAsia="'+FN+'"/><w:sz w:val="'+(NM?24:22)+'"/><w:lang w:val="fr-FR"/></w:rPr></w:rPrDefault><w:pPrDefault><w:pPr><w:spacing w:after="'+(NM?120:60)+'" w:line="'+(NM?360:264)+'" w:lineRule="auto"/></w:pPr></w:pPrDefault></w:docDefaults><w:style w:type="paragraph" w:default="1" w:styleId="Normal"><w:name w:val="Normal"/></w:style></w:styles>')},
   {name:"word/settings.xml",data:enc.encode(X+'<w:settings xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">'+(upd?'<w:updateFields w:val="true"/>':'')+'</w:settings>')},
   {name:"word/footer1.xml",data:enc.encode(crFootXml())},
-  {name:"word/document.xml",data:enc.encode(X+'<w:document '+NS+'><w:body>'+body+'<w:sectPr>'+(pag?'<w:footerReference w:type="default" r:id="rId3"/>':'')+'<w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="'+(NM?1418:900)+'" w:right="'+(NM?1418:1250)+'" w:bottom="'+(NM?1418:900)+'" w:left="'+(NM?1418:1250)+'" w:header="500" w:footer="500" w:gutter="0"/>'+(pag&&cov?'<w:titlePg/>':'')+'</w:sectPr></w:body></w:document>')}];
+  {name:"word/document.xml",data:enc.encode(X+'<w:document '+NS+'><w:body>'+body+'<w:sectPr>'+(pag?'<w:footerReference w:type="default" r:id="rId3"/>':'')+'<w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="'+(NM?1418:900)+'" w:right="'+(NM?1418:1250)+'" w:bottom="'+(NM?1418:900)+'" w:left="'+(NM?1418:1250)+'" w:header="500" w:footer="500" w:gutter="0"/>'+'</w:sectPr></w:body></w:document>')}];
  return new Blob([zipMake(F)],{type:"application/vnd.openxmlformats-officedocument.wordprocessingml.document"});}
 /* Word d'origine : mêmes styles, corrections remises en place (avec ou sans suivi) */
 /* v417 : mise en forme « université » (option) : Times New Roman 12, interligne 1,5, texte justifié, marges 2,5 cm — titres et tableaux gardent leur taille */
@@ -9392,7 +9394,7 @@ function crDocxOut2(){var o=crOpt(),files=CR.docx.files,xml=new DOMParser().pars
  var addF=false;if(o.pag&&body){if(!sp){sp=el("sectPr");body.appendChild(sp);}
   var hasF=Array.prototype.some.call(sp.childNodes,function(n){return n.localName==="footerReference"&&(n.getAttributeNS(CRW,"type")||"default")==="default";});
   if(!hasF){var fr2=el("footerReference");at(fr2,"type","default");fr2.setAttributeNS(RNS,"r:id","rIdYD9");sp.insertBefore(fr2,sp.firstChild);addF=true;}
-  if(tc.nC&&!Array.prototype.some.call(sp.childNodes,function(n){return n.localName==="titlePg";})){var tp=el("titlePg"),bef=Array.prototype.filter.call(sp.childNodes,function(n){return /^(textDirection|bidi|rtlGutter|docGrid|printerSettings|sectPrChange)$/.test(n.localName);})[0];sp.insertBefore(tp,bef||null);}}
+  }
  var F=[],enc=new TextEncoder(),dec=new TextDecoder(),xs=new XMLSerializer().serializeToString(xml),OV={"word/document.xml":enc.encode(xs)};
  if(addF){OV["word/footerYD.xml"]=enc.encode(crFootXml());
   var ct=dec.decode(files["[Content_Types].xml"]);if(ct.indexOf("/word/footerYD.xml")<0)ct=ct.replace("</Types>",'<Override PartName="/word/footerYD.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.footer+xml"/></Types>');OV["[Content_Types].xml"]=enc.encode(ct);
@@ -9416,7 +9418,7 @@ function crPdf2(){var o=crOpt(),P=crFinal(),W=1240,H=1754,M=130,FN="Calibri,Carl
    t.fillText(lab,ix,ty);var lw=t.measureText(lab).width;t.textAlign="right";t.fillText(pn,W-M,ty);t.fillStyle="#9ca3af";t.textAlign="left";var dots="";while(t.measureText(dots+" .").width<W-M-ix-lw-t.measureText(pn).width-30)dots+=" .";t.fillText(dots,ix+lw+6,ty);t.fillStyle="#111";ty+=46;});return out;}
  if(tc.S.length)front=front.concat(list(TT("SOMMAIRE"),tc.S));
  var all=front.concat(pages,tc.T.length?list(TT("TABLE DES MATIÈRES"),tc.T):[]);
- if(o.pag||tc.S.length||tc.T.length)all.forEach(function(pc,i){if(i===0&&tc.nC)return;var g2=pc.getContext("2d");g2.fillStyle="#6b7280";g2.font="400 22px "+FN;g2.textAlign="center";g2.fillText(String(i+1),W/2,H-60);});
+ if(o.pag||tc.S.length||tc.T.length)all.forEach(function(pc,i){var g2=pc.getContext("2d");g2.fillStyle="#6b7280";g2.font="400 22px "+FN;g2.textAlign="center";g2.fillText(String(i+1),W/2,H-60);});
  return makePdfMulti(all.map(function(cc){return {c:cc,pw:595.28};}));}
 
 /* v392 : PDF texte (Helvetica) — 300 pages = quelques centaines de Ko ; les langues non latines gardent l'ancien PDF image */

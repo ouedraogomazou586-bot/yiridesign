@@ -1132,7 +1132,7 @@ function brandVal(b){
 var SET_DEF={pays:"",fxMig:0,sonOuv:"0",theme:"auto",ts:100,q:93,wm:false,wmt:"Créé avec YiriDesign",devise:"FCFA",mention:"",ind:"226",tpl:0,fmt:"A4",fit:"contain",vmode:"ad",vfmt:"v",vdur:4,vfx:"zoom",vend:true,vfps:30,vres:720,vtr:0.55,vvol:90,vbr:"auto",vwake:true,marge:0,wmpos:"bas",wmop:35,cols:2,hide:[],datefmt:"num",invPre:"",invNext:1,autosave:true,pin:"",perf:"auto"};var SET=(function(){var o={},sv=lsGet("ac_set",{}),k;for(k in SET_DEF)o[k]=SET_DEF[k];if(sv&&typeof sv==="object")for(k in sv)o[k]=sv[k];return o;})();
 SET.hide=SET.hide||[];if(SET.vfps==null){SET.vfps=30;SET.vres=720;SET.vtr=0.55;SET.vvol=90;SET.vbr="auto";SET.vwake=true;SET.marge=0;SET.wmpos="bas";SET.wmop=35;SET.cols=2;SET.datefmt="num";SET.invPre="";SET.invNext=1;SET.autosave=true;SET.pin="";SET.vmode="ad";SET.vfmt="v";SET.vdur=4;SET.vfx="zoom";SET.vend=true;}
 var UIIMG={st:0,q:[]};function uiImg(cb){if(window.UI_IMG){cb();return;}UIIMG.q.push(cb);if(UIIMG.st)return;UIIMG.st=1;var sc=document.createElement("script");sc.src="ui-img.js?v="+(window.VER||0);sc.onload=function(){var q=UIIMG.q;UIIMG.q=[];q.forEach(function(f){try{f();}catch(e){}});};sc.onerror=function(){UIIMG.st=0;UIIMG.q=[];};document.head.appendChild(sc);}
-var VER=584;function verTxt(){return Math.floor(VER/100)+"."+(VER-380)+".0";}window.addEventListener('online',function(){document.body.classList.remove('off');});window.addEventListener('offline',function(){document.body.classList.add('off');});if(!navigator.onLine)document.addEventListener('DOMContentLoaded',function(){document.body.classList.add('off');});var BACK=null;var CP=0,XP="img";
+var VER=585;function verTxt(){return Math.floor(VER/100)+"."+(VER-380)+".0";}window.addEventListener('online',function(){document.body.classList.remove('off');});window.addEventListener('offline',function(){document.body.classList.add('off');});if(!navigator.onLine)document.addEventListener('DOMContentLoaded',function(){document.body.classList.add('off');});var BACK=null;var CP=0,XP="img";
 function saveSet(){lsSet("ac_set",SET);}
 /* Retour au style simple : les brouillons enregistrés en ambiance « Stylé » repassent une fois en « Sobre » */
 (function(){try{if(SET.fxMig!==29){Object.keys(localStorage).filter(function(k){return k.indexOf("ac_d_")===0;}).forEach(function(k){var o=JSON.parse(localStorage.getItem(k));if(o&&o._st&&(o._st.fx===1||o._st.fx===0)){o._st.fx=3;localStorage.setItem(k,JSON.stringify(o));}});SET.fxMig=29;saveSet();}}catch(e){}})();
@@ -3339,7 +3339,7 @@ function nwords(n){
   return o.join(" ");}
 /* v418 : TVA en option (désactivée par défaut) — seulement pour les entreprises qui la facturent (régime du réel normal) */
 function faTvr(d){if(d&&d.tvr!=null)return +d.tvr||0;return SET.tva?(+SET.tvaR||18):0;}
-function faTvaCalc(ht,r){var t=Math.round(ht*r/100);return {ht:Math.round(ht),tva:t,ttc:Math.round(ht)+t};}
+function faTvaCalc(ht,r){var d=String(SET.devise||"FCFA").trim(),R=/^(f\s?cfa|fcfa|cfa|xof|xaf|f)$/i.test(d)?1:100,H=Math.round(ht*R)/R,t=Math.round(H*r/100*R)/R;return {ht:H,tva:t,ttc:Math.round((H+t)*R)/R};}
 function v257total(d){var items=parseItems(d.items),sum=0;items.forEach(function(it){sum+=it.t;});var rem=parseFloat(d.remise)||0;return faTvaCalc(Math.round(sum-sum*rem/100),faTvr(d)).ttc;}
 function v257dev(dev){dev=(dev||"FCFA").trim();return /^(fcfa|f ?cfa|cfa|xof)$/i.test(dev)?"francs CFA":dev;}
 function v257pre(cfg,d){
@@ -9631,7 +9631,7 @@ function fqMore(){
   Array.prototype.forEach.call(s.querySelectorAll("[data-o]"),function(b){b.onclick=function(){var o=b.getAttribute("data-o");close();
    if(o==="f")fsOpen();else if(o==="p")fqProds();else if(o==="h")fvScreen();else if(o==="s")fqSet();else{FQ.wiz=1;openSv("facture");}};});});}
 /* ---------- valider ---------- */
-function fqValidate(){if(!FQ.cart.length){toast(TT("Ajoute au moins un produit."));return;}
+var FQBUSY=0;function fqValidate(){if(FQBUSY)return;if(!FQ.cart.length){toast(TT("Ajoute au moins un produit."));return;}FQBUSY=1;setTimeout(function(){FQBUSY=0;},2500);
  var go=function(num){var now=new Date(),rec={id:num+"|"+now.getFullYear(),num:num,date:fmtDate(now),type:FQ.type,client:FQ.cli||"",
    items:FQ.cart.map(function(x){return String(x.n).replace(/\|/g,"/")+" | "+fqQ(x.q)+" | "+(Math.round(x.p*100)/100);}).join("\n"),
    remise:"0",dev:fqDev(),total:fqTot(),ts:Date.now(),paid:FQ.type==="Devis"?0:1,src:"fq"};if(SET.tva){var TV0=faTvaCalc(rec.total,+SET.tvaR||18);rec.tvr=+SET.tvaR||18;rec.ht=TV0.ht;rec.tva=TV0.tva;rec.total=TV0.ttc;}
@@ -9646,7 +9646,7 @@ function fqDone(rec){
  screen(TT(rec.type)+" n° "+rec.num,fqNext);fqLogo();
  app.innerHTML='<div class="pg"><div class="fq-done">✅ '+esc(TT("Enregistrée"))+' · '+fqM(rec.total)+' '+esc(rec.dev||fqDev())+'</div>'+(rec.type==="Facture"?'<div class="fq-seg" id="fq_pd" style="margin-top:8px"><button data-v="1"'+(rec.paid!==0?' class="on"':'')+'>💰 '+esc(TT("Payée"))+'</button><button data-v="0"'+(rec.paid===0?' class="on"':'')+'>⏳ '+esc(TT("À crédit"))+'</button></div>':'')+'<img id="fq_img" class="fq-img" alt="">'
   +'<div class="menu"><button class="btn full" id="fq_wa" style="background:#16a34a">📲 '+esc(TT("Envoyer sur WhatsApp"))+'</button>'
-  +'<div style="display:flex;gap:8px"><button class="btn sec" id="fq_pdf" style="flex:1;padding:12px 4px">📄 PDF</button><button class="btn sec" id="fq_tk" style="flex:1;padding:12px 4px">🧾 '+esc(TT("Ticket"))+'</button><button class="btn sec" id="fq_ed" style="flex:1;padding:12px 4px">✏️ '+esc(TT("Modifier"))+'</button></div>'
+  +'<div style="display:flex;gap:8px"><button class="btn sec" id="fq_pdf" style="flex:1;padding:12px 4px">📄 PDF</button><button class="btn sec" id="fq_pdl" style="flex:1;padding:12px 4px">⬇ '+esc(TT("Télécharger"))+'</button><button class="btn sec" id="fq_tk" style="flex:1;padding:12px 4px">🧾 '+esc(TT("Ticket"))+'</button><button class="btn sec" id="fq_ed" style="flex:1;padding:12px 4px">✏️ '+esc(TT("Modifier"))+'</button></div>'
   +'<button class="btn full" id="fq_nx">➕ '+esc(TT("Client suivant"))+'</button></div></div>';
  var pages=null;function P(){if(!pages)pages=fqA4(rec);return pages;}
  function prev(){setTimeout(function(){try{document.getElementById("fq_img").src=P()[0].toDataURL("image/jpeg",0.85);}catch(e){}},30);}prev();
@@ -9655,6 +9655,7 @@ function fqDone(rec){
  var nm=(TT(rec.type)+"-"+rec.num).replace(/[^a-z0-9\-_.]+/gi,"_");
  g("fq_wa").onclick=function(){pfLog("fa_partage","whatsapp");var ps=P(),n=0,files=[];ps.forEach(function(c,i){c.toBlob(function(b){files[i]=new File([b],nm+(ps.length>1?"-"+(i+1):"")+".jpg",{type:"image/jpeg"});if(++n===ps.length)fqShare(files,TT(rec.type)+" n° "+rec.num+" · "+fqM(rec.total)+" "+(rec.dev||fqDev()));},"image/jpeg",0.9);});};
  g("fq_pdf").onclick=function(){pfLog("fa_partage","pdf");var b=makePdfMulti(P().map(function(c){return {c:c,pw:595.28};}));fqShare([new File([b],nm+".pdf",{type:"application/pdf"})],"");};
+ g("fq_pdl").onclick=function(){pfLog("fa_partage","pdf_dl");var b=makePdfMulti(P().map(function(c){return {c:c,pw:595.28};}));dl(b,nm+".pdf");};
  g("fq_tk").onclick=function(){pfLog("fa_partage","ticket");fqTicket(rec).toBlob(function(b){fqShare([new File([b],"ticket-"+nm+".png",{type:"image/png"})],"");toast(TT("Ticket prêt : choisis l'application de ton imprimante."));},"image/png");};
  g("fq_ed").onclick=function(){FQ.edit=rec;FQ.type=rec.type;FQ.cli=rec.client||"";var C=fqCat();
   FQ.cart=fqItems(rec).map(function(x){var id=null;C.forEach(function(c){if(!id&&c.n===x.n)id=c.id;});return {id:id||fqId(),n:x.n,p:x.u,q:x.q};});fqScreen();};
@@ -9915,7 +9916,7 @@ function fsParse(t,obj){var out=[],cur=null;
   if(!nums[c.length-1]){if(!/^(nom|client|élève|eleve|locataire|membre|name)$/i.test(c[0]||""))out.skip=(out.skip||0)+1;return;}p=fqN(c[c.length-1]);if(isNaN(p))return;
   var phone=function(v){return /^\+?[\d\s]{8,}$/.test(v)&&v.replace(/\D/g,"").length>=8;};
   if(c.length===2){cli=c[0];}
-  else if(c.length===3){cli=c[0];if(phone(c[1]))tel=c[1];else des=c[1];}
+  else if(c.length===3){cli=c[0];if(phone(c[1]))tel=c[1];else if(/^\d{1,3}([.,]\d+)?$/.test(c[1])&&fqN(c[1])>0)q=fqN(c[1]);else des=c[1];}
   else if(c.length===4){cli=c[0];if(phone(c[1])){tel=c[1];des=c[2];}else{des=c[1];q=fqN(c[2]);}}
   else{cli=c[0];tel=c[1];des=c[2];q=fqN(c[3]);}
   if(isNaN(q)||q<=0)q=1;if(/^(nom|client|élève|eleve|locataire|membre|name)$/i.test(cli))return;

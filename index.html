@@ -1132,7 +1132,7 @@ function brandVal(b){
 var SET_DEF={pays:"",fxMig:0,sonOuv:"0",theme:"auto",ts:100,q:93,wm:false,wmt:"Créé avec YiriDesign",devise:"FCFA",mention:"",ind:"226",tpl:0,fmt:"A4",fit:"contain",vmode:"ad",vfmt:"v",vdur:4,vfx:"zoom",vend:true,vfps:30,vres:720,vtr:0.55,vvol:90,vbr:"auto",vwake:true,marge:0,wmpos:"bas",wmop:35,cols:2,hide:[],datefmt:"num",invPre:"",invNext:1,autosave:true,pin:"",perf:"auto"};var SET=(function(){var o={},sv=lsGet("ac_set",{}),k;for(k in SET_DEF)o[k]=SET_DEF[k];if(sv&&typeof sv==="object")for(k in sv)o[k]=sv[k];return o;})();
 SET.hide=SET.hide||[];if(SET.vfps==null){SET.vfps=30;SET.vres=720;SET.vtr=0.55;SET.vvol=90;SET.vbr="auto";SET.vwake=true;SET.marge=0;SET.wmpos="bas";SET.wmop=35;SET.cols=2;SET.datefmt="num";SET.invPre="";SET.invNext=1;SET.autosave=true;SET.pin="";SET.vmode="ad";SET.vfmt="v";SET.vdur=4;SET.vfx="zoom";SET.vend=true;}
 var UIIMG={st:0,q:[]};function uiImg(cb){if(window.UI_IMG){cb();return;}UIIMG.q.push(cb);if(UIIMG.st)return;UIIMG.st=1;var sc=document.createElement("script");sc.src="ui-img.js?v="+(window.VER||0);sc.onload=function(){var q=UIIMG.q;UIIMG.q=[];q.forEach(function(f){try{f();}catch(e){}});};sc.onerror=function(){UIIMG.st=0;UIIMG.q=[];};document.head.appendChild(sc);}
-var VER=588;function verTxt(){return Math.floor(VER/100)+"."+(VER-380)+".0";}window.addEventListener('online',function(){document.body.classList.remove('off');});window.addEventListener('offline',function(){document.body.classList.add('off');});if(!navigator.onLine)document.addEventListener('DOMContentLoaded',function(){document.body.classList.add('off');});var BACK=null;var CP=0,XP="img";
+var VER=589;function verTxt(){return Math.floor(VER/100)+"."+(VER-380)+".0";}window.addEventListener('online',function(){document.body.classList.remove('off');});window.addEventListener('offline',function(){document.body.classList.add('off');});if(!navigator.onLine)document.addEventListener('DOMContentLoaded',function(){document.body.classList.add('off');});var BACK=null;var CP=0,XP="img";
 function saveSet(){lsSet("ac_set",SET);}
 /* Retour au style simple : les brouillons enregistrés en ambiance « Stylé » repassent une fois en « Sobre » */
 (function(){try{if(SET.fxMig!==29){Object.keys(localStorage).filter(function(k){return k.indexOf("ac_d_")===0;}).forEach(function(k){var o=JSON.parse(localStorage.getItem(k));if(o&&o._st&&(o._st.fx===1||o._st.fx===0)){o._st.fx=3;localStorage.setItem(k,JSON.stringify(o));}});SET.fxMig=29;saveSet();}}catch(e){}})();
@@ -9497,6 +9497,9 @@ function devCheck(cb){if(!navigator.onLine){cb(false);return;}var id="";try{id=l
 setTimeout(function(){try{if(SET.dev)devCheck(function(ok){if(ok===false){SET.dev=false;saveSet();}});}catch(e){}},6000);
 /* ===== v378 : Caisse rapide — une facture en quelques secondes, sans internet ===== */
 var FQ={cart:[],cli:"",type:"Facture",edit:null,q:"",wiz:0,logo:null,logoSrc:""};
+(function(){var o=lsGet("ac_cart",null);if(o&&Array.isArray(o.cart)&&o.cart.length){FQ.cart=o.cart;FQ.cli=o.cli||"";if(/^(Facture|Reçu|Devis)$/.test(o.type))FQ.type=o.type;}})();
+function fqKeep(){if(FQ.edit||FQ.sub)return;if(FQ.cart.length)lsSet("ac_cart",{cart:FQ.cart,cli:FQ.cli,type:FQ.type});else{try{localStorage.removeItem("ac_cart");}catch(e){}}}
+function fqNum(t){if(t!=="Devis")return invNum();var n=String(SET.devNext||1);while(n.length<3)n="0"+n;return "D-"+n;}
 (function(){var st=document.createElement("style");st.textContent=
  ".fq{padding-bottom:150px!important}.fq-top{display:flex;gap:8px;margin:2px 0 10px}"
 +".fq-chip{flex:1;min-width:0;background:var(--card);color:var(--tx);border:1.5px solid var(--bd);border-radius:12px;padding:11px 10px;font:inherit;font-size:15px;font-weight:600;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}"
@@ -9543,7 +9546,7 @@ function fqSheet(html,bind){var o=document.createElement("div");o.className="fq-
 function fqLine(it){for(var i=0;i<FQ.cart.length;i++)if(FQ.cart[i].id===it.id)return FQ.cart[i];return null;}
 /* ---------- écran principal : la caisse ---------- */
 function fqScreen(){
- screen(TT("Caisse"),fqBack);var C=fqCat(),num=FQ.edit?FQ.edit.num:invNum();
+ screen(TT("Caisse"),fqBack);var C=fqCat(),num=FQ.edit?FQ.edit.num:fqNum(FQ.type);
  var h='<div class="pg fq"><div class="fq-top"><button class="fq-chip" id="fq_cli">👤 '+esc(fqCliName(FQ.cli)||TT("Client comptoir"))+' <span>▾</span></button>'
   +'<button class="fq-chip" id="fq_ty" style="flex:none;max-width:52%">'+esc(TT(FQ.type))+' n° '+esc(num)+' <span>▾</span></button></div>';
  if(!C.length){
@@ -9582,7 +9585,7 @@ function fqGridBind(G){if(!G)return;var tm=null,lp=false,tg=null;
 function fqTileIn(it,l){var u=FQ.ph&&FQ.ph[it.id];return (l?'<i>'+fqQ(l.q)+'</i>':'')+(u?'<img src="'+u+'" alt="" style="display:block;width:52px;height:52px;object-fit:cover;border-radius:10px;margin:0 auto 5px;pointer-events:none">':'')+esc(it.n)+'<b>'+fqM(it.p)+'</b>';}
 function fqTile(t,it){var l=fqLine(it);t.className="fq-t"+(l?" on":"");t.innerHTML=fqTileIn(it,l);}
 function fqRefresh(){var G=document.getElementById("fq_g");if(G)G.innerHTML=fqGrid();fqBar();}
-function fqBar(){if(FQ.sub)try{FQ.sub();}catch(e){}var b=document.getElementById("fq_bar");if(!b)return;
+function fqBar(){fqKeep();if(FQ.sub)try{FQ.sub();}catch(e){}var b=document.getElementById("fq_bar");if(!b)return;
  if(!FQ.cart.length){b.innerHTML='<div class="hint" style="flex:1;margin:0;text-align:center;padding:12px 0">'+esc(TT("Touche un produit pour l'ajouter · appui long = quantité"))+'</div>';return;}
  var n=FQ.cart.length,c=fqCnt();
  b.innerHTML='<button class="fq-sum" id="fq_sum"><small>'+n+' '+esc(TT(n>1?"produits":"produit"))+' · '+fqQ(c)+' '+esc(TT(c>1?"articles":"article"))+' ▾</small><b>'+fqM(fqShow())+' '+esc(fqDev())+'</b></button><button class="fq-ok" id="fq_ok">✅ '+esc(TT("Valider"))+'</button>';
@@ -9620,7 +9623,7 @@ function fqClient(){FH.all(function(all){var seen={},rec=[];all.forEach(function
   g("c_ok").onclick=function(){var n=g("c_n").value.trim(),t=g("c_t").value.trim();set(n?(n+(t?"\n"+t:"")):"");};});});}
 function fqType(){var T=[["Facture","🧾"],["Reçu","✅"],["Devis","📝"]];
  fqSheet('<h3>'+esc(TT("Type de document"))+'</h3><div class="menu">'+T.map(function(t){return '<button class="btn '+(FQ.type===t[0]?"":"sec ")+'full" data-t="'+t[0]+'">'+t[1]+' '+esc(TT(t[0]))+'</button>';}).join("")+'</div>',function(s,close){
-  Array.prototype.forEach.call(s.querySelectorAll("[data-t]"),function(b){b.onclick=function(){FQ.type=b.getAttribute("data-t");close();var e=document.getElementById("fq_ty");if(e)e.innerHTML=esc(TT(FQ.type))+' n° '+esc(FQ.edit?FQ.edit.num:invNum())+' <span>▾</span>';};});});}
+  Array.prototype.forEach.call(s.querySelectorAll("[data-t]"),function(b){b.onclick=function(){FQ.type=b.getAttribute("data-t");close();var e=document.getElementById("fq_ty");if(e)e.innerHTML=esc(TT(FQ.type))+' n° '+esc(FQ.edit?FQ.edit.num:fqNum(FQ.type))+' <span>▾</span>';fqKeep();};});});}
 function fqCart(){var close=fqSheet('<h3>🛒 '+esc(TT("Panier"))+'</h3><div id="k_l"></div><div class="fq-r"><button class="btn sec" id="k_x">🗑️ '+esc(TT("Tout effacer"))+'</button><button class="btn" id="k_ok">OK</button></div>',function(s,cl){
   function draw(){var h="";FQ.cart.forEach(function(x,i){h+='<div class="fq-li"><span>'+esc(x.n)+'<br><small style="color:var(--mut)">'+fqQ(x.q)+' × '+fqM(x.p)+' = <b style="color:var(--tx)">'+fqM(x.q*x.p)+'</b></small></span><button data-m="'+i+'">−</button><button data-p="'+i+'">+</button></div>';});
    h+='<div style="text-align:right;font-size:20px;font-weight:800;margin-top:10px">'+esc(TT("Total"))+' : '+fqM(fqShow())+' '+esc(fqDev())+'</div>';s.querySelector("#k_l").innerHTML=h;
@@ -9637,11 +9640,11 @@ var FQBUSY=0;function fqValidate(){if(FQBUSY)return;if(!FQ.cart.length){toast(TT
    items:FQ.cart.map(function(x){return String(x.n).replace(/\|/g,"/")+" | "+fqQ(x.q)+" | "+(Math.round(x.p*100)/100);}).join("\n"),
    remise:"0",dev:fqDev(),total:fqTot(),ts:Date.now(),paid:FQ.type==="Devis"?0:1,src:"fq"};if(SET.tva){var TV0=faTvaCalc(rec.total,+SET.tvaR||18);rec.tvr=+SET.tvaR||18;rec.ht=TV0.ht;rec.tva=TV0.tva;rec.total=TV0.ttc;}
   if(FQ.edit){rec.id=FQ.edit.id;rec.num=FQ.edit.num;rec.date=FQ.edit.date;rec.ts=FQ.edit.ts;if(FQ.edit.paid!=null&&FQ.type!=="Reçu")rec.paid=FQ.edit.paid;}
-  else{SET.invNext=(SET.invNext||1)+1;saveSet();}
+  else{if(FQ.type==="Devis")SET.devNext=(SET.devNext||1)+1;else SET.invNext=(SET.invNext||1)+1;saveSet();}
   FH.put(rec);var C=fqCat(),ch=0;FQ.cart.forEach(function(x){C.forEach(function(c){if(c.id===x.id){c.u=(c.u||0)+1;ch=1;}});});if(ch)fqCatSet(C);
-  FQ.edit=null;pfLog("fa_ok",FQ.type);fqDone(rec);};
- if(FQ.edit)go(FQ.edit.num);else faFreeNum(go);}
-function fqNext(){FQ.cart=[];FQ.cli="";FQ.edit=null;FQ.q="";fqScreen();}
+  FQ.edit=null;FQ.cart=[];FQ.cli="";try{localStorage.removeItem("ac_cart");}catch(e){}pfLog("fa_ok",FQ.type);fqDone(rec);};
+ if(FQ.edit)go(FQ.edit.num);else if(FQ.type==="Devis")FH.all(function(c){var u={};c.forEach(function(r){u[r.num]=1;});var g=0;while(u[fqNum("Devis")]&&g++<100000)SET.devNext=(SET.devNext||1)+1;go(fqNum("Devis"));});else faFreeNum(go);}
+function fqNext(){FQ.cart=[];fqKeep();FQ.cli="";FQ.edit=null;FQ.q="";fqScreen();}
 function fqItems(rec){return parseItems(rec.items).filter(function(x){return x.n||x.u;});}
 function fqDone(rec){
  screen(TT(rec.type)+" n° "+rec.num,fqNext);fqLogo();

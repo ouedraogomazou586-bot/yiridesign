@@ -188,7 +188,7 @@ img[style*="object-fit:cover"],.ba.ph:not(.cut){object-position:50% 12%}
 </div>
 <script>(function(){var d=document.getElementById("ysp");if(!d)return;if(getComputedStyle(d).display==="none"){d.remove();return;}var gone=false;function end(){if(gone)return;gone=true;try{d.remove();}catch(e){}}
 d.addEventListener("click",function(){d.style.animation="yspOut 0.21s ease-in forwards";setTimeout(end,320);});
-d.addEventListener("animationend",function(e){if(e.target===d)end();});setTimeout(end,5400);})();</script>
+d.addEventListener("animationend",function(e){if(e.target===d)end();});try{d.getAnimations({subtree:true}).forEach(function(a){a.playbackRate=2.4;});}catch(e){}setTimeout(end,2300);})();</script>
 <script>/* v501 : sons de l'animation d'ouverture (au choix : muette ou 5 sons) */
 (function(){var AC=window.AudioContext||window.webkitAudioContext;
 function cur(){try{var v=JSON.parse(localStorage.getItem("ac_set")||"null");var k=v?String(v.sonOuv):"0";return /^[1-5]$/.test(k)?k:"0";}catch(e){return "0";}}
@@ -230,7 +230,7 @@ function jouer(ac,t0,court,id){
 window.__ysJouer=jouer;
 window.__ysSon=function(id){try{if(!AC)return;var ac=new AC();ac.resume&&ac.resume();setTimeout(function(){try{ac.close();}catch(e){}},3800);jouer(ac,ac.currentTime+0.05,true,String(id||cur()));}catch(e){}};
 try{var d=document.getElementById("ysp"),id=cur();if(!d||!AC||id==="0"||getComputedStyle(d).display==="none")return;
- var ac=new AC(),t=0,ok=function(){if(ac.state!=="running"||t)return;t=1;jouer(ac,ac.currentTime+0.02,false,id);};
+ var ac=new AC(),t=0,ok=function(){if(ac.state!=="running"||t)return;t=1;jouer(ac,ac.currentTime+0.02,true,id);};
  var p=ac.resume&&ac.resume();if(p&&p.then)p.then(function(){setTimeout(ok,0);}).catch(function(){});else ok();
  d.addEventListener("click",function(){try{ac.resume&&ac.resume();}catch(e){}});
  setTimeout(function(){try{ac.close();}catch(e){}},7000);}catch(e){}})();</script>
@@ -1133,7 +1133,7 @@ function brandVal(b){
 var SET_DEF={pays:"",fxMig:0,sonOuv:"0",theme:"auto",ts:100,q:93,wm:false,wmt:"Créé avec YiriDesign",devise:"FCFA",mention:"",ind:"226",tpl:0,fmt:"A4",fit:"contain",vmode:"ad",vfmt:"v",vdur:4,vfx:"zoom",vend:true,vfps:30,vres:720,vtr:0.55,vvol:90,vbr:"auto",vwake:true,marge:0,wmpos:"bas",wmop:35,cols:2,hide:[],datefmt:"num",invPre:"",invNext:1,autosave:true,pin:"",perf:"auto"};var SET=(function(){var o={},sv=lsGet("ac_set",{}),k;for(k in SET_DEF)o[k]=SET_DEF[k];if(sv&&typeof sv==="object")for(k in sv)o[k]=sv[k];return o;})();
 SET.hide=SET.hide||[];if(SET.vfps==null){SET.vfps=30;SET.vres=720;SET.vtr=0.55;SET.vvol=90;SET.vbr="auto";SET.vwake=true;SET.marge=0;SET.wmpos="bas";SET.wmop=35;SET.cols=2;SET.datefmt="num";SET.invPre="";SET.invNext=1;SET.autosave=true;SET.pin="";SET.vmode="ad";SET.vfmt="v";SET.vdur=4;SET.vfx="zoom";SET.vend=true;}
 var UIIMG={st:0,q:[]};function uiImg(cb){if(window.UI_IMG){cb();return;}UIIMG.q.push(cb);if(UIIMG.st)return;UIIMG.st=1;var sc=document.createElement("script");sc.src="ui-img.js?v="+(window.VER||0);sc.onload=function(){var q=UIIMG.q;UIIMG.q=[];q.forEach(function(f){try{f();}catch(e){}});};sc.onerror=function(){UIIMG.st=0;UIIMG.q=[];};document.head.appendChild(sc);}
-var VER=596;function verTxt(){return Math.floor(VER/100)+"."+(VER-380)+".0";}window.addEventListener('online',function(){document.body.classList.remove('off');});window.addEventListener('offline',function(){document.body.classList.add('off');});if(!navigator.onLine)document.addEventListener('DOMContentLoaded',function(){document.body.classList.add('off');});var BACK=null;var CP=0,XP="img";
+var VER=605;function verTxt(){return Math.floor(VER/100)+"."+(VER-380)+".0";}window.addEventListener('online',function(){document.body.classList.remove('off');});window.addEventListener('offline',function(){document.body.classList.add('off');});if(!navigator.onLine)document.addEventListener('DOMContentLoaded',function(){document.body.classList.add('off');});var BACK=null;var CP=0,XP="img";
 function saveSet(){lsSet("ac_set",SET);}
 /* Retour au style simple : les brouillons enregistrés en ambiance « Stylé » repassent une fois en « Sobre » */
 (function(){try{if(SET.fxMig!==29){Object.keys(localStorage).filter(function(k){return k.indexOf("ac_d_")===0;}).forEach(function(k){var o=JSON.parse(localStorage.getItem(k));if(o&&o._st&&(o._st.fx===1||o._st.fx===0)){o._st.fx=3;localStorage.setItem(k,JSON.stringify(o));}});SET.fxMig=29;saveSet();}}catch(e){}})();
@@ -4047,7 +4047,7 @@ function apkCheck(){try{if(!(window.NAT&&NAT.is())||!APKV||!navigator.onLine)ret
   try{if(sessionStorage.getItem("apk_skip")===String(j.v))return;}catch(e){}
   var b=document.createElement("div");b.id="apk_new";b.style.cssText="position:fixed;left:0;right:0;bottom:0;z-index:80;background:#1d4ed8;color:#fff;padding:10px 12px calc(10px + env(safe-area-inset-bottom,0px));box-shadow:0 -4px 16px rgba(0,0,0,.2)";
   b.innerHTML='<div style="display:flex;align-items:center;gap:10px;max-width:640px;margin:0 auto"><div style="flex:1;min-width:0;font-size:14px;line-height:1.3"><b>🔄 '+esc(TT("Nouvelle version disponible"))+'</b><br>'+esc(TT("Télécharge-la et installe-la : tes créations sont gardées."))+'</div><button id="apk_dl" style="flex:none;border:0;border-radius:10px;background:#fff;color:#1d4ed8;font-weight:800;font-size:15px;padding:10px 14px">'+esc(TT("Télécharger"))+'</button><button id="apk_x" aria-label="'+esc(TT("Fermer"))+'" style="flex:none;border:0;background:none;color:#fff;font-size:20px;padding:0 2px">✕</button></div>';
-  document.body.appendChild(b);document.getElementById("apk_dl").onclick=function(){window.open("https://detourage.yiridesign.com/telecharger","_blank");};
+  document.body.appendChild(b);setTimeout(function(){b.style.transition="opacity .2s";b.style.opacity="0";},300);setTimeout(function(){b.remove();},500);document.getElementById("apk_dl").onclick=function(){window.open("https://detourage.yiridesign.com/telecharger","_blank");};
   document.getElementById("apk_x").onclick=function(){try{sessionStorage.setItem("apk_skip",String(j.v));}catch(e){}b.remove();};}).catch(function(){});}
 setTimeout(apkCheck,6000);
 /* v393 : les erreurs techniques ne sont jamais montrées telles quelles */
@@ -4121,8 +4121,8 @@ function home(){try{app.classList.remove("stw","noprev","stepsmode","scn","setp"
   h+=ntfInvite();h+=feteHero();h+=evtCard();h+='<button class="mi" id="qk_open" style="width:100%;margin:0 0 12px;border:2px solid var(--ac)"><span class="i">✨</span><div><b>'+esc(TT("Affiche en 1 geste"))+'</b><small>'+esc(TT("Ajoute tes photos : l'application crée l'affiche"))+'</small></div><span class="ar">›</span></button>';
   h+='<button class="mi" id="fq_home" style="width:100%;margin:-4px 0 12px"><span class="i">🧾</span><div><b>'+esc(TT("Caisse rapide"))+'</b><small>'+esc(TT("Factures et reçus en quelques secondes"))+'</small></div><span class="ar">›</span></button>';
   h+='<div class="gt">Que veux-tu créer ?</div>'+menuHtml(items);
-  h+='<button class="btn sec full" id="invite" style="margin-top:10px;padding:10px">📤 Inviter un ami à essayer YiriDesign</button>';
-  app.innerHTML=h;banInit();var iv=document.getElementById("invite");if(iv)iv.onclick=inviteFriend;if(window.PUBS)PUBS.show();
+  h+='<button class="btn sec full" id="guide_b" style="margin-top:10px;padding:10px">🎬 '+esc(TT("Voir comment ça marche"))+' (20 s)</button><button class="btn sec full" id="invite" style="margin-top:10px;padding:10px">📤 Inviter un ami à essayer YiriDesign</button>';
+  app.innerHTML=h;banInit();var iv=document.getElementById("invite");if(iv)iv.onclick=inviteFriend;var gb=document.getElementById("guide_b");if(gb)gb.onclick=function(){if(window.yiriGuide)window.yiriGuide();};if(window.PUBS)PUBS.show();
   menuBind(function(k){catScreen(k);});var qko=document.getElementById("qk_open");if(qko)qko.onclick=sgOpen;var fho=document.getElementById("fh_open");if(fho)fho.onclick=function(){openSv("fetes");};evtBind();var fqh=document.getElementById("fq_home");if(fqh)fqh.onclick=function(){LASTCAT=null;fqOpen();};ntfInviteBind();
   var cg=document.getElementById("chg");if(cg)cg.onclick=identity;
   var mc=document.getElementById("mycr");if(mc)mc.onclick=creations;try{crContBind();}catch(e){}
@@ -13911,10 +13911,10 @@ var IA=(function(){
     stat(function(v){if(!v||document.getElementById("ianu"))return;var p=price(kind),n=v.abo?-1:Math.floor((v.solde||0)/(p||1)),lab=CANL[kind]||["utilisation","utilisations"];
       var t=v.abo?TT("Abonnement actif : ce service est inclus."):n>0?TT("Tu as")+" "+v.solde+" "+TT("crédit(s)")+" : "+TT("de quoi faire")+" "+n+" "+TT(lab[n>1?1:0])+".":TT("Tu n'as plus de crédit pour ce service.");
       var e=document.createElement("div");e.id="ianu";e.setAttribute("role","status");e.style.cssText="position:fixed;left:14px;right:14px;top:calc(var(--hh,56px) + 10px);z-index:90;background:var(--card);color:var(--tx);border:1px solid var(--bd);border-left:5px solid "+(n===0?"#f59e0b":"var(--ac)")+";border-radius:14px;padding:12px 14px;box-shadow:0 8px 24px rgba(0,0,0,.18);display:flex;gap:10px;align-items:center;transition:opacity .4s,transform .4s;opacity:0;transform:translateY(-8px)";
-      e.innerHTML='<span style="font-size:22px">💎</span><span style="flex:1;font-size:15px;line-height:1.35">'+esc(t)+'</span>'+(n===0?'<button class="btn" id="ianu_b" style="width:auto;padding:8px 12px;margin:0">'+esc(TT("Acheter"))+'</button>':'');
+      e.innerHTML='<span style="font-size:22px">💎</span><span style="flex:1;font-size:15px;line-height:1.35">'+esc(t)+'</span>'+(n===0?'<button class="btn" id="ianu_b" style="width:auto;padding:8px 12px;margin:0">'+esc(TT("Acheter"))+'</button>':'')+'<button id="ianu_x" aria-label="'+esc(TT("Fermer"))+'" style="flex:none;border:0;background:none;color:var(--tx);font-size:20px;padding:4px 2px;opacity:.6">✕</button>';
       document.body.appendChild(e);requestAnimationFrame(function(){e.style.opacity="1";e.style.transform="none";});
       e.onclick=function(ev){e.remove();if(n===0||(ev.target&&ev.target.id==="ianu_b"))wallet();};
-      setTimeout(function(){e.style.opacity="0";e.style.transform="translateY(-8px)";setTimeout(function(){e.remove();},450);},n===0?7000:5000);});}catch(e){}}
+      var tm=setTimeout(function(){e.style.opacity="0";e.style.transform="translateY(-8px)";setTimeout(function(){e.remove();},450);},5000);function bye(){clearTimeout(tm);e.style.opacity="0";setTimeout(function(){e.remove();},300);}var xb=e.querySelector("#ianu_x");if(xb)xb.onclick=function(ev){ev.stopPropagation();bye();};var sx=null;e.addEventListener("touchstart",function(ev){sx=ev.touches[0].clientX;clearTimeout(tm);},{passive:true});e.addEventListener("touchmove",function(ev){if(sx===null)return;var dx=ev.touches[0].clientX-sx;e.style.transition="none";e.style.transform="translateX("+dx+"px)";e.style.opacity=String(Math.max(.2,1-Math.abs(dx)/260));},{passive:true});e.addEventListener("touchend",function(ev){if(sx===null)return;var dx=(ev.changedTouches[0].clientX-sx);sx=null;if(Math.abs(dx)>60){e.style.transition="transform .25s,opacity .25s";e.style.transform="translateX("+(dx>0?400:-400)+"px)";e.style.opacity="0";setTimeout(function(){e.remove();},260);}else{e.style.transition="opacity .3s,transform .3s";e.style.transform="none";e.style.opacity="1";tm=setTimeout(bye,3000);}});});}catch(e){}}
   return {nudge:nudge,diag:diag,live:live,free:free,adOn:adOn,ad:ad,prem:prem,exec:exec,load:load,call:call,callMulti:callMulti,callList:callList,sample:sample,sampleList:sampleList,wallet:wallet,price:price,offres:offres,modal:modal};
 })();
 function iaShrink(im,max,cb){var r=Math.min(1,max/Math.max(im.width,im.height)),c=mk(Math.round(im.width*r),Math.round(im.height*r)),x=c.getContext("2d");x.fillStyle="#fff";x.fillRect(0,0,c.width,c.height);x.drawImage(im,0,0,c.width,c.height);return c.toDataURL("image/jpeg",0.88).split(",")[1];}
@@ -15716,6 +15716,64 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
 })();
 </script>
 <script>
+
+/* v599 : mini-film explicatif (≈30 s) : comment utiliser tous les services, depuis l'accueil */
+(function(){
+function T(t){try{return window.TT?TT(t):t;}catch(e){return t;}}
+function E(t){return String(t).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];});}
+var SL=[
+ ["👋","Bienvenue sur YiriDesign","Trois gestes pour tout créer :",[["1️⃣","Choisis"],["2️⃣","Remplis"],["3️⃣","Télécharge"]],"Tout est sur l'écran d'accueil, rangé par famille."],
+ ["📣","Publicité",null,[["📣","Affiche"],["⭐","Fiche pub"],["📱","Statut"],["📄","Flyer"]],"Choisis un modèle, écris ton texte, ajoute ta photo : le fond se détoure tout seul."],
+ ["💍","Cérémonies",null,[["💍","Mariage"],["🎂","Baptême"],["🕊️","Décès"],["🎉","Fêtes"]],"Remplis les noms, la date et le lieu : l'invitation est prête, avec la vidéo de fête."],
+ ["💼","Professionnel",null,[["🪪","Carte"],["🧾","Facture"],["🍽️","Menu"],["🎫","Badge"],["🏅","Certificat"]],"Écris une fois : recto/verso, facture en série ou caisse rapide, tout est en PDF."],
+ ["✨","Image de marque",null,[["✨","Logo"],["🖼️","Profil"],["🌐","Mini-page"],["📸","Studio"]],"Crée ton logo, ta bannière et ta page avec bouton WhatsApp."],
+ ["📄","Documents",null,[["📷","Scanner"],["🪪","Photo d'identité"],["💼","CV"],["📝","Correction"]],"Photographie un document : il devient un PDF net. Le CV et la correction se font pas à pas."],
+ ["🎬","Vidéo",null,[["🎬","Petite vidéo"]],"Transforme tes créations en vidéo pour WhatsApp, avec musique et voix."],
+ ["✅","C'est tout !",null,[["⬇️","Télécharger"],["💬","WhatsApp"],["💾","Sauvegarde"]],"Partage ta création, et fais une sauvegarde de temps en temps dans Paramètres."]];
+var DUR=2500,SLOW=false;
+var PEN=[523.25,587.33,659.25,783.99,880,1046.5];
+function sonOn(){try{return localStorage.getItem("yiri_guide_son")!=="0";}catch(e){return true;}}
+function sonSet(v){try{localStorage.setItem("yiri_guide_son",v?"1":"0");}catch(e){}}
+var AC0=null;
+function tone(f,t,d,v,ty){try{var ac=AC0,o=ac.createOscillator(),g=ac.createGain();o.type=ty||"sine";o.frequency.value=f;g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(v*1.7,t+0.02);g.gain.exponentialRampToValueAtTime(0.0001,t+d);o.connect(g);g.connect(ac.destination);o.start(t);o.stop(t+d+0.05);}catch(e){}}
+var NB=null;
+function nbuf(){if(!NB){var ac=AC0,L=ac.sampleRate*0.5;NB=ac.createBuffer(1,L,ac.sampleRate);var d=NB.getChannelData(0);for(var i=0;i<L;i++)d[i]=Math.random()*2-1;}return NB;}
+function kick(t,v){var ac=AC0,o=ac.createOscillator(),g=ac.createGain();o.frequency.setValueAtTime(200,t);o.frequency.exponentialRampToValueAtTime(90,t+0.06);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(0.0001,t+0.13);o.connect(g);g.connect(ac.destination);o.start(t);o.stop(t+0.15);}
+function noise(t,d,v,type,f0,f1){var ac=AC0,s=ac.createBufferSource(),fl=ac.createBiquadFilter(),g=ac.createGain();s.buffer=nbuf();fl.type=type;fl.frequency.setValueAtTime(f0,t);if(f1)fl.frequency.exponentialRampToValueAtTime(f1,t+d);fl.Q.value=type==="bandpass"?2:0.7;g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(v,t+Math.min(0.03,d/3));g.gain.exponentialRampToValueAtTime(0.0001,t+d);s.connect(fl);fl.connect(g);g.connect(ac.destination);s.start(t);s.stop(t+d+0.05);}
+function jouerSl(i,nChips,last){if(!AC0||!sonOn())return;try{var ac=AC0;if(ac.state==="suspended")ac.resume();var t=ac.currentTime+0.03,BT=0.25,
+ CH=[[261.63,329.63,392],[220,261.63,329.63],[174.61,220,261.63],[196,246.94,293.66]],ch=CH[i%4],r=ch[0]/2;
+ noise(t,0.35,0.07,"bandpass",400,5000);                       /* souffle d'entrée */
+ for(var k=0;k<10;k++){var tt=t+k*BT;
+  if(k%4===0)kick(tt,0.18);                                       /* grosse caisse sur chaque temps */
+  if(k%2===1)noise(tt,0.06,0.07,"highpass",7000);                      /* charleston */
+  tone((k%4<2?r:r*1.5)*2,tt,BT*0.8,0.045,"triangle");                  /* basse */
+  var m=ch[(k*2+i)%3]*(k%3===2?4:2);tone(m,tt+BT*0.5,0.18,0.05,"triangle");   /* arpège brillant */
+  tone(m*1.005,tt,0.16,0.04,"square");}
+ for(var c=0;c<nChips;c++){tone(1046.5*Math.pow(2,[0,2,4,7,9][c%5]/12),t+0.25+c*0.15,0.2,0.06,"sine");}   /* étincelles à l'apparition */
+ if(last){noise(t+0.1,1.2,0.06,"bandpass",300,6000);[523.25,659.25,783.99,1046.5,1318.5].forEach(function(f,k){tone(f,t+1.2+k*0.06,1.2,0.07,"triangle");});kick(t+1.2,0.22);}
+ }catch(e){}}
+window.yiriGuide=function(){
+ if(document.getElementById("guide"))return;var i=0,tm=null,pause=false,o=document.createElement("div");o.id="guide";o.setAttribute("role","dialog");o.setAttribute("aria-modal","true");
+ var css=document.createElement("style");css.textContent="@keyframes gdIn{from{opacity:0;transform:translateY(14px) scale(.96)}to{opacity:1;transform:none}}@keyframes gdPop{0%{opacity:0;transform:scale(.3)}70%{transform:scale(1.15)}100%{opacity:1;transform:scale(1)}}@keyframes gdBob{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}@keyframes gdBar{from{width:0}to{width:100%}}#guide .gb{animation:gdBar "+(DUR/1000)+"s linear forwards}#guide.pz .gb{animation-play-state:paused}@media (prefers-reduced-motion:reduce){#guide *{animation:none!important}}";o.appendChild(css);
+ o.style.cssText="position:fixed;inset:0;z-index:99998;background:linear-gradient(160deg,#0f766e,#4c1d95 70%,#be185d);color:#fff;display:flex;flex-direction:column;padding:calc(14px + env(safe-area-inset-top,0px)) 18px calc(18px + env(safe-area-inset-bottom,0px));font-family:inherit";
+ function draw(){var s=SL[i];
+  var bars=SL.map(function(_,k){return '<div style="flex:1;height:4px;border-radius:3px;background:rgba(255,255,255,.3);overflow:hidden"><div '+(k<i?'style="width:100%;height:100%;background:#fff"':(k===i?'class="gb" style="height:100%;background:#fff;animation-duration:'+(SLOW?DUR*2:DUR)/1000+'s"':'style="width:0"'))+'></div></div>';}).join("");
+  var chips=s[3].map(function(c,k){return '<div style="background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.3);border-radius:16px;padding:12px 10px;min-width:84px;text-align:center;opacity:0;animation:gdPop .35s ease-out '+(0.25+k*0.15)+'s forwards"><div style="font-size:34px">'+c[0]+'</div><div style="font-size:14px;font-weight:700;margin-top:4px">'+E(T(c[1]))+'</div></div>';}).join("");
+  o.innerHTML='';o.appendChild(css);o.insertAdjacentHTML("beforeend",'<div style="display:flex;gap:4px">'+bars+'</div><div style="display:flex;justify-content:space-between;align-items:center;margin:10px 0 0"><span style="font-size:13px;opacity:.8">'+(i+1)+' / '+SL.length+'</span><span><button id="gd_s" aria-label="'+E(T("Son"))+'" style="border:0;background:rgba(255,255,255,.18);color:#fff;border-radius:50%;width:38px;height:38px;font-size:17px;margin-right:8px">'+(sonOn()?"🔊":"🔇")+'</button><button id="gd_x" aria-label="'+E(T("Fermer"))+'" style="border:0;background:rgba(255,255,255,.18);color:#fff;border-radius:50%;width:38px;height:38px;font-size:18px">✕</button></span></div>'+
+  '<div id="gd_m" style="display:'+(pause?'block':'none')+';position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font-size:64px;background:rgba(0,0,0,.45);border-radius:50%;width:110px;height:110px;line-height:110px;text-align:center;pointer-events:none;z-index:2">⏸</div><div id="gd_t" style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:14px"><div style="font-size:84px;animation:gdBob 1.6s ease-in-out infinite" aria-hidden="true">'+s[0]+'</div><h2 style="margin:0;font-size:26px;font-weight:800;color:#fff;text-transform:none;letter-spacing:0;animation:gdIn .5s ease-out both">'+E(T(s[1]))+'</h2>'+(s[2]?'<div style="font-size:16px;opacity:.9">'+E(T(s[2]))+'</div>':'')+'<div style="display:flex;flex-wrap:wrap;gap:10px;justify-content:center;max-width:380px">'+chips+'</div><p style="margin:6px 8px 0;font-size:17px;line-height:1.45;max-width:340px;opacity:0;animation:gdIn .4s ease-out 0.9s forwards">'+E(T(s[4]))+'</p></div>'+
+  '<div style="display:flex;gap:8px;align-items:center"><button id="gd_z" aria-label="'+E(T("Pause"))+'" style="flex:none;border:0;background:rgba(255,255,255,.18);color:#fff;border-radius:14px;padding:14px 14px;font-size:16px">'+(pause?"▶":"⏸")+'</button><button id="gd_r" aria-label="'+E(T("Ralenti"))+'" style="flex:none;border:0;background:'+(SLOW?'#f59e0b':'rgba(255,255,255,.18)')+';color:#fff;border-radius:14px;padding:14px 14px;font-size:16px">🐢</button><button id="gd_p" style="flex:none;border:0;background:rgba(255,255,255,.18);color:#fff;border-radius:14px;padding:14px 16px;font-size:16px;font-weight:700">‹</button><button id="gd_n" style="flex:1;border:0;background:#fff;color:#4c1d95;border-radius:14px;padding:14px;font-size:17px;font-weight:800">'+E(T(i<SL.length-1?"Suivant":"J'ai compris"))+'</button></div>');
+  o.classList.toggle("pz",pause);
+  o.querySelector("#gd_x").onclick=end;o.querySelector("#gd_s").onclick=function(){var v=!sonOn();sonSet(v);this.textContent=v?"🔊":"🔇";if(v)jouerSl(i,SL[i][3].length,i===SL.length-1);};jouerSl(i,s[3].length,i===SL.length-1);o.querySelector("#gd_n").onclick=function(){go(1);};o.querySelector("#gd_p").onclick=function(){go(-1);};
+  function pz(){pause=!pause;o.classList.toggle("pz",pause);clearTimeout(tm);var z=o.querySelector("#gd_z");if(z)z.textContent=pause?"▶":"⏸";var m=o.querySelector("#gd_m");if(m)m.style.display=pause?"block":"none";if(!pause)sched();}
+  o.querySelector("#gd_t").onclick=pz;o.querySelector("#gd_z").onclick=pz;
+  o.querySelector("#gd_r").onclick=function(){SLOW=!SLOW;pause=false;draw();toast(T(SLOW?"Ralenti : 5 s par écran":"Vitesse normale"));};
+  sched();}
+ function sched(){clearTimeout(tm);if(pause)return;tm=setTimeout(function(){go(1);},SLOW?DUR*2:DUR);}
+ function go(d){var n=i+d;if(n<0)return;if(n>=SL.length){end();return;}i=n;pause=false;draw();}
+ function end(){clearTimeout(tm);try{o.remove();}catch(e){}}
+ try{var AC=window.AudioContext||window.webkitAudioContext;if(AC&&!AC0)AC0=new AC();}catch(e){}
+ document.body.appendChild(o);draw();};
+})();
 /* v521 : tutoriel, rappel de sauvegarde, préchargement des sons, accessibilité */
 (function(){
 function g(k){try{return localStorage.getItem(k);}catch(e){return null;}}

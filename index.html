@@ -1132,7 +1132,7 @@ function brandVal(b){
 var SET_DEF={pays:"",fxMig:0,sonOuv:"0",theme:"auto",ts:100,q:93,wm:false,wmt:"Créé avec YiriDesign",devise:"FCFA",mention:"",ind:"226",tpl:0,fmt:"A4",fit:"contain",vmode:"ad",vfmt:"v",vdur:4,vfx:"zoom",vend:true,vfps:30,vres:720,vtr:0.55,vvol:90,vbr:"auto",vwake:true,marge:0,wmpos:"bas",wmop:35,cols:2,hide:[],datefmt:"num",invPre:"",invNext:1,autosave:true,pin:"",perf:"auto"};var SET=(function(){var o={},sv=lsGet("ac_set",{}),k;for(k in SET_DEF)o[k]=SET_DEF[k];if(sv&&typeof sv==="object")for(k in sv)o[k]=sv[k];return o;})();
 SET.hide=SET.hide||[];if(SET.vfps==null){SET.vfps=30;SET.vres=720;SET.vtr=0.55;SET.vvol=90;SET.vbr="auto";SET.vwake=true;SET.marge=0;SET.wmpos="bas";SET.wmop=35;SET.cols=2;SET.datefmt="num";SET.invPre="";SET.invNext=1;SET.autosave=true;SET.pin="";SET.vmode="ad";SET.vfmt="v";SET.vdur=4;SET.vfx="zoom";SET.vend=true;}
 var UIIMG={st:0,q:[]};function uiImg(cb){if(window.UI_IMG){cb();return;}UIIMG.q.push(cb);if(UIIMG.st)return;UIIMG.st=1;var sc=document.createElement("script");sc.src="ui-img.js?v="+(window.VER||0);sc.onload=function(){var q=UIIMG.q;UIIMG.q=[];q.forEach(function(f){try{f();}catch(e){}});};sc.onerror=function(){UIIMG.st=0;UIIMG.q=[];};document.head.appendChild(sc);}
-var VER=580;function verTxt(){return Math.floor(VER/100)+"."+(VER-380)+".0";}window.addEventListener('online',function(){document.body.classList.remove('off');});window.addEventListener('offline',function(){document.body.classList.add('off');});if(!navigator.onLine)document.addEventListener('DOMContentLoaded',function(){document.body.classList.add('off');});var BACK=null;var CP=0,XP="img";
+var VER=581;function verTxt(){return Math.floor(VER/100)+"."+(VER-380)+".0";}window.addEventListener('online',function(){document.body.classList.remove('off');});window.addEventListener('offline',function(){document.body.classList.add('off');});if(!navigator.onLine)document.addEventListener('DOMContentLoaded',function(){document.body.classList.add('off');});var BACK=null;var CP=0,XP="img";
 function saveSet(){lsSet("ac_set",SET);}
 /* Retour au style simple : les brouillons enregistrés en ambiance « Stylé » repassent une fois en « Sobre » */
 (function(){try{if(SET.fxMig!==29){Object.keys(localStorage).filter(function(k){return k.indexOf("ac_d_")===0;}).forEach(function(k){var o=JSON.parse(localStorage.getItem(k));if(o&&o._st&&(o._st.fx===1||o._st.fx===0)){o._st.fx=3;localStorage.setItem(k,JSON.stringify(o));}});SET.fxMig=29;saveSet();}}catch(e){}})();
@@ -3506,10 +3506,23 @@ function inviteFriend(){
   var u="https://wa.me/?text="+encodeURIComponent(msg+" "+APP_LINK);window.open(u,"_blank");try{LOG.add("invite","whatsapp");}catch(e){}
 }
 function saveGallery(blob,name){
-  if(NAT.is()){NAT.savePic(blob,name,function(w){toast(TT("Enregistré dans la galerie :")+" "+w);},function(){dl(blob,name);});return;}
+  if(NAT.is()){var pg=dlProg(name);NAT.savePic(blob,name,function(w){pg.done(TT("Enregistré dans la galerie :")+" "+w);},function(){dl(blob,name);},function(f){pg.set(f);});return;}
   dl(blob,name);toast("Photo enregistrée : elle apparaît dans ta galerie ou dans Téléchargements.");
 }
-function dl(blob,name){setTimeout(function(){try{v257commit();}catch(e){}},4000);var a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove();},1500);}
+/* Barre de téléchargement (progression, puis « Téléchargement terminé ») */
+function dlProg(name){
+  var b=document.getElementById("dlbar");if(b)b.remove();
+  b=document.createElement("div");b.id="dlbar";b.style.cssText="position:fixed;left:10px;right:10px;bottom:calc(14px + env(safe-area-inset-bottom,0px));z-index:99999;background:#17202a;color:#fff;border-radius:14px;padding:12px 14px;box-shadow:0 6px 24px rgba(0,0,0,.45);font:14px system-ui,sans-serif";
+  b.innerHTML='<div style="display:flex;justify-content:space-between;gap:10px"><b id="dlt" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap"></b><span id="dlp">0 %</span></div><div style="height:6px;border-radius:3px;background:#3a4650;margin-top:8px;overflow:hidden"><div id="dlf" style="height:100%;width:0;background:#22c58b;transition:width .15s"></div></div><div id="dls" style="margin-top:6px;font-size:12px;opacity:.85;word-break:break-all"></div>';
+  document.body.appendChild(b);
+  var T=b.querySelector("#dlt"),Pp=b.querySelector("#dlp"),F=b.querySelector("#dlf"),S=b.querySelector("#dls"),gone=false;
+  T.textContent=TT("Téléchargement en cours…");S.textContent=name;
+  function hide(ms){setTimeout(function(){gone=true;try{b.remove();}catch(e){}},ms);}
+  return {set:function(f){if(gone)return;var v=Math.max(0,Math.min(1,f||0));F.style.width=(v*100|0)+"%";Pp.textContent=(v*100|0)+" %";},
+    done:function(where){if(gone)return;F.style.width="100%";Pp.textContent="100 %";T.textContent="✅ "+TT("Téléchargement terminé");if(where)S.textContent=where;hide(6000);},
+    fail:function(){if(gone)return;F.style.background="#e5484d";T.textContent="⚠ "+TT("Téléchargement impossible");hide(5000);}};
+}
+function dl(blob,name){setTimeout(function(){try{v257commit();}catch(e){}},4000);var P=dlProg(name);P.set(.5);var a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(function(){P.done(name);},700);setTimeout(function(){URL.revokeObjectURL(a.href);a.remove();},60000);}
 function canvasBlob(c,type,q,cb){c.toBlob(cb,type,q);}
 function b64ToBytes(b){var s=atob(b),a=new Uint8Array(s.length);for(var i=0;i<s.length;i++)a[i]=s.charCodeAt(i);return a;}
 function makePdf(c){
@@ -14579,7 +14592,7 @@ function vidDims(){var W=SET.vres||720;if(VID.fmt==="v")return [W,Math.round(W*1
 function vFmtDur(s){s=Math.round(s);var m=Math.floor(s/60);return m?(m+" min "+(s%60?(s%60)+" s":"")).trim():s+" s";}
 function vidName(i,n,ext){return "video-"+(BR.nom?BR.nom.replace(/[^a-z0-9]+/gi,"_")+"-":"")+"yiridesign"+(n>1?"-partie"+(i+1)+"sur"+n:"")+"."+ext;}
 function vidSaveOne(p,cb){
-  if(NAT.is()&&NAT.saveVideo){NAT.saveVideo(p.blob,p.name,function(where){p.saved=where;cb&&cb(where);},function(){toast("Impossible d'enregistrer la vidéo");cb&&cb(null);});}
+  if(NAT.is()&&NAT.saveVideo){var pgv=dlProg(p.name);NAT.saveVideo(p.blob,p.name,function(where){p.saved=where;pgv.done(where+"/"+p.name);cb&&cb(where);},function(){pgv.fail();toast("Impossible d'enregistrer la vidéo");cb&&cb(null);},function(f){pgv.set(f);});}
   else{dl(p.blob,p.name);p.saved="téléchargements";cb&&cb("téléchargements");}
 }
 function vidShowParts(parts,total){
@@ -15186,32 +15199,33 @@ var NAT=(function(){
   function P(n){return C&&C.Plugins&&C.Plugins[n];}
   function b64(blob,cb){var r=new FileReader();r.onload=function(){cb(String(r.result).split(",")[1]||"");};r.readAsDataURL(blob);}
   /* écriture par morceaux : marche aussi pour de gros fichiers (vidéos) sans saturer la mémoire */
-  function chunked(blob,path,dir,ok,ko){var F=P("Filesystem");if(!F){ko&&ko("pas de module fichiers");return;}
-    var CH=3*512*1024,off=0;
+  function chunked(blob,path,dir,ok,ko,prog){var F=P("Filesystem");if(!F){ko&&ko("pas de module fichiers");return;}
+    var CH=6*1024*1024,off=0;
     (function nx(){
       if(off>=blob.size&&off>0){ok&&ok();return;}
       b64(blob.slice(off,off+CH),function(d){
         var first=off===0,call=first?F.writeFile({path:path,data:d,directory:dir,recursive:true}):F.appendFile({path:path,data:d,directory:dir});
-        call.then(function(){off+=CH;if(off>=blob.size){ok&&ok();}else nx();}).catch(function(e){ko&&ko(e);});});
+        call.then(function(){off+=CH;try{prog&&prog(Math.min(1,off/Math.max(1,blob.size)));}catch(e){}if(off>=blob.size){ok&&ok();}else nx();}).catch(function(e){ko&&ko(e);});});
     })();}
-  function save(blob,name,dir,ok,ko){var F=P("Filesystem");if(!F){ko&&ko("pas de module fichiers");return;}
-    chunked(blob,"YiriDesign/"+name,dir,function(){(F.getUri?F.getUri({path:"YiriDesign/"+name,directory:dir}):Promise.resolve({uri:"YiriDesign/"+name})).then(function(r){ok(r.uri);}).catch(function(e){ko&&ko(e);});},ko);}
+  function save(blob,name,dir,ok,ko,prog){var F=P("Filesystem");if(!F){ko&&ko("pas de module fichiers");return;}
+    chunked(blob,"YiriDesign/"+name,dir,function(){(F.getUri?F.getUri({path:"YiriDesign/"+name,directory:dir}):Promise.resolve({uri:"YiriDesign/"+name})).then(function(r){ok(r.uri);}).catch(function(e){ko&&ko(e);});},ko,prog);}
   /* vidéo : d'abord dans Films/YiriDesign (visible dans les fichiers), sinon dans Documents/YiriDesign */
-  function saveVideo(blob,name,ok,ko){
+  function saveVideo(blob,name,ok,ko,prog){
     chunked(blob,"Movies/YiriDesign/"+name,"EXTERNAL_STORAGE",function(){ok("Films/YiriDesign");},function(){
-      chunked(blob,"YiriDesign/"+name,"DOCUMENTS",function(){ok("Documents/YiriDesign");},function(e){ko&&ko(e);});});}
+      chunked(blob,"YiriDesign/"+name,"DOCUMENTS",function(){ok("Documents/YiriDesign");},function(e){ko&&ko(e);},prog);},prog);}
   if(nat){
     /* « Télécharger » : le fichier est enregistré dans Documents/YiriDesign ; si le téléphone refuse, on ouvre le menu Partager */
     window.dl=function(blob,name){
-      save(blob,name,"DOCUMENTS",function(){toast("Enregistré : Documents/YiriDesign/"+name);},function(){
-        save(blob,name,"CACHE",function(uri){try{P("Share").share({title:name,url:uri,dialogTitle:"Envoyer ou enregistrer"}).catch(function(){});}catch(e){toast("Impossible d'enregistrer le fichier");}},function(){toast("Impossible d'enregistrer le fichier");});});};
+      var pg=dlProg(name);
+      save(blob,name,"DOCUMENTS",function(){pg.done("Documents/YiriDesign/"+name);},function(){
+        save(blob,name,"CACHE",function(uri){pg.done(name);try{P("Share").share({title:name,url:uri,dialogTitle:"Envoyer ou enregistrer"}).catch(function(){});}catch(e){toast("Impossible d'enregistrer le fichier");}},function(){pg.fail();toast("Impossible d'enregistrer le fichier");},function(f){pg.set(f);});},function(f){pg.set(f);});};
     /* le partage « WhatsApp, Facebook… » passe par le menu Partager d'Android */
     navigator.canShare=function(d){return !!(d&&d.files&&d.files.length);};
     navigator.share=function(d){return new Promise(function(res,rej){var fs=(d&&d.files)||[],uris=[],i=0;
       (function nx(){if(i>=fs.length){var S=P("Share");if(!S){rej("pas de partage");return;}S.share({title:(d&&d.title)||"YiriDesign",files:uris,dialogTitle:"Partager"}).then(res).catch(rej);return;}
         var f=fs[i++];save(f,f.name,"CACHE",function(u){uris.push(u);nx();},rej);})();});};
   }
-  function savePic(blob,name,ok,ko){chunked(blob,"Pictures/YiriDesign/"+name,"EXTERNAL_STORAGE",function(){ok("Images/YiriDesign");},function(){chunked(blob,"YiriDesign/"+name,"DOCUMENTS",function(){ok("Documents/YiriDesign");},function(e){ko&&ko(e);});});}
+  function savePic(blob,name,ok,ko,prog){chunked(blob,"Pictures/YiriDesign/"+name,"EXTERNAL_STORAGE",function(){ok("Images/YiriDesign");},function(){chunked(blob,"YiriDesign/"+name,"DOCUMENTS",function(){ok("Documents/YiriDesign");},function(e){ko&&ko(e);},prog);},prog);}
    return {is:function(){return nat;},saveVideo:saveVideo,savePic:savePic,exit:function(){try{var A=P("App");if(nat&&A&&A.exitApp){A.exitApp();return true;}}catch(e){}return false;}};
 })();
 /* ===== Journal d'activité (v85) : local, avec accord, jamais de contenu ===== */

@@ -1132,7 +1132,7 @@ function brandVal(b){
 var SET_DEF={pays:"",fxMig:0,sonOuv:"0",theme:"auto",ts:100,q:93,wm:false,wmt:"Créé avec YiriDesign",devise:"FCFA",mention:"",ind:"226",tpl:0,fmt:"A4",fit:"contain",vmode:"ad",vfmt:"v",vdur:4,vfx:"zoom",vend:true,vfps:30,vres:720,vtr:0.55,vvol:90,vbr:"auto",vwake:true,marge:0,wmpos:"bas",wmop:35,cols:2,hide:[],datefmt:"num",invPre:"",invNext:1,autosave:true,pin:"",perf:"auto"};var SET=(function(){var o={},sv=lsGet("ac_set",{}),k;for(k in SET_DEF)o[k]=SET_DEF[k];if(sv&&typeof sv==="object")for(k in sv)o[k]=sv[k];return o;})();
 SET.hide=SET.hide||[];if(SET.vfps==null){SET.vfps=30;SET.vres=720;SET.vtr=0.55;SET.vvol=90;SET.vbr="auto";SET.vwake=true;SET.marge=0;SET.wmpos="bas";SET.wmop=35;SET.cols=2;SET.datefmt="num";SET.invPre="";SET.invNext=1;SET.autosave=true;SET.pin="";SET.vmode="ad";SET.vfmt="v";SET.vdur=4;SET.vfx="zoom";SET.vend=true;}
 var UIIMG={st:0,q:[]};function uiImg(cb){if(window.UI_IMG){cb();return;}UIIMG.q.push(cb);if(UIIMG.st)return;UIIMG.st=1;var sc=document.createElement("script");sc.src="ui-img.js?v="+(window.VER||0);sc.onload=function(){var q=UIIMG.q;UIIMG.q=[];q.forEach(function(f){try{f();}catch(e){}});};sc.onerror=function(){UIIMG.st=0;UIIMG.q=[];};document.head.appendChild(sc);}
-var VER=585;function verTxt(){return Math.floor(VER/100)+"."+(VER-380)+".0";}window.addEventListener('online',function(){document.body.classList.remove('off');});window.addEventListener('offline',function(){document.body.classList.add('off');});if(!navigator.onLine)document.addEventListener('DOMContentLoaded',function(){document.body.classList.add('off');});var BACK=null;var CP=0,XP="img";
+var VER=586;function verTxt(){return Math.floor(VER/100)+"."+(VER-380)+".0";}window.addEventListener('online',function(){document.body.classList.remove('off');});window.addEventListener('offline',function(){document.body.classList.add('off');});if(!navigator.onLine)document.addEventListener('DOMContentLoaded',function(){document.body.classList.add('off');});var BACK=null;var CP=0,XP="img";
 function saveSet(){lsSet("ac_set",SET);}
 /* Retour au style simple : les brouillons enregistrés en ambiance « Stylé » repassent une fois en « Sobre » */
 (function(){try{if(SET.fxMig!==29){Object.keys(localStorage).filter(function(k){return k.indexOf("ac_d_")===0;}).forEach(function(k){var o=JSON.parse(localStorage.getItem(k));if(o&&o._st&&(o._st.fx===1||o._st.fx===0)){o._st.fx=3;localStorage.setItem(k,JSON.stringify(o));}});SET.fxMig=29;saveSet();}}catch(e){}})();
@@ -1992,6 +1992,7 @@ var FH=(function(){
   function del(id){all(function(c){var i=c.findIndex(function(x){return x.id===id;});if(i>=0)c.splice(i,1);open(function(d){if(!d)return;try{d.transaction("f","readwrite").objectStore("f").delete(id);}catch(e){}});});}
   return {all:all,put:put,del:del};
 })();
+try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist();}catch(e){}
 /* ===== Mes créations : produits finis (IndexedDB) ===== */
 var CRH=(function(){var db=null;
   function open(cb){if(db){cb(db);return;}try{var r=indexedDB.open("yiri_crea",1);r.onupgradeneeded=function(){r.result.createObjectStore("c",{keyPath:"id"});};r.onsuccess=function(){db=r.result;cb(db);};r.onerror=function(){cb(null);};}catch(e){cb(null);}}
@@ -9647,7 +9648,7 @@ function fqDone(rec){
  app.innerHTML='<div class="pg"><div class="fq-done">✅ '+esc(TT("Enregistrée"))+' · '+fqM(rec.total)+' '+esc(rec.dev||fqDev())+'</div>'+(rec.type==="Facture"?'<div class="fq-seg" id="fq_pd" style="margin-top:8px"><button data-v="1"'+(rec.paid!==0?' class="on"':'')+'>💰 '+esc(TT("Payée"))+'</button><button data-v="0"'+(rec.paid===0?' class="on"':'')+'>⏳ '+esc(TT("À crédit"))+'</button></div>':'')+'<img id="fq_img" class="fq-img" alt="">'
   +'<div class="menu"><button class="btn full" id="fq_wa" style="background:#16a34a">📲 '+esc(TT("Envoyer sur WhatsApp"))+'</button>'
   +'<div style="display:flex;gap:8px"><button class="btn sec" id="fq_pdf" style="flex:1;padding:12px 4px">📄 PDF</button><button class="btn sec" id="fq_pdl" style="flex:1;padding:12px 4px">⬇ '+esc(TT("Télécharger"))+'</button><button class="btn sec" id="fq_tk" style="flex:1;padding:12px 4px">🧾 '+esc(TT("Ticket"))+'</button><button class="btn sec" id="fq_ed" style="flex:1;padding:12px 4px">✏️ '+esc(TT("Modifier"))+'</button></div>'
-  +'<button class="btn full" id="fq_nx">➕ '+esc(TT("Client suivant"))+'</button></div></div>';
+  +'<button class="btn full" id="fq_nx">➕ '+esc(TT("Client suivant"))+'</button><button class="btn sec full" id="fq_del" style="color:#dc2626">🗑 '+esc(TT("Supprimer cette pièce"))+'</button></div></div>';
  var pages=null;function P(){if(!pages)pages=fqA4(rec);return pages;}
  function prev(){setTimeout(function(){try{document.getElementById("fq_img").src=P()[0].toDataURL("image/jpeg",0.85);}catch(e){}},30);}prev();
  Array.prototype.forEach.call(app.querySelectorAll("#fq_pd button"),function(b){b.onclick=function(){rec.paid=+b.getAttribute("data-v");FH.put(rec);pfLog("fv_paye",rec.paid?"oui":"non");Array.prototype.forEach.call(app.querySelectorAll("#fq_pd button"),function(z){z.className=z===b?"on":"";});pages=null;prev();};});
@@ -9659,7 +9660,8 @@ function fqDone(rec){
  g("fq_tk").onclick=function(){pfLog("fa_partage","ticket");fqTicket(rec).toBlob(function(b){fqShare([new File([b],"ticket-"+nm+".png",{type:"image/png"})],"");toast(TT("Ticket prêt : choisis l'application de ton imprimante."));},"image/png");};
  g("fq_ed").onclick=function(){FQ.edit=rec;FQ.type=rec.type;FQ.cli=rec.client||"";var C=fqCat();
   FQ.cart=fqItems(rec).map(function(x){var id=null;C.forEach(function(c){if(!id&&c.n===x.n)id=c.id;});return {id:id||fqId(),n:x.n,p:x.u,q:x.q};});fqScreen();};
- g("fq_nx").onclick=fqNext;}
+ g("fq_nx").onclick=fqNext;
+ g("fq_del").onclick=function(){var b=g("fq_del");if(!b._c){b._c=1;b.textContent="⚠ "+TT("Touche encore pour supprimer");setTimeout(function(){b._c=0;b.textContent="🗑 "+TT("Supprimer cette pièce");},3500);return;}FH.del(rec.id);pfLog("fv_suppr",rec.type);toast(TT("Supprimée"));fvScreen();};}
 function fqShare(files,text){var ok=false;try{ok=navigator.canShare&&navigator.canShare({files:files});}catch(e){}
  if(ok){var o={files:files};if(text)o.text=text;navigator.share(o).catch(function(){});return;}
  files.forEach(function(f){dl(f,f.name);});toast(TT("Partage direct indisponible : fichier téléchargé"));}
@@ -9977,7 +9979,7 @@ function fvScreen(){screen(TT("Mes ventes"),fqScreen);
   var h='<div style="display:flex;gap:8px;margin-bottom:10px"><div class="fq-row" style="display:block;flex:1;margin:0;cursor:default"><small style="color:var(--mut)">'+esc(TT("Encaissé"))+'</small><div style="font-size:20px;font-weight:800">'+fqM(cash)+'</div><small style="color:var(--mut)">'+nc+' '+esc(TT(nc>1?"ventes":"vente"))+'</small></div>'
    +'<button class="fq-row" id="fv_d" style="display:block;flex:1;margin:0;'+(FV.only?'border-color:#dc2626;':'')+'"><small style="color:var(--mut)">'+esc(TT("Impayés"))+(FV.only?' ✓':'')+'</small><div style="font-size:20px;font-weight:800;color:#dc2626">'+fqM(due)+'</div><small style="color:var(--mut)">'+nd+' '+esc(TT(nd>1?"factures":"facture"))+'</small></button></div>'
    +'<input type="search" class="fq-q" id="fv_q" placeholder="🔍 '+esc(TT("Chercher un client ou un numéro"))+'" value="'+esc(FV.q)+'" autocomplete="off"><div id="fv_l"></div>'
-   +'<div style="display:flex;gap:8px;margin-top:12px">'+(rel.length?'<button class="btn sec" id="fv_r" style="flex:1;padding:12px 4px">🔔 '+esc(TT("Relancer"))+' ('+rel.length+')</button>':'')+'<button class="btn sec" id="fv_x" style="flex:1;padding:12px 4px">📊 Excel</button></div>';
+   +'<div style="display:flex;gap:8px;margin-top:12px">'+(rel.length?'<button class="btn sec" id="fv_r" style="flex:1;padding:12px 4px">🔔 '+esc(TT("Relancer"))+' ('+rel.length+')</button>':'')+'<button class="btn sec" id="fv_x" style="flex:1;padding:12px 4px">📊 Excel</button><button class="btn sec" id="fv_xd" style="flex:1;padding:12px 4px">⬇ Excel</button></div>';
   box.innerHTML=h;
   function list(){var q=FV.q.trim().toLowerCase(),M=L.filter(function(r){if(FV.only&&!fvDue(r))return false;return !q||(String(r.num)+" "+String(r.client||"")).toLowerCase().indexOf(q)>=0;}),o="";
    M.slice(0,FV.show).forEach(function(r){var st=r.type==="Devis"?["DEVIS","#e5e7eb","#374151"]:fvDue(r)?["IMPAYÉ","#fee2e2","#b91c1c"]:["PAYÉ","#dcfce7","#15803d"];
@@ -9992,13 +9994,13 @@ function fvScreen(){screen(TT("Mes ventes"),fqScreen);
   list();var qi=document.getElementById("fv_q");qi.oninput=function(){FV.q=qi.value;FV.show=60;list();};
   document.getElementById("fv_d").onclick=function(){FV.only=FV.only?0:1;fvScreen();};
   var rb=document.getElementById("fv_r");if(rb)rb.onclick=function(){pfLog("fv_relance",rel.length);fgSend(rel,"rel",0,fvScreen);};
-  document.getElementById("fv_x").onclick=function(){fvCsv(L);};});}
-function fvCsv(L){if(!L.length){toast(TT("Aucune vente sur cette période."));return;}
+  document.getElementById("fv_x").onclick=function(){fvCsv(L);};document.getElementById("fv_xd").onclick=function(){fvCsv(L,1);};});}
+function fvCsv(L,save){if(!L.length){toast(TT("Aucune vente sur cette période."));return;}
  function c(v){v=String(v==null?"":v);if(/^[=+\-@\t]/.test(v)&&isNaN(+v))v="'"+v;return /[;"\n\r]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v;}
  var rows=[[TT("Numéro"),TT("Date"),TT("Type"),TT("Client"),TT("Téléphone"),TT("Désignation"),TT("Total"),TT("Devise"),TT("Payé")]];
  L.slice().reverse().forEach(function(r){var cl=String(r.client||"").split("\n");rows.push([r.num,r.date,TT(r.type||"Facture"),cl[0]||"",cl.slice(1).join(" "),fqItems(r).map(function(x){return x.n+" x"+fqQ(x.q);}).join(" / "),r.total,r.dev||fqDev(),r.type==="Devis"?"":TT(fvDue(r)?"Non":"Oui")]);});
  var b=new Blob(["﻿"+rows.map(function(r){return r.map(c).join(";");}).join("\r\n")],{type:"text/csv"});pfLog("fv_excel",L.length);
- fqShare([new File([b],"ventes-"+new Date().toISOString().slice(0,10)+".csv",{type:"text/csv"})],"");}
+ var fn="ventes-"+new Date().toISOString().slice(0,10)+".csv";if(save){dl(b,fn);return;}fqShare([new File([b],fn,{type:"text/csv"})],"");}
 /* ---------- envoi guidé : une personne après l'autre, sans chercher le contact ---------- */
 function fgText(r,mode){var B=ME()||{},dev=r.dev||fqDev(),nm=fqCliName(r.client);
  if(mode==="rel")return TT("Bonjour")+(nm?" "+nm:"")+",\n"+TT("Petit rappel : la facture n°")+" "+r.num+" "+TT("du")+" "+r.date+" "+TT("d'un montant de")+" "+fqM(r.total)+" "+dev+" "+TT("reste à payer.")+(SET.fqMomo?"\n"+TT("Mobile Money")+" : "+SET.fqMomo:"")+"\n"+TT("Merci.")+(B.nom?"\n— "+B.nom:"");

@@ -305,6 +305,14 @@ jobs:
           sed -i "s/versionCode 1$/versionCode ${{ github.run_number }}/; s/versionCode 1 /versionCode ${{ github.run_number }} /; s/versionName \"1.0\"/versionName \"$VNAME\"/" android/app/build.gradle
           grep -n "versionCode\|versionName\|applicationId" android/app/build.gradle
 
+      - name: Version Play réservée à Android 7 et plus (exigence de la protection Google Play)
+        working-directory: /tmp/natif/android
+        run: |
+          grep -n "minSdkVersion" variables.gradle
+          sed -i -E "s/(minSdkVersion\s*=\s*)[0-9]+/\124/" variables.gradle
+          grep -n "minSdkVersion" variables.gradle
+          grep -q "minSdkVersion = 24" variables.gradle
+
       - name: Signature de la version Play (clé d'envoi = clé de l'APK)
         working-directory: /tmp/natif/android
         run: |

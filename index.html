@@ -1014,7 +1014,7 @@ function modCutout(im,cb,fail,prog){
   if(!im){fail&&fail();return;}
   window.AIMOD="ort";try{prog&&prog("m",0,0);}catch(e){}
   var k=Math.min(1,1024/Math.max(im.width,im.height)),W=Math.max(1,Math.round(im.width*k)),H=Math.max(1,Math.round(im.height*k)),cv=mk(W,H);cv.getContext("2d").drawImage(im,0,0,W,H);
-  ortSess().then(function(o){
+  Promise.race([ortSess(),new Promise(function(_,rj){setTimeout(function(){rj(new Error("moteur trop lent"));},25000);})]).then(function(o){
     try{prog&&prog("run",0,0);}catch(e){}
     var sc=mk(512,512),sg=sc.getContext("2d");sg.drawImage(cv,0,0,512,512);var px=sg.getImageData(0,0,512,512).data,f=new Float32Array(3*512*512),i,j;
     for(i=0;i<262144;i++)for(j=0;j<3;j++)f[j*262144+i]=(px[i*4+j]/255-0.5)/0.5;
@@ -1039,7 +1039,8 @@ function aiCutout(im,cb,fail,prog){
     mpCutout(im,function(m){var q=1;try{q=maskIou(c,m);}catch(e){}
       if(q<0.6){toast(TT("Détourage précis indisponible : détourage rapide utilisé."));cb(m);}else cb(c);
     },function(){cb(c);});
-  },function(e){aiCutoutTf(im,cb,fail,prog);},prog);
+  },function(e){/* v606 : moteur précis indisponible ou trop lent -> détourage rapide intégré à l'application (local, sans internet) ; le téléchargement en ligne ne vient qu'en dernier */
+    mpCutout(im,function(m){try{toast(TT("Détourage rapide utilisé."));}catch(x){}cb(m);},function(){aiCutoutTf(im,cb,fail,prog);},prog);},prog);
 }
 function aiCutoutTf(im,cb,fail,prog){
   if(!navigator.onLine){toast("Pas de connexion internet : cette retouche en a besoin.");fail&&fail();return;}
@@ -1133,7 +1134,7 @@ function brandVal(b){
 var SET_DEF={pays:"",fxMig:0,sonOuv:"0",theme:"auto",ts:100,q:93,wm:false,wmt:"Créé avec YiriDesign",devise:"FCFA",mention:"",ind:"226",tpl:0,fmt:"A4",fit:"contain",vmode:"ad",vfmt:"v",vdur:4,vfx:"zoom",vend:true,vfps:30,vres:720,vtr:0.55,vvol:90,vbr:"auto",vwake:true,marge:0,wmpos:"bas",wmop:35,cols:2,hide:[],datefmt:"num",invPre:"",invNext:1,autosave:true,pin:"",perf:"auto"};var SET=(function(){var o={},sv=lsGet("ac_set",{}),k;for(k in SET_DEF)o[k]=SET_DEF[k];if(sv&&typeof sv==="object")for(k in sv)o[k]=sv[k];return o;})();
 SET.hide=SET.hide||[];if(SET.vfps==null){SET.vfps=30;SET.vres=720;SET.vtr=0.55;SET.vvol=90;SET.vbr="auto";SET.vwake=true;SET.marge=0;SET.wmpos="bas";SET.wmop=35;SET.cols=2;SET.datefmt="num";SET.invPre="";SET.invNext=1;SET.autosave=true;SET.pin="";SET.vmode="ad";SET.vfmt="v";SET.vdur=4;SET.vfx="zoom";SET.vend=true;}
 var UIIMG={st:0,q:[]};function uiImg(cb){if(window.UI_IMG){cb();return;}UIIMG.q.push(cb);if(UIIMG.st)return;UIIMG.st=1;var sc=document.createElement("script");sc.src="ui-img.js?v="+(window.VER||0);sc.onload=function(){var q=UIIMG.q;UIIMG.q=[];q.forEach(function(f){try{f();}catch(e){}});};sc.onerror=function(){UIIMG.st=0;UIIMG.q=[];};document.head.appendChild(sc);}
-var VER=605;function verTxt(){return Math.floor(VER/100)+"."+(VER-380)+".0";}window.addEventListener('online',function(){document.body.classList.remove('off');});window.addEventListener('offline',function(){document.body.classList.add('off');});if(!navigator.onLine)document.addEventListener('DOMContentLoaded',function(){document.body.classList.add('off');});var BACK=null;var CP=0,XP="img";
+var VER=606;function verTxt(){return Math.floor(VER/100)+"."+(VER-380)+".0";}window.addEventListener('online',function(){document.body.classList.remove('off');});window.addEventListener('offline',function(){document.body.classList.add('off');});if(!navigator.onLine)document.addEventListener('DOMContentLoaded',function(){document.body.classList.add('off');});var BACK=null;var CP=0,XP="img";
 function saveSet(){lsSet("ac_set",SET);}
 /* Retour au style simple : les brouillons enregistrés en ambiance « Stylé » repassent une fois en « Sobre » */
 (function(){try{if(SET.fxMig!==29){Object.keys(localStorage).filter(function(k){return k.indexOf("ac_d_")===0;}).forEach(function(k){var o=JSON.parse(localStorage.getItem(k));if(o&&o._st&&(o._st.fx===1||o._st.fx===0)){o._st.fx=3;localStorage.setItem(k,JSON.stringify(o));}});SET.fxMig=29;saveSet();}}catch(e){}})();
@@ -2004,6 +2005,32 @@ var CRH=(function(){var db=null;
   function del(id,cb){open(function(d){if(!d){cb();return;}try{var t=d.transaction("c","readwrite");t.objectStore("c").delete(id);t.oncomplete=function(){all(function(L){meta(L[0]||null);cb();});};t.onerror=cb;}catch(e){cb();}});}
   function get(id,cb){all(function(L){cb(L.filter(function(x){return x.id===id;})[0]||null);});}
   return {all:all,put:put,del:del,get:get};})();
+
+/* v606 : le travail en cours (photo d'identité, portrait studio) est gardé sur le téléphone (IndexedDB) et peut être repris plus tard */
+var WK=(function(){var db=null,T={};
+  function open(cb){if(db){cb(db);return;}try{var r=indexedDB.open("yiri_work",1);r.onupgradeneeded=function(){r.result.createObjectStore("w",{keyPath:"id"});};r.onsuccess=function(){db=r.result;cb(db);};r.onerror=function(){cb(null);};}catch(e){cb(null);}}
+  function put(rec){open(function(d){if(!d)return;try{d.transaction("w","readwrite").objectStore("w").put(rec);}catch(e){}});}
+  function get(id,cb){open(function(d){if(!d){cb(null);return;}try{var q=d.transaction("w").objectStore("w").get(id);q.onsuccess=function(){cb(q.result||null);};q.onerror=function(){cb(null);};}catch(e){cb(null);}});}
+  function del(id){open(function(d){if(!d)return;try{d.transaction("w","readwrite").objectStore("w").delete(id);}catch(e){}});}
+  function clear(){open(function(d){if(!d)return;try{d.transaction("w","readwrite").objectStore("w").clear();}catch(e){}});}
+  function save(id,O){try{if(!O||!O.src||!O.src.width)return;var sc={},cv=[],k,v;
+    for(k in O){v=O[k];if(k==="busy"||k==="err"||typeof v==="function")continue;
+      if(v&&v instanceof HTMLCanvasElement){if(v.width)cv.push(k);continue;}
+      if(v&&typeof v==="object"&&v.constructor!==Object&&!Array.isArray(v))continue;
+      try{if(JSON.stringify(v).length>20000)continue;}catch(e){continue;}sc[k]=v;}
+    var out={},i=0;(function nx(){if(i>=cv.length){put({id:id,ts:Date.now(),s:sc,c:out});return;}var key=cv[i++];
+      try{O[key].toBlob(function(b){if(b)out[key]=b;nx();},key==="src"?"image/jpeg":"image/png",0.92);}catch(e){nx();}})();}catch(e){}}
+  function blobCv(b,cb){var u=URL.createObjectURL(b),im=new Image();im.onload=function(){var c=mk(im.naturalWidth,im.naturalHeight);c.getContext("2d").drawImage(im,0,0);URL.revokeObjectURL(u);cb(c);};im.onerror=function(){URL.revokeObjectURL(u);cb(null);};im.src=u;}
+  function restore(O,r,cb){try{var k,ks=Object.keys(r.c||{}),i=0,sc=r.s||{};
+    (function nx(){if(i>=ks.length){for(k in sc)O[k]=sc[k];O.busy=false;if(O.rawcut!==undefined)O.rawcut=null;cb(!!O.src);return;}var key=ks[i++];blobCv(r.c[key],function(c){if(c)O[key]=c;nx();});})();}catch(e){cb(false);}}
+  function soon(id,O){clearTimeout(T[id]);T[id]=setTimeout(function(){save(id,O);},1500);}
+  function when(ts){try{return new Date(ts).toLocaleDateString((window.I18N&&I18N.lang)||"fr",{day:"numeric",month:"short"})+" "+new Date(ts).toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"});}catch(e){return "";}}
+  return {put:put,get:get,del:del,clear:clear,save:save,restore:restore,soon:soon,when:when};})();
+function wkOffer(id,O,render,bodyId){try{if(O.src)return;WK.get(id,function(r){try{if(!r||O.src||!r.c||!r.c.src)return;var B=document.getElementById(bodyId);if(!B||document.getElementById("wk_"+id))return;
+  var b=document.createElement("button");b.id="wk_"+id;b.className="btn full";b.style.cssText="margin:0 0 8px;background:#0f766e";b.textContent="📂 "+TT("Reprendre mon travail")+" ("+WK.when(r.ts)+")";
+  B.parentNode.insertBefore(b,B);
+  b.onclick=function(){b.disabled=true;WK.restore(O,r,function(ok){b.remove();if(ok){toast(TT("Travail retrouvé"));render();}else toast(TT("Impossible de reprendre ce travail."));});};}catch(e){}});}catch(e){}}
+document.addEventListener("visibilitychange",function(){try{if(document.visibilityState==="hidden"){if(typeof IDP!=="undefined"&&IDP.src)WK.save("idp",IDP);if(typeof STU!=="undefined"&&STU.src)WK.save("stu",STU);}}catch(e){}});
 /* v423 : carte « Continuer » sur l'accueil : la dernière création, terminée ou en cours */
 function crLast(){var d=null,f=null;try{d=myDrafts()[0]||null;}catch(e){}f=lsGet("ac_crlast",null);
  if(f&&f.sv!=="sg"&&!SV[f.sv])f=null;if(d&&(!f||(d.ts||0)>(f.ts||0)))return {k:"d",id:d.id,sv:d.id,ts:d.ts,t:String(d.o.titre||d.o.nom||d.o.slogan||d.o.objet||"").split("\n")[0],th:d.o._th||""};
@@ -12002,8 +12029,8 @@ function idpEarFix(c,src){
       /* bord du masque à la hauteur des oreilles (médiane) */
       var ex=[];for(y=ya;y<=yb&&y<H;y++){var f=-1;if(side<0){for(x=0;x<W;x++)if(A[y*W+x]>0.5){f=x;break;}}else{for(x=W-1;x>=0;x--)if(A[y*W+x]>0.5){f=x;break;}}if(f>=0)ex.push(f);}
       if(ex.length<8)return;ex.sort(function(a,b){return a-b;});var em=ex[ex.length>>1];
-      var zl=side<0?Math.max(0,Math.round(em-0.22*hp)):Math.max(0,Math.round(em-0.04*hp)),zr=side<0?Math.min(W-1,Math.round(em+0.04*hp)):Math.min(W-1,Math.round(em+0.22*hp));
-      var R=new Uint8Array(N),st=[],cnt=0,lim=0.11*hp*hp;
+      var zl=side<0?Math.max(0,Math.round(em-0.10*hp)):Math.max(0,Math.round(em-0.04*hp)),zr=side<0?Math.min(W-1,Math.round(em+0.04*hp)):Math.min(W-1,Math.round(em+0.10*hp));/* zone étroite : on complète l'oreille sans gonfler la tempe */
+      var R=new Uint8Array(N),st=[],cnt=0,lim=0.04*hp*hp;
       function okp(j){var q=j*4,e1=cb(q)-kb,e2=cr(q)-kr,ds=Math.sqrt(e1*e1+e2*e2);if(ds>tc)return false;if(hasBg){var f1=cb(q)-gb,f2=cr(q)-gr;if(ds>0.7*Math.sqrt(f1*f1+f2*f2))return false;}return (sd[q]*0.3+sd[q+1]*0.59+sd[q+2]*0.11)>18;}
       for(y=ya;y<=yb&&y<H;y++)for(x=zl;x<=zr;x++){i=y*W+x;if(A[i]>0.5){R[i]=2;st.push(i);}}
       while(st.length){var p=st.pop(),px=p%W,py=(p-px)/W,nb=[px>zl?p-1:-1,px<zr?p+1:-1,py>ya?p-W:-1,py<yb?p+W:-1],k;
@@ -12077,7 +12104,7 @@ function idpPost(r,hk){var base=r._raw||r;var c=mk(base.width,base.height);c.get
    contour lissé (oreilles), couleur du bord reprise à l'intérieur (plus de liseré bleu ou rouge). Sans effet si la forme n'est pas reconnue. */
 function idpFinish(c,rd){
   try{
-    var q=(rd==null?75:rd)/100;q=q<0?0:(q>1?1:q);
+    var q=(rd==null?0:rd)/100;q=q<0?0:(q>1?1:q);
     var W=c.width,H=c.height,N=W*H,g=c.getContext("2d"),im=g.getImageData(0,0,W,H),d=im.data,i,x,y,k;
     if(W<40||H<40)return c;
     var A=new Float32Array(N);for(i=0;i<N;i++)A[i]=d[i*4+3]/255;
@@ -12115,7 +12142,7 @@ function idpFinish(c,rd){
         e=Math.pow(1-Math.pow(1-t,pw),1/pw);/* épaule bien ronde : plate près du cou, puis qui descend */
         dx=x-cxs;
         lim=dx<0?(hn+(hsL-hn)*e):(hn+(hsR-hn)*e);
-        m=ss((lim-Math.abs(dx))/f+0.5);
+        m=q<=0?1:ss((lim-Math.abs(dx))/f+0.5);/* 0 % : les épaules restent exactement comme sur la photo */
         A2[i]=A[i]*m;
       }
     }
@@ -12244,7 +12271,9 @@ function idpEarTop(c,src){
   }catch(e){return c;}
 }
 function idpOnline(done,mode){
-  if(!IDP.src||IDP.busy){done&&done(false);return;}
+  if(!IDP.src){done&&done(false);return;}
+  if(IDP.busy){if(Date.now()-(IDP.busyT||0)<45000){toast(TT("Détourage déjà en cours : patiente quelques secondes…"));done&&done(false);return;}IDP.busy=false;}
+  IDP.busyT=Date.now();toast(TT("Détourage en cours…"));
   if(window.REMOTE&&!REMOTE.on("detourage_en_ligne")){toast(TT("Cette option est momentanément indisponible."));done&&done(false);return;}
   if(!navigator.onLine&&mode!=='fast'&&mode!=='modnet'){toast("Pas de connexion internet : cette option exige internet. Elle sera disponible dès que tu seras en ligne.");done&&done(false);return;}
   IDP.busy=true;var fin=false,stall=null,cap=null,t0=TT(mode==='fast'?"Détourage du fond en cours…":"Détourage haute précision en cours…");
@@ -12315,10 +12344,10 @@ function idpTips(go){
 function idpScreen(){
   screen("Photos d'identité",null);BACK=function(){BACK=null;home();};
   /* en Wi-Fi seulement : on prépare le détourage en ligne pendant que tu choisis ta photo */
-  try{var cn=navigator.connection;var cached=false;try{cached=localStorage.getItem("yiri_ai")==="1";}catch(e){}if(navigator.onLine&&!AIPIPE&&!window.__aipre&&(cached||(cn&&(cn.type==="wifi"||cn.type==="ethernet")))&&!(cn&&cn.saveData)&&!SET.idpEco&&(!window.REMOTE||REMOTE.on("detourage_en_ligne"))){window.__aipre=1;setTimeout(function(){aiLoad(null,function(){},function(){window.__aipre=0;});},600);}if(navigator.onLine&&!window.__fdpre){window.__fdpre=1;setTimeout(function(){faceLoad(function(){});},1200);}}catch(e){}
+  try{var cn=navigator.connection;var cached=false;try{cached=localStorage.getItem("yiri_ai")==="1";}catch(e){}if(navigator.onLine&&!AIPIPE&&!window.__aipre&&(cached||(cn&&(cn.type==="wifi"||cn.type==="ethernet")))&&!(cn&&cn.saveData)&&!SET.idpEco&&(!window.REMOTE||REMOTE.on("detourage_en_ligne"))){window.__aipre=1;setTimeout(function(){ortSess().catch(function(){});},600);}if(navigator.onLine&&!window.__fdpre){window.__fdpre=1;setTimeout(function(){faceLoad(function(){});},1200);}}catch(e){}
   var h='<button class="btn full" id="ip_cam" style="margin:0 0 8px">📷 Photographier</button><button class="btn full" id="ip_gal" style="margin:0 0 8px;background:#7c3aed">🖼 Importer une photo</button>'
    +'<input type="file" accept="image/*" capture="user" id="ip_fc" style="display:none"><input type="file" accept="image/*" id="ip_fg" style="display:none"><div id="ip_body"></div>';
-  app.innerHTML=h;
+  app.innerHTML=h;wkOffer("idp",IDP,idpBody,"ip_body");
   function $(id){return document.getElementById(id);}
   $("ip_cam").onclick=function(){idpTips(function(){camLive({facing:"user",guide:"face",msg:TT("Place ton visage dans l'ovale, regarde l'objectif.")},function(f){pick(f[0]);},function(){$("ip_fc").click();});});};$("ip_gal").onclick=function(){idpTips(function(){$("ip_fg").click();});};
   function pick(f){if(!f)return;toast("Préparation de la photo…");scnLoad(f,function(c){if(!c){toast("Photo illisible");return;}toast("Recherche du visage…");
@@ -12382,7 +12411,7 @@ function stuDraw(W,H,wm){
 function stuPrev(){var cv=document.getElementById("stu_cv");if(!cv)return;var d=stuDims(),W=540,H=Math.round(W*d[1]/d[0]),c=stuDraw(W,H,false);cv.width=W;cv.height=H;cv.getContext("2d").drawImage(c,0,0);}
 function stuSwatches(){var o="";STORD.forEach(function(id){var d=STBG[id];o+='<button type="button" data-b="'+id+'" style="flex:none;width:76px;border:2px solid '+(STU.bg===id?'var(--ac)':'var(--bd)')+';background:var(--card);color:var(--tx);border-radius:10px;padding:4px;font:inherit;font-size:11px"><canvas width="68" height="68" data-sw="'+id+'" style="width:100%;border-radius:6px;display:block"></canvas>'+esc(TT(d[0]))+'</button>';});return o;}
 function stuSw(){Array.prototype.forEach.call(document.querySelectorAll("#stu_sw canvas"),function(cv){var id=cv.getAttribute("data-sw");stuBg(cv.getContext("2d"),68,68,id);});}
-function stuBody(){
+function stuBody(){try{WK.soon("stu",STU);}catch(e){}
   var b=document.getElementById("stu_body");if(!b)return;
   if(!STU.src){b.innerHTML=stuModeHtml()+'<div class="hint">'+esc(TT(stuMode()==="ia"?"Ajoute une photo de toi : Yiri Assist te photographie dans un vrai studio, avec la lumière, les ombres et le matériel.":"Ajoute une photo de face, bien éclairée : l'application retire le fond et place la personne sur le fond de studio choisi."))+'</div>';stuModeBind();return;}
   var stuT=stuModeHtml();if(stuMode()==="ia"){stuIABody(b,stuT);return;}
@@ -12476,7 +12505,7 @@ function stuIAGo(){if(STU.iaBusy||!STU.src)return;
   },function(){STU.iaBusy=false;clearInterval(tm);stuBody();});}
 function stuScreen(){
   screen("Portrait studio",null);BACK=function(){BACK=null;home();};
-  app.innerHTML='<button class="btn full" id="stu_cam" style="margin:0 0 8px">📷 '+esc(TT("Photographier"))+'</button><button class="btn full" id="stu_gal" style="margin:0 0 8px;background:#7c3aed">🖼 '+esc(TT("Choisir une photo"))+'</button><input type="file" accept="image/*" capture="user" id="stu_fc" style="display:none"><input type="file" accept="image/*" id="stu_fg" style="display:none"><div id="stu_body"></div>';
+  app.innerHTML='<button class="btn full" id="stu_cam" style="margin:0 0 8px">📷 '+esc(TT("Photographier"))+'</button><button class="btn full" id="stu_gal" style="margin:0 0 8px;background:#7c3aed">🖼 '+esc(TT("Choisir une photo"))+'</button><input type="file" accept="image/*" capture="user" id="stu_fc" style="display:none"><input type="file" accept="image/*" id="stu_fg" style="display:none"><div id="stu_body"></div>';wkOffer("stu",STU,stuBody,"stu_body");
   function pick(f){if(!f)return;toast(TT("Préparation de la photo…"));scnLoad(f,function(c){if(!c){toast("Photo illisible");return;}
     var M=1400,r=Math.min(1,M/Math.max(c.width,c.height));if(r<1){var c2=mk(Math.round(c.width*r),Math.round(c.height*r));c2.getContext("2d").drawImage(c,0,0,c2.width,c2.height);c=c2;}
     try{c=idpTrim(c)||c;}catch(e){}STU.src=c;STU.cut=null;STU.bb=null;STU.zoom=1;STU.ox=0;STU.oy=0;STU.busy=false;STU.iaRes=null;stuBody();},1400);}
@@ -12507,7 +12536,7 @@ function stepWrap(B,key,pre,tot){pre=pre||0;
     try{if(window.I18N&&I18N.apply)I18N.apply(B);}catch(e){}}
   show(i);
 }
-function idpBody(){
+function idpBody(){try{WK.soon("idp",IDP);}catch(e){}
   var B=document.getElementById("ip_body");if(!B)return;
   try{var _n0=app.querySelector(".note");if(_n0&&_n0.parentNode===app)_n0.style.display="none";["ip_cam","ip_gal"].forEach(function(i){var e=document.getElementById(i);if(e){e.style.cssText="width:calc(50% - 5px);display:inline-block;padding:8px 6px;min-height:44px;font-size:14px;margin:0 0 6px";e.className="btn sec";}});}catch(e){}
   function seg(id,opts,cur){return '<div class="seg" id="'+id+'">'+opts.map(function(o){return '<button data-v="'+o[0]+'"'+(String(o[0])===String(cur)?' class="on"':'')+'>'+o[1]+'</button>';}).join("")+'</div>';}
@@ -12522,7 +12551,7 @@ function idpBody(){
    +'<details class="more"><summary>'+TT("Autre couleur de fond")+'</summary><div class="row" style="align-items:center;gap:10px;margin-top:8px"><label style="margin:0;flex:1">Autre couleur</label><input type="color" id="ip_bgc" value="'+IDP.bg+'" style="width:64px;height:40px;padding:2px"></div></details>'
    +(IDP.cut?'<button class="btn sec full" id="ip_cut" style="margin-top:8px">'+(IDP.cutOn?'↩ Garder le fond d\'origine':'✨ Remplacer le fond')+'</button>':'')+idpTierHtml()+(IDP.cut?'<div class="hint">'+TT(IDP.how==="srv"?"Détourage utilisé : HD":"Détourage utilisé : gratuit (dans l'application)")+'</div><button class="btn sec full" id="ip_brush" style="margin-top:8px">✏ '+TT("Retoucher le détourage")+'</button><div class="hint">'+TT("Il reste du fond d'origine ? Efface-le au doigt, c'est gratuit et sans internet.")+'</div>':'')+'<details class="more"><summary>'+TT("Plus d'options")+'</summary><label style="display:flex;align-items:center;gap:8px;margin-top:8px"><input type="checkbox" id="ip_eco"'+(SET.idpEco?' checked':'')+'> '+TT("Économiser mes données : détourage sans internet")+'</label></details>'
    +idpSuitHtml(seg)
-   +'<!--st:Planche et envoi--><details class="more"><summary>'+TT("Retouche de la photo")+'</summary><label>Luminosité</label><input type="range" id="ip_br" min="-40" max="40" value="'+IDP.br+'"><label>Contraste</label><input type="range" id="ip_ct" min="-40" max="40" value="'+IDP.ct+'"><label>Couleurs</label><input type="range" id="ip_sat" min="-100" max="60" value="'+IDP.sat+'"><div class="hint">Tout à gauche : photo en noir et blanc.</div><label>Netteté</label><input type="range" id="ip_sh" min="0" max="100" value="'+(IDP.sh||0)+'"><label>Lissage des cheveux</label><input type="range" id="ip_hs" min="0" max="100" value="'+(IDP.hs==null?50:IDP.hs)+'"><div class="hint">À gauche : contour naturel (boucles). À droite : contour très lisse.</div><label>Arrondi des épaules</label><input type="range" id="ip_rd" min="0" max="100" value="'+(IDP.rd==null?75:IDP.rd)+'"><div class="hint">À gauche : épaules plus carrées. À droite : épaules très rondes.</div><div style="display:flex;gap:6px;margin:6px 0"><button class="btn sec" id="ip_rd0" style="flex:1">0 %</button><button class="btn sec" id="ip_rd50" style="flex:1">50 %</button><button class="btn sec" id="ip_rd75" style="flex:1">75 %</button><button class="btn sec" id="ip_rd100" style="flex:1">100 %</button></div><label>Reflets du visage</label><input type="range" id="ip_sp" min="0" max="100" value="'+(IDP.sp||0)+'"><div class="hint">Atténue le front et les joues trop brillants.</div><button class="btn sec full" id="ip_lt" style="margin-top:8px">☀ '+TT("Lumière automatique")+'</button></details>'
+   +'<!--st:Planche et envoi--><details class="more"><summary>'+TT("Retouche de la photo")+'</summary><label>Luminosité</label><input type="range" id="ip_br" min="-40" max="40" value="'+IDP.br+'"><label>Contraste</label><input type="range" id="ip_ct" min="-40" max="40" value="'+IDP.ct+'"><label>Couleurs</label><input type="range" id="ip_sat" min="-100" max="60" value="'+IDP.sat+'"><div class="hint">Tout à gauche : photo en noir et blanc.</div><label>Netteté</label><input type="range" id="ip_sh" min="0" max="100" value="'+(IDP.sh||0)+'"><label>Lissage des cheveux</label><input type="range" id="ip_hs" min="0" max="100" value="'+(IDP.hs==null?50:IDP.hs)+'"><div class="hint">À gauche : contour naturel (boucles). À droite : contour très lisse.</div><label>Arrondi des épaules</label><input type="range" id="ip_rd" min="0" max="100" value="'+(IDP.rd==null?0:IDP.rd)+'"><div class="hint">0 % : épaules exactement comme sur la photo. Plus à droite : épaules arrondies.</div><div style="display:flex;gap:6px;margin:6px 0"><button class="btn sec" id="ip_rd0" style="flex:1">0 %</button><button class="btn sec" id="ip_rd50" style="flex:1">50 %</button><button class="btn sec" id="ip_rd75" style="flex:1">75 %</button><button class="btn sec" id="ip_rd100" style="flex:1">100 %</button></div><label>Reflets du visage</label><input type="range" id="ip_sp" min="0" max="100" value="'+(IDP.sp||0)+'"><div class="hint">Atténue le front et les joues trop brillants.</div><button class="btn sec full" id="ip_lt" style="margin-top:8px">☀ '+TT("Lumière automatique")+'</button></details>'
    +'<label>Papier</label><select id="ip_pap">'+Object.keys(IDPAP).map(function(k){return '<option value="'+k+'"'+(k===IDP.paper?' selected':'')+'>'+esc(IDPAP[k][2])+'</option>';}).join("")+'</select>'
    +(IDP.fmt==="35x45"?'<details class="more"><summary>💡 '+TT("Conseil d'impression")+'</summary><div class="hint k" style="margin-top:8px">'+TT("Demande du papier photo 10×15 cm : 6 photos de 35×45 mm par feuille. Pour plus de copies, choisis le 13×18 cm (9 photos).")+'</div><button class="btn sec full" id="ip_p10" style="margin-top:8px">'+TT("Choisir le 10×15 cm")+'</button></details>':'')
    +'<label>Nombre de photos</label>'+seg("ip_n",[[0,"Remplir la feuille"],[1,"1"],[2,"2"],[4,"4"],[6,"6"],[8,"8"],[12,"12"]],IDP.copies)
@@ -12554,7 +12583,7 @@ function idpBody(){
   $("ip_fit").onclick=function(){idpFit();idpBody();};
   $("ip_ctr").onclick=function(){IDP.ctr=true;IDP.ox=0;IDP.oy=0;idpFit();idpBody();toast(TT("Photo centrée"));};
   $("ip_sh").oninput=function(){IDP.sh=+this.value;all();};$("ip_sp").oninput=function(){IDP.sp=+this.value;all();};$("ip_hs").onchange=function(){IDP.hs=+this.value;if(!IDP.rawcut||IDP.rawcutSrc!==IDP.src||!IDP.cut){toast(TT("Refais d'abord le détourage."));return;}var cr=mk(IDP.rawcut.width,IDP.rawcut.height);cr.getContext("2d").drawImage(IDP.rawcut,0,0);cr=cutClean(cr,IDP.hs/50,IDP.rawcut);IDP.cut=idpPost(cr,IDP.hs/50);all();};
-  [0,50,75,100].forEach(function(v){var bt=$("ip_rd"+v);if(!bt)return;if((IDP.rd==null?75:IDP.rd)===v)bt.className="btn";bt.onclick=function(){$("ip_rd").value=v;$("ip_rd").onchange();};});
+  [0,50,75,100].forEach(function(v){var bt=$("ip_rd"+v);if(!bt)return;if((IDP.rd==null?0:IDP.rd)===v)bt.className="btn";bt.onclick=function(){$("ip_rd").value=v;$("ip_rd").onchange();};});
   $("ip_rd").onchange=function(){IDP.rd=+this.value;if(!IDP.rawcut||IDP.rawcutSrc!==IDP.src||!IDP.cut){toast(TT("Refais d'abord le détourage."));return;}var cr=mk(IDP.rawcut.width,IDP.rawcut.height);cr.getContext("2d").drawImage(IDP.rawcut,0,0);cr=cutClean(cr,(IDP.hs==null?50:IDP.hs)/50,IDP.rawcut);IDP.cut=idpPost(cr,(IDP.hs==null?50:IDP.hs)/50);all();};
   $("ip_lt").onclick=function(){if(!idpLight()){toast("Visage non repéré");return;}idpBody();};
   sgm_dg();
@@ -14984,7 +15013,7 @@ function bindData(){
       var D=j.idb||{};toast(TT("Restauration en cours…"));
       BKDB.reduce(function(pr,b){return pr.then(function(){if(!Array.isArray(D[b[0]]))return;return bkDec(D[b[0]]).then(function(L){return bkPut(b[0],b[1],L);});});},Promise.resolve()).then(function(){location.reload();},function(){location.reload();});
     });}catch(e){toast(TT("Fichier de sauvegarde non valide"));}};fr.readAsText(f);};
-  document.getElementById("s_clr").onclick=function(){yAsk("Effacer tous les brouillons ? Tes fiches et réglages restent.",function(){try{Object.keys(localStorage).filter(function(k){return k.indexOf("ac_d_")===0;}).forEach(function(k){localStorage.removeItem(k);});}catch(e){}toast("Brouillons effacés");});};
+  document.getElementById("s_clr").onclick=function(){yAsk("Effacer tous les brouillons ? Tes fiches et réglages restent.",function(){try{Object.keys(localStorage).filter(function(k){return k.indexOf("ac_d_")===0;}).forEach(function(k){localStorage.removeItem(k);});}catch(e){}try{WK.clear();}catch(e){}toast("Brouillons effacés");});};
   document.getElementById("s_rst").onclick=function(){yAsk("Tout effacer (fiches, logos, brouillons, réglages) ? Cette action est définitive.",function(){yAsk("Dernière confirmation : tout supprimer ?",function(){try{Object.keys(localStorage).filter(function(k){return k.indexOf("ac_")===0;}).forEach(function(k){localStorage.removeItem(k);});}catch(e){}location.reload();});});};
 }
 

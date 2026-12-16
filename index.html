@@ -1134,7 +1134,7 @@ function brandVal(b){
 var SET_DEF={pays:"",fxMig:0,sonOuv:"0",theme:"auto",ts:100,q:93,wm:false,wmt:"Créé avec YiriDesign",devise:"FCFA",mention:"",ind:"226",tpl:0,fmt:"A4",fit:"contain",vmode:"ad",vfmt:"v",vdur:4,vfx:"zoom",vend:true,vfps:30,vres:720,vtr:0.55,vvol:90,vbr:"auto",vwake:true,marge:0,wmpos:"bas",wmop:35,cols:2,hide:[],datefmt:"num",invPre:"",invNext:1,autosave:true,pin:"",perf:"auto"};var SET=(function(){var o={},sv=lsGet("ac_set",{}),k;for(k in SET_DEF)o[k]=SET_DEF[k];if(sv&&typeof sv==="object")for(k in sv)o[k]=sv[k];return o;})();
 SET.hide=SET.hide||[];if(SET.vfps==null){SET.vfps=30;SET.vres=720;SET.vtr=0.55;SET.vvol=90;SET.vbr="auto";SET.vwake=true;SET.marge=0;SET.wmpos="bas";SET.wmop=35;SET.cols=2;SET.datefmt="num";SET.invPre="";SET.invNext=1;SET.autosave=true;SET.pin="";SET.vmode="ad";SET.vfmt="v";SET.vdur=4;SET.vfx="zoom";SET.vend=true;}
 var UIIMG={st:0,q:[]};function uiImg(cb){if(window.UI_IMG){cb();return;}UIIMG.q.push(cb);if(UIIMG.st)return;UIIMG.st=1;var sc=document.createElement("script");sc.src="ui-img.js?v="+(window.VER||0);sc.onload=function(){var q=UIIMG.q;UIIMG.q=[];q.forEach(function(f){try{f();}catch(e){}});};sc.onerror=function(){UIIMG.st=0;UIIMG.q=[];};document.head.appendChild(sc);}
-var VER=609;function verTxt(){return Math.floor(VER/100)+"."+(VER-380)+".0";}window.addEventListener('online',function(){document.body.classList.remove('off');});window.addEventListener('offline',function(){document.body.classList.add('off');});if(!navigator.onLine)document.addEventListener('DOMContentLoaded',function(){document.body.classList.add('off');});var BACK=null;var CP=0,XP="img";
+var VER=610;function verTxt(){return Math.floor(VER/100)+"."+(VER-380)+".0";}window.addEventListener('online',function(){document.body.classList.remove('off');});window.addEventListener('offline',function(){document.body.classList.add('off');});if(!navigator.onLine)document.addEventListener('DOMContentLoaded',function(){document.body.classList.add('off');});var BACK=null;var CP=0,XP="img";
 function saveSet(){lsSet("ac_set",SET);}
 /* Retour au style simple : les brouillons enregistrés en ambiance « Stylé » repassent une fois en « Sobre » */
 (function(){try{if(SET.fxMig!==29){Object.keys(localStorage).filter(function(k){return k.indexOf("ac_d_")===0;}).forEach(function(k){var o=JSON.parse(localStorage.getItem(k));if(o&&o._st&&(o._st.fx===1||o._st.fx===0)){o._st.fx=3;localStorage.setItem(k,JSON.stringify(o));}});SET.fxMig=29;saveSet();}}catch(e){}})();
@@ -11797,7 +11797,7 @@ function segSolid(raw){
 }
 
 /* ============ Photos d'identité (v114) ============ */
-var IDP={src:null,cut:null,cutOn:false,fmt:"35x45",cw:35,ch:45,bg:"#ffffff",zoom:1,ox:0,oy:0,br:0,ct:0,sat:0,sh:0,sp:30,head:null,busy:false,paper:"A4",copies:4,marks:true,pad:0,dpi:300,face:null,name:"photos-identite"};
+var IDP={src:null,cut:null,cutOn:false,fmt:"35x45",cw:35,ch:45,bg:"#ffffff",zoom:1,ox:0,oy:0,br:0,ct:0,sat:0,sh:0,sp:0,head:null,busy:false,paper:"A4",copies:4,marks:true,pad:0,dpi:300,face:null,name:"photos-identite"};
 var IDFM={
 "20x25":[20,25,"20×25 mm · petite photo (cartes, badges)",null,null,""],
 "25x30":[25,30,"25×30 mm · carte, badge",null,null,""],
@@ -12051,7 +12051,7 @@ function idpSuitBind(sgm,$){var su=$("ip_su");if(!su)return;su.addEventListener(
   var sx=$("ip_sx");if(sx)sx.onclick=function(){IDP.sref=null;idpBody();};
   var sgo=$("ip_sgo");if(sgo)sgo.onclick=function(){var live=false;try{live=!!IA.live("costume");}catch(e){}if(live)idpSuitRun();else if(IDP.sref)idpSuitSwap();};
   var so=$("ip_soff");if(so)so.onclick=function(){IDP.suitOn=false;idpBody();toast(TT("Costume retiré"));};}
-function idpFit(){var g=idpGeom(),sd=idpStd(),t=sd.a+0.1*(sd.b-sd.a);IDP.zoom=Math.max(0.7,Math.min(1.6,t/(0.72*g.h)));IDP.ox=0;IDP.oy=0;}
+function idpFit(){var g=idpGeom(),sd=idpStd(),t=sd.a+0.02*(sd.b-sd.a);IDP.zoom=Math.max(0.7,Math.min(1.6,t/(0.72*g.h)));IDP.ox=0;IDP.oy=0;}
 /* luminosité moyenne du visage (sur la photo d'origine) */
 function idpFaceLum(){var im=IDP.src,hp=idpHeadPx(im);if(!im||!hp)return null;
   var bw=Math.max(8,Math.round(hp.h*0.5)),x0=Math.max(0,Math.round(hp.cx-bw/2)),y0=Math.max(0,Math.round(hp.top+hp.h*0.2)),bh=Math.max(8,Math.round(hp.h*0.45));
@@ -12110,7 +12110,7 @@ function idpDraw(w,h,guides){
   var c=mk(w,h),x=c.getContext("2d"),img=(IDP.cutOn&&IDP.cut)?IDP.cut:IDP.src;
   x.fillStyle=IDP.bg;x.fillRect(0,0,w,h);if(!img)return c;
   var hp=idpHeadPx(img),cover=Math.max(w/img.width,h/img.height),s,x0,y0;
-  if(hp){var sdn=idpStd(),gm=idpGeom(),sMax=(sdn.b-0.3)/gm.h*h/hp.h;s=Math.max(0.72*h/hp.h*IDP.zoom,(IDP.cutOn&&IDP.cut)?Math.min(cover,sMax):cover);x0=w*(0.5+IDP.ox)-hp.cx*s;y0=h*(0.09+IDP.oy)-hp.top*s;}
+  if(hp){var sdn=idpStd(),gm=idpGeom(),sMax=(sdn.b-0.3)/gm.h*h/hp.h;s=Math.max(0.72*h/hp.h*IDP.zoom,(IDP.cutOn&&IDP.cut)?Math.min(cover,sMax):cover);x0=w*(0.5+IDP.ox)-hp.cx*s;y0=h*(0.065+IDP.oy)-hp.top*s;}
   else{s=Math.max(cover*IDP.zoom,cover);x0=w*(0.5+IDP.ox)-img.width*s/2;y0=h*(0.5+IDP.oy)-img.height*s/2;}
   /* le menton doit toujours rester dans la photo : si le visage est trop agrandi, on réduit */
   try{if(hp&&IDP.fb&&IDP.headFace){var chY=IDP.fb.chin*img.height,tpY=hp.top,lim=0.94*h;
@@ -12128,7 +12128,7 @@ function idpDraw(w,h,guides){
   if(IDP.suitOn&&IDP.suit&&IDP.suitKey===idpSuitKey())x.drawImage(IDP.suit,0,0,w,h);
   if(guides){x.strokeStyle="rgba(34,211,238,.95)";x.lineWidth=Math.max(2,w/90);x.setLineDash([w/20,w/30]);
     x.beginPath();x.ellipse(w/2,h*0.45,Math.min(w*0.45,h*0.28),h*0.36,0,0,7);x.stroke();
-    var sd=idpStd(),g2=idpGeom(),yc=h*0.09,y1=yc+sd.a/g2.h*h,y2=yc+sd.b/g2.h*h;
+    var sd=idpStd(),g2=idpGeom(),yc=h*0.065,y1=yc+sd.a/g2.h*h,y2=yc+sd.b/g2.h*h;
     x.beginPath();x.moveTo(w*0.06,yc);x.lineTo(w*0.94,yc);x.stroke();
     x.strokeStyle="rgba(250,204,21,.95)";x.beginPath();x.moveTo(w*0.06,Math.min(h-2,y1));x.lineTo(w*0.94,Math.min(h-2,y1));x.moveTo(w*0.06,Math.min(h-2,y2));x.lineTo(w*0.94,Math.min(h-2,y2));x.stroke();x.setLineDash([]);}
   return c;
@@ -12358,7 +12358,35 @@ function idpFixAlpha2(c,src){
 /* chaîne finale du détourage : copie, correction du bord, oreilles, puis nettoyage du contour */
 /* v444 : couleurs d'origine remises sur les pixels bien opaques (le nettoyage du contour remplaçait aussi l'intérieur des oreilles par des moyennes : oreilles collées à la tête, petits cercles). */
 function idpRestoreRGB(c,ref){try{var W=c.width,H=c.height;if(!ref||ref.width!==W||ref.height!==H)return c;var g=c.getContext("2d"),a=g.getImageData(0,0,W,H),r=ref.getContext("2d").getImageData(0,0,W,H).data,d=a.data,i,N=W*H;for(i=0;i<N;i++){if(d[i*4+3]>=240&&r[i*4+3]>=200){d[i*4]=r[i*4];d[i*4+1]=r[i*4+1];d[i*4+2]=r[i*4+2];}}g.putImageData(a,0,0);return c;}catch(e){return c;}}
-function idpPost(r,hk){var base=r._raw||r;var c=mk(base.width,base.height);c.getContext("2d").drawImage(base,0,0);c=idpFixAlpha2(c,IDP.src)||c;c=idpEarFix(c,IDP.src)||c;c=cutClean(c,hk,undefined,undefined,true);c=idpRestoreRGB(c,base);return idpFinish(c,IDP.rd)||c;}
+function idpAlphaCopy(c){try{var W=c.width,H=c.height,d=c.getContext("2d").getImageData(0,0,W,H).data,a=new Uint8Array(W*H),i;for(i=0;i<W*H;i++)a[i]=d[i*4+3];return a;}catch(e){return null;}}
+/* v610 : oreilles fidèles à la photo d'origine. Dans la bande des oreilles, le contour suit les vraies couleurs de la photo (fond uni) au lieu du contour arrondi du modèle. */
+function idpEarTrue(c,A0,src){try{
+  if(!A0||!src)return c;var W=c.width,H=c.height,N=W*H,hd=idpHeadFromAlpha(c);if(!hd)return c;
+  var hp=Math.min(hd.hw*W,(1-hd.top)*H),cxp=hd.cx*W,tp=hd.top*H;if(hp<40)return c;
+  var g=c.getContext("2d"),im=g.getImageData(0,0,W,H),d=im.data,sc=mk(W,H),sx=sc.getContext("2d");sx.imageSmoothingQuality="high";sx.drawImage(src,0,0,W,H);var sd=sx.getImageData(0,0,W,H).data,i,x,y;
+  /* couleur du fond : bords gauche, droit et haut de la photo d'origine */
+  var bs=[],stp=Math.max(2,Math.round(Math.min(W,H)/60)),bw=Math.max(3,Math.round(W*0.04)),bh2=Math.max(3,Math.round(H*0.04));
+  for(y=0;y<Math.round(H*0.6);y+=stp){for(x=0;x<bw;x+=stp){if(A0[y*W+x]<10)bs.push((y*W+x)*4);}for(x=W-bw;x<W;x+=stp){if(A0[y*W+x]<10)bs.push((y*W+x)*4);}}
+  for(y=0;y<bh2;y+=stp)for(x=bw;x<W-bw;x+=stp){if(A0[y*W+x]<10)bs.push((y*W+x)*4);}
+  if(bs.length<30)return c;
+  var mr=0,mg=0,mb=0;for(i=0;i<bs.length;i++){mr+=sd[bs[i]];mg+=sd[bs[i]+1];mb+=sd[bs[i]+2];}mr/=bs.length;mg/=bs.length;mb/=bs.length;
+  var vr=0;for(i=0;i<bs.length;i++){var dr=sd[bs[i]]-mr,dg=sd[bs[i]+1]-mg,db=sd[bs[i]+2]-mb;vr+=dr*dr+dg*dg+db*db;}
+  if(Math.sqrt(vr/bs.length)>22)return c;/* fond pas uni : on ne touche à rien */
+  /* zone possible : autour du contour du modèle (dilatation) */
+  var rr=Math.max(3,Math.round(hp*0.06)),Dl=new Uint8Array(N),T=new Uint8Array(N);
+  for(i=0;i<N;i++)Dl[i]=A0[i]>40?1:0;
+  for(var pass=0;pass<2;pass++){var r1=Math.round(rr/2);
+    for(y=0;y<H;y++)for(x=0;x<W;x++){i=y*W+x;var v=0;for(var k=-r1;k<=r1&&!v;k++){var xx=x+k;if(xx>=0&&xx<W&&Dl[y*W+xx])v=1;}T[i]=v;}
+    for(y=0;y<H;y++)for(x=0;x<W;x++){i=y*W+x;var v2=0;for(var k2=-r1;k2<=r1&&!v2;k2++){var yy=y+k2;if(yy>=0&&yy<H&&T[yy*W+x])v2=1;}Dl[i]=v2;}}
+  var y0=Math.round(tp+0.28*hp),y1=Math.round(tp+0.78*hp),xa=cxp-0.66*hp,xb=cxp+0.66*hp,xi0=cxp-0.40*hp,xi1=cxp+0.40*hp;
+  for(y=Math.max(0,y0);y<Math.min(H,y1);y++){var wy=Math.min(1,(y-y0)/(0.06*hp),(y1-y)/(0.06*hp));if(wy<0)wy=0;
+    for(x=Math.max(0,Math.round(xa));x<Math.min(W,Math.round(xb));x++){if(x>xi0&&x<xi1)continue;i=y*W+x;if(!Dl[i])continue;
+      var q=i*4,dr2=sd[q]-mr,dg2=sd[q+1]-mg,db2=sd[q+2]-mb,dist=Math.sqrt(dr2*dr2+dg2*dg2+db2*db2),t=(dist-16)/26;t=t<0?0:t>1?1:t;t=t*t*(3-2*t);
+      var ov=d[q+3],nv=Math.round(ov+(t*255-ov)*wy);
+      /* on ne retire jamais un pixel que le modèle jugeait sûr et loin du bord, on affine seulement */
+      d[q+3]=nv;}}
+  g.putImageData(im,0,0);return c;}catch(e){return c;}}
+function idpPost(r,hk){var base=r._raw||r;var c=mk(base.width,base.height);c.getContext("2d").drawImage(base,0,0);c=idpFixAlpha2(c,IDP.src)||c;c=idpEarFix(c,IDP.src)||c;var _a0=idpAlphaCopy(c);c=cutClean(c,hk,undefined,undefined,true);c=idpEarTrue(c,_a0,IDP.src);c=idpRestoreRGB(c,base);return idpFinish(c,IDP.rd)||c;}
 /* v263 : finition de la photo d'identité. Épaules arrondies (plus de coupes droites ni de restes du fond), trous comblés,
    contour lissé (oreilles), couleur du bord reprise à l'intérieur (plus de liseré bleu ou rouge). Sans effet si la forme n'est pas reconnue. */
 function idpFinish(c,rd){
@@ -13922,7 +13950,7 @@ var IA=(function(){
   function ad(cb){if(!adOn()){if(window.YIRI_APK_ADS){try{toastL("Pub : "+(!window.YIRI_AD_UNIT?"identifiant absent":(!adPlug()?"module absent":"inactive")),15000);}catch(e){}}cb(true);return;}var A=adPlug(),done=false;function fin(v){if(done)return;done=true;cb(v);}
     setTimeout(function(){if(!done&&window.YIRI_APK_ADS){try{toastL("Pub : délai dépassé",15000);}catch(e){}}fin(true);},20000);
     try{var ini=window.YIRI_AD_INI||(window.YIRI_AD_INI=Promise.resolve(A.initialize?A.initialize({}):0).catch(function(){}));
-      ini.then(function(){return A.prepareRewardVideoAd({adId:window.YIRI_AD_UNIT});}).then(function(){return A.showRewardVideoAd();}).then(function(){fin(true);}).catch(function(x){try{var ds="";try{ds=(x&&x.message)||(typeof x==="string"?x:JSON.stringify(x))||"";if(x&&x.code!=null)ds+=" [code "+x.code+"]";}catch(z){ds=String(x);}window.YIRI_AD_ERR=ds;console.log("pub: "+ds);if(window.YIRI_APK_ADS)toastL("Pub indisponible :\n"+(ds||"aucun détail").replace(/[^\w .:,()\[\]\-]/g,"").slice(0,160),20000);}catch(y){}fin(true);});}catch(e){fin(true);}}
+      ini.then(function(){return A.prepareRewardVideoAd({adId:window.YIRI_AD_UNIT});}).then(function(){return A.showRewardVideoAd();}).then(function(){fin(true);}).catch(function(x){try{var ds="";try{ds=(x&&x.message)||(typeof x==="string"?x:JSON.stringify(x))||"";if(x&&x.code!=null)ds+=" [code "+x.code+"]";}catch(z){ds=String(x);}window.YIRI_AD_ERR=ds;console.log("pub: "+ds);if(window.YIRI_APK_ADS)toastL(TT("Publicité momentanément indisponible. Ton export continue."),5000);}catch(y){}fin(true);});}catch(e){fin(true);}}
   function live(k){return !!(d&&d.v&&d.v.actif===true&&Date.now()-(d.t||0)<7*86400000)&&(!k||price(k)>0||free(k)||(/_essai$/.test(k)&&d.v.prix&&d.v.prix[k]===0));}
   var IMG_PAUSE=["logo","fond","retouche","costume","app_costume","studio_ia"];/* pause : images IA, facturation non activée. Vider cette liste pour réactiver. */
   function prem(k){try{return !!(d&&d.v&&d.v.prix&&d.v.prix[k]>0&&IMG_PAUSE.indexOf(k)<0);}catch(e){return false;}} /* service premium = service payant (prix > 0) : jamais de publicité */

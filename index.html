@@ -1134,7 +1134,7 @@ function brandVal(b){
 var SET_DEF={pays:"",fxMig:0,sonOuv:"0",theme:"auto",ts:100,q:93,wm:false,wmt:"Créé avec YiriDesign",devise:"FCFA",mention:"",ind:"226",tpl:0,fmt:"A4",fit:"contain",vmode:"ad",vfmt:"v",vdur:4,vfx:"zoom",vend:true,vfps:30,vres:720,vtr:0.55,vvol:90,vbr:"auto",vwake:true,marge:0,wmpos:"bas",wmop:35,cols:2,hide:[],datefmt:"num",invPre:"",invNext:1,autosave:true,pin:"",perf:"auto"};var SET=(function(){var o={},sv=lsGet("ac_set",{}),k;for(k in SET_DEF)o[k]=SET_DEF[k];if(sv&&typeof sv==="object")for(k in sv)o[k]=sv[k];return o;})();
 SET.hide=SET.hide||[];if(SET.vfps==null){SET.vfps=30;SET.vres=720;SET.vtr=0.55;SET.vvol=90;SET.vbr="auto";SET.vwake=true;SET.marge=0;SET.wmpos="bas";SET.wmop=35;SET.cols=2;SET.datefmt="num";SET.invPre="";SET.invNext=1;SET.autosave=true;SET.pin="";SET.vmode="ad";SET.vfmt="v";SET.vdur=4;SET.vfx="zoom";SET.vend=true;}
 var UIIMG={st:0,q:[]};function uiImg(cb){if(window.UI_IMG){cb();return;}UIIMG.q.push(cb);if(UIIMG.st)return;UIIMG.st=1;var sc=document.createElement("script");sc.src="ui-img.js?v="+(window.VER||0);sc.onload=function(){var q=UIIMG.q;UIIMG.q=[];q.forEach(function(f){try{f();}catch(e){}});};sc.onerror=function(){UIIMG.st=0;UIIMG.q=[];};document.head.appendChild(sc);}
-var VER=611;function verTxt(){return Math.floor(VER/100)+"."+(VER-380)+".0";}window.addEventListener('online',function(){document.body.classList.remove('off');});window.addEventListener('offline',function(){document.body.classList.add('off');});if(!navigator.onLine)document.addEventListener('DOMContentLoaded',function(){document.body.classList.add('off');});var BACK=null;var CP=0,XP="img";
+var VER=612;function verTxt(){return Math.floor(VER/100)+"."+(VER-380)+".0";}window.addEventListener('online',function(){document.body.classList.remove('off');});window.addEventListener('offline',function(){document.body.classList.add('off');});if(!navigator.onLine)document.addEventListener('DOMContentLoaded',function(){document.body.classList.add('off');});var BACK=null;var CP=0,XP="img";
 function saveSet(){lsSet("ac_set",SET);}
 /* Retour au style simple : les brouillons enregistrés en ambiance « Stylé » repassent une fois en « Sobre » */
 (function(){try{if(SET.fxMig!==29){Object.keys(localStorage).filter(function(k){return k.indexOf("ac_d_")===0;}).forEach(function(k){var o=JSON.parse(localStorage.getItem(k));if(o&&o._st&&(o._st.fx===1||o._st.fx===0)){o._st.fx=3;localStorage.setItem(k,JSON.stringify(o));}});SET.fxMig=29;saveSet();}}catch(e){}})();
@@ -4069,12 +4069,21 @@ var CATS=[["pub","📣","Publicité","Fiche publicitaire, affiches, statuts, fly
 function catIds(c){var used={};CATS.forEach(function(k){k[4].forEach(function(i){used[i]=1;});});var ids=c[4].filter(function(id){return SV[id]&&(SET.hide||[]).indexOf(id)<0&&!svOff(id);});if(c[0]==="vid")return ids;return ids;}
 /* v395 : APK — numéro de fabrication écrit automatiquement dans l'APK ; avertit quand une version plus récente est sur le site */
 var APKV=0;
+function apkInstall(b){var URL_="https://detourage.yiridesign.com/telecharger",AU=null;
+ try{AU=window.Capacitor&&window.Capacitor.Plugins&&window.Capacitor.Plugins.ApkUpdate;}catch(e){}
+ var old=function(){window.open(URL_,"_blank");};
+ if(!AU){old();return;}
+ var box=b.querySelector("div"),btn=document.getElementById("apk_dl"),say=function(t,sub){box.firstElementChild.innerHTML="<b>🔄 "+esc(t)+"</b>"+(sub?"<br>"+esc(sub):"");};
+ var go=function(){btn.disabled=true;btn.style.opacity=".5";say(TT("Téléchargement…")+" 0 %",TT("Garde l'application ouverte."));
+  try{AU.addListener("progress",function(o){say(TT("Téléchargement…")+" "+(o.pct||0)+" %",TT("Garde l'application ouverte."));});AU.addListener("fail",function(){btn.disabled=false;btn.style.opacity="1";say(TT("Installation interrompue"),TT("Appuie sur Télécharger pour réessayer."));});}catch(e){}
+  AU.start({url:URL_}).then(function(){say(TT("Presque fini !"),TT("Appuie sur « Installer » quand le téléphone te le propose."));}).catch(function(){btn.disabled=false;btn.style.opacity="1";old();});};
+ AU.canInstall().then(function(r){if(r&&r.ok===false){say(TT("Une autorisation est nécessaire (une seule fois)"),TT("Active « Autoriser depuis cette source », puis reviens ici et appuie sur Télécharger."));try{AU.openSettings();}catch(e){}}else go();}).catch(function(){old();});}
 function apkCheck(){try{if(!(window.NAT&&NAT.is())||!APKV||!navigator.onLine)return;}catch(e){return;}
  fetch(APP_LINK+"apk-info.json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.json():null;}).then(function(j){if(!j||!(+j.v>APKV)||document.getElementById("apk_new"))return;
   try{if(sessionStorage.getItem("apk_skip")===String(j.v))return;}catch(e){}
   var b=document.createElement("div");b.id="apk_new";b.style.cssText="position:fixed;left:0;right:0;bottom:0;z-index:80;background:#1d4ed8;color:#fff;padding:10px 12px calc(10px + env(safe-area-inset-bottom,0px));box-shadow:0 -4px 16px rgba(0,0,0,.2)";
   b.innerHTML='<div style="display:flex;align-items:center;gap:10px;max-width:640px;margin:0 auto"><div style="flex:1;min-width:0;font-size:14px;line-height:1.3"><b>🔄 '+esc(TT("Nouvelle version disponible"))+'</b><br>'+esc(TT("Télécharge-la et installe-la : tes créations sont gardées."))+'</div><button id="apk_dl" style="flex:none;border:0;border-radius:10px;background:#fff;color:#1d4ed8;font-weight:800;font-size:15px;padding:10px 14px">'+esc(TT("Télécharger"))+'</button><button id="apk_x" aria-label="'+esc(TT("Fermer"))+'" style="flex:none;border:0;background:none;color:#fff;font-size:20px;padding:0 2px">✕</button></div>';
-  document.body.appendChild(b);setTimeout(function(){b.style.transition="opacity .2s";b.style.opacity="0";},300);setTimeout(function(){b.remove();},500);document.getElementById("apk_dl").onclick=function(){window.open("https://detourage.yiridesign.com/telecharger","_blank");};
+  document.body.appendChild(b);setTimeout(function(){b.style.transition="opacity .2s";b.style.opacity="0";},300);setTimeout(function(){b.remove();},500);document.getElementById("apk_dl").onclick=function(){apkInstall(b);};
   document.getElementById("apk_x").onclick=function(){try{sessionStorage.setItem("apk_skip",String(j.v));}catch(e){}b.remove();};}).catch(function(){});}
 setTimeout(apkCheck,6000);
 /* v393 : les erreurs techniques ne sont jamais montrées telles quelles */

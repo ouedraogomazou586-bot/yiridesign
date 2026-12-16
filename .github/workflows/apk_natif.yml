@@ -334,6 +334,29 @@ jobs:
           sed -i "s/versionCode 1$/versionCode ${{ github.run_number }}/; s/versionCode 1 /versionCode ${{ github.run_number }} /; s/versionName \"1.0\"/versionName \"$VNAME\"/" android/app/build.gradle
           grep -n "versionCode\|versionName\|applicationId" android/app/build.gradle
 
+      - name: "Ajouter la mise à jour automatique de l'APK (APK seulement, jamais dans la version Play)"
+        run: |
+          cd /tmp/natif/android
+          cp "$GITHUB_WORKSPACE/apk_update/ApkUpdatePlugin.java" app/src/main/java/bf/yiridesign/app/ApkUpdatePlugin.java
+          python3 - <<'PY'
+          p = "app/src/main/java/bf/yiridesign/app/MainActivity.java"
+          s = open(p, encoding="utf-8").read()
+          if "ApkUpdatePlugin" not in s:
+              if "registerPlugin(DocScannerPlugin.class);" in s:
+                  s = s.replace("registerPlugin(DocScannerPlugin.class);", "registerPlugin(DocScannerPlugin.class);\n    registerPlugin(ApkUpdatePlugin.class);", 1)
+              else:
+                  s = s.replace("super.onCreate(savedInstanceState);", "registerPlugin(ApkUpdatePlugin.class);\n    super.onCreate(savedInstanceState);", 1)
+              open(p, "w", encoding="utf-8").write(s)
+          t = open("app/src/main/AndroidManifest.xml", encoding="utf-8").read()
+          ligne = '<uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />'
+          if ligne not in t:
+              t = t.replace("<application", ligne + "\n    <application", 1)
+              open("app/src/main/AndroidManifest.xml", "w", encoding="utf-8").write(t)
+          print("mise à jour automatique ajoutée")
+          PY
+          grep -n "ApkUpdatePlugin" app/src/main/java/bf/yiridesign/app/MainActivity.java
+          grep -n "REQUEST_INSTALL_PACKAGES" app/src/main/AndroidManifest.xml
+
       - name: "Rendre l'APK non débogable (données illisibles par le débogage USB)"
         working-directory: /tmp/natif/android
         run: |
@@ -367,6 +390,7 @@ jobs:
           cp /tmp/build.gradle.bak app/build.gradle
           cat /tmp/nodebug.gradle >> app/build.gradle
           rm -f app/src/main/java/bf/yiridesign/app/DocScannerPlugin.java
+          rm -f app/src/main/java/bf/yiridesign/app/ApkUpdatePlugin.java
           sed -i "s/versionCode 1$/versionCode ${{ github.run_number }}/; s/versionCode 1 /versionCode ${{ github.run_number }} /; s/versionName \"1.0\"/versionName \"$(cat /tmp/vname)\"/" app/build.gradle
           echo sans > /tmp/variante
           ./gradlew assembleDebug --no-daemon --stacktrace

@@ -1134,7 +1134,7 @@ function brandVal(b){
 var SET_DEF={pays:"",fxMig:0,sonOuv:"0",theme:"auto",ts:100,q:93,wm:false,wmt:"Créé avec YiriDesign",devise:"FCFA",mention:"",ind:"226",tpl:0,fmt:"A4",fit:"contain",vmode:"ad",vfmt:"v",vdur:4,vfx:"zoom",vend:true,vfps:30,vres:720,vtr:0.55,vvol:90,vbr:"auto",vwake:true,marge:0,wmpos:"bas",wmop:35,cols:2,hide:[],datefmt:"num",invPre:"",invNext:1,autosave:true,pin:"",perf:"auto"};var SET=(function(){var o={},sv=lsGet("ac_set",{}),k;for(k in SET_DEF)o[k]=SET_DEF[k];if(sv&&typeof sv==="object")for(k in sv)o[k]=sv[k];return o;})();
 SET.hide=SET.hide||[];if(SET.vfps==null){SET.vfps=30;SET.vres=720;SET.vtr=0.55;SET.vvol=90;SET.vbr="auto";SET.vwake=true;SET.marge=0;SET.wmpos="bas";SET.wmop=35;SET.cols=2;SET.datefmt="num";SET.invPre="";SET.invNext=1;SET.autosave=true;SET.pin="";SET.vmode="ad";SET.vfmt="v";SET.vdur=4;SET.vfx="zoom";SET.vend=true;}
 var UIIMG={st:0,q:[]};function uiImg(cb){if(window.UI_IMG){cb();return;}UIIMG.q.push(cb);if(UIIMG.st)return;UIIMG.st=1;var sc=document.createElement("script");sc.src="ui-img.js?v="+(window.VER||0);sc.onload=function(){var q=UIIMG.q;UIIMG.q=[];q.forEach(function(f){try{f();}catch(e){}});};sc.onerror=function(){UIIMG.st=0;UIIMG.q=[];};document.head.appendChild(sc);}
-var VER=615;function verTxt(){return Math.floor(VER/100)+"."+(VER-380)+".0";}window.addEventListener('online',function(){document.body.classList.remove('off');});window.addEventListener('offline',function(){document.body.classList.add('off');});if(!navigator.onLine)document.addEventListener('DOMContentLoaded',function(){document.body.classList.add('off');});var BACK=null;var CP=0,XP="img";
+var VER=616;function verTxt(){return Math.floor(VER/100)+"."+(VER-380)+".0";}window.addEventListener('online',function(){document.body.classList.remove('off');});window.addEventListener('offline',function(){document.body.classList.add('off');});if(!navigator.onLine)document.addEventListener('DOMContentLoaded',function(){document.body.classList.add('off');});var BACK=null;var CP=0,XP="img";
 function saveSet(){lsSet("ac_set",SET);}
 /* Retour au style simple : les brouillons enregistrés en ambiance « Stylé » repassent une fois en « Sobre » */
 (function(){try{if(SET.fxMig!==29){Object.keys(localStorage).filter(function(k){return k.indexOf("ac_d_")===0;}).forEach(function(k){var o=JSON.parse(localStorage.getItem(k));if(o&&o._st&&(o._st.fx===1||o._st.fx===0)){o._st.fx=3;localStorage.setItem(k,JSON.stringify(o));}});SET.fxMig=29;saveSet();}}catch(e){}})();
@@ -8410,7 +8410,7 @@ function scnAddFiles(files,after){
     scnLoad(arr[i++],function(c){if(!c){nx();return;}scnDetAny(c,function(d0){var q=scnAutoFit(c,d0);var go=function(cbk){scnBlob(c,0.92,function(b){scnFree(c);var p=scnMk({src:b,q:q,chk:!(d0&&d0.ok&&d0.conf>=0.6)});scnThumb(p,function(){SCN.pages.push(p);fresh.push(p);cbk();});});},fin=function(){setTimeout(nx,0);};if(fxN++<1){var pend=2,jn=function(){if(--pend===0)fin();};scnScanFx(c,q,jn);go(jn);}else go(fin);});});})();
 }
 function scnQuickName(){var o=SCN.o;return (o.name||"document").normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9\-_ ]+/gi,"_").trim()||"document";}
-/* v583 : publicité récompensée AdMob avant l'export du scanner standard (APK avec pub seulement, au plus une fois toutes les 90 s) */
+/* v583 : publicité récompensée avant l'export du scanner standard (APK avec pub seulement, au plus une fois toutes les 90 s) */
 var SCNADT=0;
 /* v591 : une publicité récompensée avant chaque téléchargement, pour tous les services gratuits (jamais les services premium), au plus une toutes les 90 s */
 var EXPADT=0,EXPADQ=null;function expAd(cb,sv){try{var sv2=sv||(CUR&&CUR.id);if(EXPADQ){EXPADQ.push(cb);return;}if(window.IA&&IA.adOn&&IA.adOn()&&Date.now()-EXPADT>90000&&!(IA.prem&&sv2&&IA.prem("app_"+sv2))){EXPADQ=[cb];IA.ad(function(){EXPADT=Date.now();var q=EXPADQ||[];EXPADQ=null;q.forEach(function(f){try{f();}catch(e){}});});return;}}catch(e){EXPADQ=null;}cb();}
@@ -10867,7 +10867,7 @@ var SGMET={
  tv:{n:"Télévision / électronique",i:"📺",c:["#1e1b4b","#6d28d9","#f1eaff","#fde047","#e11d48"],ic:["tv","chip","tool","tv"],job:"RÉPARATION TÉLÉVISION ET ÉLECTRONIQUE",jobA:"TÉLÉVISION ET ÉLECTRONIQUE",
   lst:["Lecture des schémas","Soudure et dessoudage","Réparation de téléviseurs","Alimentations et cartes","Mesures au multimètre"],lstA:["Téléviseurs LED, LCD, plasma","Décodeurs et antennes","Radios et sono","Alimentations et cartes","Dépannage à domicile"]},
  couture:{n:"Couture / mode",i:"🧵",c:["#4a0d3a","#be185d","#ffeaf4","#fcd34d","#0f766e"],ic:["scissors","spool","shirt","scissors"],job:"COUTURE ET MODE",jobA:"COUTURE ET MODE",
-  lst:["Prise des mesures","Coupe et patronage","Couture à la machine","Modèles pagne et Faso Dan Fani","Finitions et broderie"],lstA:["Tenues sur mesure","Pagne et Faso Dan Fani","Uniformes et tenues de cérémonie","Retouches et réparations","Broderie et finitions"]},
+  lst:["Prise des mesures","Coupe et patronage","Couture à la machine","Modèles pagne et Faso Dan Fani","Finitions et broderie"],lstA:["Tenues sur mesure","Pagne et Faso Dan Fani","Uniformes et tenues de cérémonie","Retouches et réparations","Broderie et finitions"],at:{s:"Tenues sur mesure et retouches",a1:"Travail soigné",a2:"Tissus de qualité",a3:"Prix honnêtes",b1:"Mesures gratuites",b2:"Délais respectés",sl:"Élégance…\nSoin…\nStyle…"}},
  meca:{n:"Mécanique",i:"🔧",c:["#111827","#ea580c","#fff1e6","#facc15","#dc2626"],ic:["car","wrench","gear","wrench"],job:"MÉCANIQUE AUTOMOBILE",jobA:"MÉCANIQUE AUTOMOBILE",
   lst:["Diagnostic moteur","Vidange et freinage","Suspension et direction","Électricité auto","Entretien et réparation"],lstA:["Vidange et entretien","Freins et suspension","Diagnostic électronique","Pneus et géométrie","Dépannage rapide"]},
  info:{n:"Informatique / bureautique",i:"🖥️",c:["#0b1f3a","#2563eb","#e8f0ff","#22d3ee","#f97316"],ic:["laptop","chip","gear","laptop"],job:"FORMATION EN INFORMATIQUE ET BUREAUTIQUE",jobA:"SERVICES INFORMATIQUES",
@@ -10881,16 +10881,25 @@ var SGMET={
  menuis:{n:"Menuiserie",i:"🪚",c:["#3f2a14","#92400e","#fbf0e1","#fcd34d","#15803d"],ic:["hammer","tool","gear","hammer"],job:"MENUISERIE ET ÉBÉNISTERIE",jobA:"MENUISERIE ET ÉBÉNISTERIE",
   lst:["Choix et coupe du bois","Assemblage","Portes et fenêtres","Meubles sur mesure","Vernis et finitions"],lstA:["Portes et fenêtres","Lits, armoires, tables","Meubles sur mesure","Réparations","Devis gratuit"]},
  coiff:{n:"Coiffure / beauté",i:"💇",c:["#3b0764","#a21caf","#fdf0ff","#fde047","#0f766e"],ic:["scissors","star","scissors","star"],job:"COIFFURE ET BEAUTÉ",jobA:"SALON DE COIFFURE",
-  lst:["Coupe et brushing","Tresses et tissages","Soins du cheveu","Maquillage","Hygiène et accueil"],lstA:["Tresses et tissages","Coupe homme et femme","Soins et défrisage","Maquillage","Mariages et fêtes"]},
+  lst:["Coupe et brushing","Tresses et tissages","Soins du cheveu","Maquillage","Hygiène et accueil"],lstA:["Tresses et tissages","Coupe homme et femme","Soins et défrisage","Maquillage","Mariages et fêtes"],at:{k:"SALON DE COIFFURE",s:"Beauté et soins pour tous",a1:"Accueil soigné",a2:"Produits de qualité",a3:"Prix doux",b1:"Sur rendez-vous",b2:"Mariages et fêtes",sl:"Belle…\nSoignée…\nRadieuse…",ft:"Prenez rendez-vous,\nOn s'occupe du reste !"}},
  patis:{n:"Cuisine / pâtisserie",i:"🎂",c:["#7f1d1d","#db2777","#fff0f5","#fcd34d","#0f766e"],ic:["cake","star","cake","star"],job:"CUISINE ET PÂTISSERIE",jobA:"PÂTISSERIE ET TRAITEUR",
-  lst:["Gâteaux et pâtisserie","Cuisine locale","Boulangerie","Hygiène alimentaire","Vente et gestion"],lstA:["Gâteaux de fête","Mariages et baptêmes","Plats et traiteur","Pains et viennoiseries","Commandes à domicile"]},
+  lst:["Gâteaux et pâtisserie","Cuisine locale","Boulangerie","Hygiène alimentaire","Vente et gestion"],lstA:["Gâteaux de fête","Mariages et baptêmes","Plats et traiteur","Pains et viennoiseries","Commandes à domicile"],at:{k:"PÂTISSERIE ET TRAITEUR",s:"Gâteaux frais faits maison",a1:"Fait maison",a2:"Ingrédients frais",a3:"Prix honnêtes",b1:"Commande à l'avance",b2:"Livraison possible",sl:"Frais…\nGourmand…\nDélicieux…",ft:"Commandez dès aujourd'hui,\nOn s'occupe du reste !"}},
  froid:{n:"Froid / climatisation",i:"❄️",c:["#082f49","#0284c7","#e6f6ff","#fde047","#dc2626"],ic:["snow","gear","wrench","snow"],job:"FROID ET CLIMATISATION",jobA:"FROID ET CLIMATISATION",
   lst:["Principe du froid","Installation de climatiseurs","Recharge de gaz","Réfrigérateurs et congélateurs","Dépannage"],lstA:["Installation de climatiseurs","Entretien et recharge","Réfrigérateurs et congélateurs","Chambres froides","Dépannage rapide"]},
+ resto:{n:"Restaurant / maquis",i:"🍽️",c:["#3b0d0d","#b91c1c","#fff1ec","#fbbf24","#15803d"],ic:["fork","flame","cake","fork"],job:"FORMATION EN RESTAURATION",jobA:"RESTAURANT ET MAQUIS",
+  lst:["Accueil et service en salle","Cuisine locale et grillades","Hygiène et sécurité alimentaire","Gestion du restaurant","Relation avec les clients"],lstA:["Plats locaux du jour","Grillades et brochettes","Jus naturels et boissons","Livraison à domicile","Commandes pour fêtes"],
+  at:{k:"RESTAURANT",s:"Cuisine locale et grillades",lh:"Au menu :",b1:"Livraison à domicile",b2:"Plats du jour",a1:"Plats frais",a2:"Service rapide",a3:"Prix doux",sl:"Savoureux…\nFrais…\nGénéreux…",ft:"Venez goûter,\nOn s'occupe du reste !"}},
+ boutique:{n:"Boutique / commerce",i:"🛍️",c:["#0c3b2e","#059669","#e8fbf3","#f59e0b","#be123c"],ic:["bag","shirt","box","bag"],job:"FORMATION EN COMMERCE ET VENTE",jobA:"BOUTIQUE",
+  lst:["Accueil et conseil client","Présentation des articles","Gestion du stock","Caisse et comptabilité simple","Vente et fidélisation"],lstA:["Vêtements et chaussures","Sacs et accessoires","Cosmétiques et parfums","Articles pour la maison","Livraison possible"],
+  at:{k:"BOUTIQUE",s:"Mode, accessoires et plus",lh:"Nos articles :",b1:"Nouvelle collection",b2:"Prix promo",a1:"Articles de qualité",a2:"Prix accessibles",a3:"Accueil chaleureux",sl:"Mode…\nStyle…\nPrix doux…",ft:"Venez nous voir,\nOn vous accueille avec plaisir !"}},
+ divers:{n:"Divers / services",i:"🧰",c:["#1f2937","#475569","#eef2f7","#38bdf8","#f97316"],ic:["star","box","tool","star"],job:"FORMATION PROFESSIONNELLE",jobA:"NOS SERVICES",
+  lst:["Notions de base","Pratique encadrée","Outils et matériel","Réalisation de projets","Et bien plus…"],lstA:["Service principal","Service rapide","Service sur mesure","Devis gratuit","Et bien plus…"],
+  at:{k:"NOS SERVICES",s:"Des services sur mesure",lh:"Nos services :",b1:"Devis gratuit",b2:"Sur rendez-vous",a1:"Travail soigné",a2:"Délais respectés",a3:"Prix honnêtes",sl:"Sérieux…\nRapide…\nFiable…",ft:"Contactez-nous,\nOn s'occupe du reste !"}},
  autre:{n:"Autre métier",i:"🛠️",c:["#064e3b","#0f766e","#e6fbf5","#facc15","#dc2626"],ic:["star","gear","tool","star"],job:"VOTRE MÉTIER ICI",jobA:"VOTRE MÉTIER ICI",
   lst:["Notions de base","Pratique encadrée","Outils et matériel","Réalisation de projets","Et bien plus…"],lstA:["Premier service","Deuxième service","Troisième service","Quatrième service","Et bien plus…"]}};
-var SGMETK=["tel","pc","info","tv","couture","meca","soud","elec","bat","menuis","coiff","patis","froid","autre"];
+var SGMETK=["tel","pc","info","tv","couture","meca","soud","elec","bat","menuis","coiff","patis","froid","resto","boutique","divers","autre"];
 function sgMetDef(key,mode){var m=SGMET[key]||SGMET.tel;
- if(mode==="atel")return {k:"ATELIER PROFESSIONNEL",t:m.jobA,s:"Réparation rapide et garantie",rb:"Nous sommes",big:"Ouverts",lh:"Nos services :",lst:m.lstA.join("\n"),b1:"Devis gratuit",b2:"Garantie incluse",a1:"Travail rapide",a2:"Pièces de qualité",a3:"Prix honnêtes",sl:"Rapide…\nFiable…\nGaranti…",ft:"Confiez-nous votre travail,\nOn s'occupe du reste !"};
+ if(mode==="atel")return Object.assign({k:"ATELIER PROFESSIONNEL",t:m.jobA,s:"Réparation rapide et garantie",rb:"Nous sommes",big:"Ouverts",lh:"Nos services :",lst:m.lstA.join("\n"),b1:"Devis gratuit",b2:"Garantie incluse",a1:"Travail rapide",a2:"Pièces de qualité",a3:"Prix honnêtes",sl:"Rapide…\nFiable…\nGaranti…",ft:"Confiez-nous votre travail,\nOn s'occupe du reste !"},m.at||{});
  return {k:"CENTRE DE FORMATION EN",t:m.job,s:"Formation pratique et professionnelle",rb:"Les inscriptions sont",big:"Ouvertes",lh:"Au programme :",lst:m.lst.join("\n"),b1:"Une semaine de formation intense",b2:"+ 3 mois de suivi",a1:"Attestation à la fin",a2:"Matériels pratiques",a3:"Encadrement professionnel",sl:"Apprendre…\nRéussir…\nEntreprendre…",ft:"Investissez en vous,\nConstruisez votre avenir !"};}
 function sgMetFill(F,key,mode,prevKey,prevMode){var nw=sgMetDef(key,mode),pv=prevKey?sgMetDef(prevKey,prevMode):{};Object.keys(nw).forEach(function(k){if(!F[k]||F[k]===pv[k])F[k]=TT(nw[k]).replace(/\s*\n\s*/g,"\n");});F.met=key;F.mode=mode;}
 function sgMetTheme(d,v){var m=SGMET[d.met]||SGMET.tel,c=m.c.slice();if(v===1)c=[c[0],c[1],c[2],c[4],c[3]];else if(v===2)c=[c[1],c[0],c[2],c[3],c[4]];return {dk:c[0],md:c[1],lt:c[2],ac:c[3],hot:c[4],m:m};}
@@ -10914,6 +10923,9 @@ function sgMetIcon(x,kd,cx,cy,s,c1,c2,ac){x.save();x.translate(cx,cy);x.lineJoin
  else if(kd==="brick"){for(var br0=0;br0<3;br0++){for(var bc0=0;bc0<3;bc0++){x.fillStyle=sgLin(x,0,-s*0.3,0,s*0.3,[[0,ac],[1,c2]]);rr(-s*0.5+(br0%2?s*0.22:0)+bc0*s*0.44,-s*0.3+br0*s*0.21,s*0.4,s*0.18,s*0.02);x.fill();}}}
  else if(kd==="snow"){x.strokeStyle="#e0f2fe";x.lineWidth=s*0.06;for(i=0;i<3;i++){x.save();x.rotate(i*Math.PI/3);x.beginPath();x.moveTo(0,-s*0.46);x.lineTo(0,s*0.46);x.moveTo(-s*0.12,-s*0.32);x.lineTo(0,-s*0.2);x.lineTo(s*0.12,-s*0.32);x.moveTo(-s*0.12,s*0.32);x.lineTo(0,s*0.2);x.lineTo(s*0.12,s*0.32);x.stroke();x.restore();}}
  else if(kd==="cake"){x.fillStyle=sgLin(x,0,0,0,s*0.34,[[0,ac],[1,c2]]);rr(-s*0.36,0,s*0.72,s*0.36,s*0.05);x.fill();x.fillStyle="#fff";rr(-s*0.3,-s*0.2,s*0.6,s*0.22,s*0.05);x.fill();x.fillStyle="#f472b6";rr(-s*0.03,-s*0.38,s*0.06,s*0.18,s*0.02);x.fill();x.fillStyle="#fde047";x.beginPath();x.arc(0,-s*0.44,s*0.055,0,7);x.fill();}
+ else if(kd==="fork"){x.fillStyle=sgLin(x,0,-s*0.46,0,s*0.46,[[0,ac],[1,c2]]);x.beginPath();x.arc(0,0,s*0.46,0,7);x.fill();x.shadowColor="transparent";x.strokeStyle="#fff";x.fillStyle="#fff";x.lineWidth=s*0.04;[-0.27,-0.2,-0.13].forEach(function(px){x.beginPath();x.moveTo(px*s,-s*0.3);x.lineTo(px*s,-s*0.08);x.stroke();});x.beginPath();x.arc(-s*0.2,-s*0.08,s*0.07,0,Math.PI);x.stroke();x.lineWidth=s*0.05;x.beginPath();x.moveTo(-s*0.2,-s*0.01);x.lineTo(-s*0.2,s*0.32);x.stroke();x.beginPath();x.moveTo(s*0.13,s*0.32);x.lineTo(s*0.13,-s*0.3);x.quadraticCurveTo(s*0.32,-s*0.22,s*0.27,s*0.04);x.lineTo(s*0.2,s*0.04);x.lineTo(s*0.2,s*0.32);x.closePath();x.fill();}
+ else if(kd==="bag"){x.strokeStyle="#e5e7eb";x.lineWidth=s*0.05;x.beginPath();x.arc(0,-s*0.12,s*0.17,Math.PI,0);x.stroke();x.fillStyle=sgLin(x,0,-s*0.14,0,s*0.44,[[0,ac],[1,c2]]);rr(-s*0.32,-s*0.14,s*0.64,s*0.58,s*0.05);x.fill();x.shadowColor="transparent";x.fillStyle="rgba(255,255,255,.85)";x.beginPath();x.arc(0,s*0.14,s*0.09,0,7);x.fill();}
+ else if(kd==="box"){x.fillStyle=sgLin(x,0,-s*0.2,0,s*0.4,[[0,ac],[1,c2]]);rr(-s*0.38,-s*0.18,s*0.76,s*0.6,s*0.03);x.fill();x.fillStyle="rgba(0,0,0,.18)";rr(-s*0.38,-s*0.18,s*0.76,s*0.14,s*0.03);x.fill();x.shadowColor="transparent";x.fillStyle="rgba(255,255,255,.85)";x.fillRect(-s*0.06,-s*0.18,s*0.12,s*0.6);}
  else if(kd==="sun"){x.strokeStyle=ac;x.lineWidth=s*0.06;for(i=0;i<8;i++){x.beginPath();x.moveTo(Math.cos(i*Math.PI/4)*s*0.3,Math.sin(i*Math.PI/4)*s*0.3);x.lineTo(Math.cos(i*Math.PI/4)*s*0.46,Math.sin(i*Math.PI/4)*s*0.46);x.stroke();}x.fillStyle=sgLin(x,0,-s*0.2,0,s*0.2,[[0,"#fde047"],[1,ac]]);x.beginPath();x.arc(0,0,s*0.2,0,7);x.fill();}
  else{x.fillStyle=sgLin(x,0,-s*0.4,0,s*0.4,[[0,ac],[1,c2]]);x.beginPath();for(i=0;i<10;i++){var a2=-Math.PI/2+i*Math.PI/5,r2=(i%2?0.2:0.46)*s;x.lineTo(Math.cos(a2)*r2,Math.sin(a2)*r2);}x.closePath();x.fill();}
  x.restore();}
@@ -10932,7 +10944,9 @@ function sgMetFoot(x,W,H,u,z,d,TH,y,h){var cw=d.contact||"";x.fillStyle=TH.ac;x.
  if(ft.length)ft.forEach(function(l,i){sgT(x,l,fx+(fa==="center"?0:0),y+h*(ft.length>1?0.4+i*0.3:0.58),{f:"is",s:fs,c:TH.dk,a:fa,it:true,nc:1,mw:fw});});
  else if(d.lieu)sgT(x,"📍 "+d.lieu,fx,y+h*0.58,{f:"ouB",s:fs,c:TH.dk,a:fa,nc:1,mw:fw});
  if(cw){var pw=W*0.46,px=W-pw-24*u,ph=Math.min(h*0.74,150*z),py=y+(h-ph)/2;x.save();x.shadowColor="rgba(0,0,0,.35)";x.shadowBlur=14*u;x.fillStyle=sgLin(x,0,py,0,py+ph,[[0,TH.hot],[1,sgMix?sgMix(TH.hot,"#000000",0.25):TH.hot]]);sgPath(x,"rect",px,py,pw,ph,ph/2);x.fill();x.restore();x.strokeStyle="#fff";x.lineWidth=5*u;sgPath(x,"rect",px,py,pw,ph,ph/2);x.stroke();
-  sgMetUi(x,"call",px+ph*0.55,py+ph/2,ph*0.8);sgT(x,cw,px+ph*1.0+(pw-ph*1.0)/2-10*u,py+ph*0.68,{f:"bo",s:Math.min(66*z,ph*0.56),c:"#fff",a:"center",nc:1,mw:pw-ph*1.15});}}
+  sgMetUi(x,"call",px+ph*0.55,py+ph/2,ph*0.8);var cx0=px+ph*1.0+(pw-ph*1.0)/2-10*u,cmw=pw-ph*1.15,cps=cw.split(/\s*[\/,;]\s*|\s+et\s+/).filter(Boolean);
+  if(cw.length>15&&cps.length>1){var h1=Math.ceil(cps.length/2),c1=cps.slice(0,h1).join(" / "),c2=cps.slice(h1).join(" / "),cs2=Math.min(46*z,ph*0.3);x.save();while(cs2>8*u){x.font=sgFont("bo",cs2*SGK,false);if(Math.max(x.measureText(c1).width,x.measureText(c2).width)<=cmw)break;cs2*=0.94;}x.restore();sgT(x,c1,cx0,py+ph*0.44,{f:"bo",s:cs2,c:"#fff",a:"center",mw:cmw,min:cs2*0.9});sgT(x,c2,cx0,py+ph*0.8,{f:"bo",s:cs2,c:"#fff",a:"center",mw:cmw,min:cs2*0.9});}
+  else sgT(x,cw,cx0,py+ph*0.68,{f:"bo",s:Math.min(66*z,ph*0.56),c:"#fff",a:"center",mw:cmw,min:10*u});}}
 function sgMetBar(x,W,u,z,d,TH,y,h){x.fillStyle=sgLin(x,0,y,0,y+h,[[0,TH.md],[1,TH.dk]]);x.fillRect(0,y,W,h);x.fillStyle=TH.ac;x.fillRect(0,y,W,5*u);
  var A=[[d.a1,"medal"],[d.a2,"gear"],[d.a3,"people"]].filter(function(a){return a[0];}),n=Math.max(1,A.length),cw=W/n,is=Math.min(h*0.56,96*z);
  A.forEach(function(a,i){var X=i*cw;if(i){x.fillStyle="rgba(255,255,255,.35)";x.fillRect(X,y+h*0.2,3*u,h*0.6);}sgMetUi(x,a[1],X+cw*0.17,y+h/2+4*u,is,"#fff",TH.dk);sgWT(x,a[0],X+cw*0.6,y+h*0.2,{f:"ouB",s:Math.min(40*z,h*0.26),c:"#fff",a:"center",nc:1,mw:cw*0.58,maxL:2,lh:1.08,min:20*u});});}
@@ -10950,6 +10964,11 @@ function sgMetBg(x,W,H,kd,c,a){var u=W/1080,i,j,s=7;function r(){s=(s*9301+49297
  else if(kd==="vagues"){for(i=0;i<6;i++){x.fillStyle=sgA(c,a*0.8);x.beginPath();x.moveTo(0,H);for(j=0;j<=W;j+=10)x.lineTo(j,H*(0.35+i*0.11)+Math.sin(j*0.006+i*1.3)*H*0.03);x.lineTo(W,H);x.closePath();x.fill();}}
  x.restore();}
 function sgMetCover(x,im,W,H){var sc=Math.max(W/im.width,H/im.height),w=im.width*sc,h=im.height*sc;x.drawImage(im,(W-w)/2,(H-h)/2,w,h);}
+/* ligne de liste : si elle est trop longue, elle passe sur 2 lignes (taille lisible) au lieu de rétrécir */
+function sgMetRow(x,l,X,yc,rowH,fs,mw,col,mn){x.save();x.font=sgFont("ouB",fs*SGK,false);var w=x.measureText(l).width;x.restore();
+ if(w<=mw){sgT(x,l,X,yc+fs*0.34,{f:"ouB",s:fs,c:col,nc:1,mw:mw,min:mn});return;}
+ var s=fs*0.86,r,q;for(q=0;q<14;q++){r=sgWrap(x,l,{f:"ouB",s:s,mw:mw,maxL:2,lh:1.0,min:12*(mn/20)});if(r.L.length<=2&&r.h<=rowH*0.94)break;s*=0.92;}
+ sgWT(x,l,X,yc-r.h/2,{f:"ouB",s:s,c:col,a:"left",mw:mw,maxL:2,lh:1.0,min:12*(mn/20)});}
 function sgMetA(x,W,H,d,pal,v){var u=W/1080,k=Math.max(0.8,Math.min(1.25,H/(W*1.25))),z=u*k,TH=sgMetTheme(d,v),P=d.P,D=sgDate(d),m=TH.m;
  var sq=H<W*1.15,hH=H*(sq?0.215:0.17),pH=H*(sq?0.2:0.22),mH=H*(sq?0.27:0.275),oH=H*(sq?0.12:0.135),bH=H*0.095,fH=H-hH-pH-mH-oH-bH,i;
  x.fillStyle=sgLin(x,0,0,0,H,[[0,"#ffffff"],[0.4,TH.lt],[1,sgA(TH.md,0.4)]]);x.fillRect(0,0,W,H);
@@ -10959,7 +10978,8 @@ function sgMetA(x,W,H,d,pal,v){var u=W/1080,k=Math.max(0.8,Math.min(1.25,H/(W*1.
  var lg=Math.min(hH*0.62,150*u);sgMetIcon(x,m.ic[0],110*u,hH*0.4,lg,TH.dk,TH.md,TH.ac);if(d.shop)sgT(x,d.shop,110*u,hH*0.82,{f:"ouB",s:Math.min(30*z,hH*0.15),c:TH.dk,a:"center",nc:1,mw:190*u});
  var px0=215*u,pw=W-2*px0,py0=hH*0.06,ph0=hH*0.8;sgMetPlq(x,px0,py0,pw,ph0,TH.md,TH.dk,ph0*0.2,["#ffffff",5*u]);
  sgT(x,d.k||"",W/2,py0+ph0*0.17,{f:"ouB",s:Math.min(30*z,ph0*0.11),c:"#fff",a:"center",nc:1,mw:pw-40*u,ls:2*u});
- sgWT(x,(d.t||"…").toUpperCase(),W/2,py0+ph0*0.29,{f:"bo",s:Math.min(72*z,ph0*0.23),c:TH.ac,a:"center",nc:1,mw:pw-50*u,maxL:2,lh:1.02,min:34*u});
+ var ttx=(d.t||"…").toUpperCase(),tts=Math.min(72*z,ph0*0.23),ttr,tq;for(tq=0;tq<16;tq++){ttr=sgWrap(x,ttx,{f:"bo",s:tts,mw:pw-50*u,maxL:3,lh:1.02,min:14*u});if(ttr.h<=ph0*0.5)break;tts*=0.9;}
+ sgWT(x,ttx,W/2,py0+ph0*0.29,{f:"bo",s:tts,c:TH.ac,a:"center",nc:1,mw:pw-50*u,maxL:3,lh:1.02,min:14*u});
  if(d.s){var rw=Math.min(pw*0.96,W-2*px0+20*u),rh=Math.min(54*z,hH*0.19),rx=W/2-rw/2,ry=py0+ph0-rh*0.3;sgMetPlq(x,rx,ry,rw,rh,TH.hot,TH.hot,rh/2,["#ffffff",3*u]);sgT(x,d.s,W/2,ry+rh*0.68,{f:"is",s:rh*0.62,c:"#fff",a:"center",it:true,nc:1,mw:rw-40*u});}
  var sl=(d.sl||"").split("\n").slice(0,3);sl.forEach(function(l,j){sgT(x,l,W-110*u,hH*(0.22+j*0.2),{f:"is",s:Math.min(40*z,hH*0.16),c:TH.dk,a:"center",it:true,nc:1,mw:200*u});});
  if(sl.length){x.strokeStyle=TH.hot;x.lineWidth=5*u;x.beginPath();x.moveTo(W-190*u,hH*0.82);x.quadraticCurveTo(W-110*u,hH*0.74,W-40*u,hH*0.8);x.stroke();}
@@ -10981,7 +11001,7 @@ function sgMetA(x,W,H,d,pal,v){var u=W/1080,k=Math.max(0.8,Math.min(1.25,H/(W*1.
  var lines=String(d.lst||"").split("\n").map(function(s){return s.trim();}).filter(Boolean).slice(0,7),gw=W-rx0-30*u,gh=Math.min(66*z,mH*0.15);
  var bw0=d.b1?(2*Math.min(88*z,mH*0.28)+22*u+30*u):0,pwd=Math.max(gw*0.4,gw-bw0);sgMetPlq(x,rx0,Y2+mH*0.02,pwd,gh,TH.dk,TH.md,gh/2,["#fff",3*u]);sgT(x,d.lh||"",rx0+pwd/2,Y2+mH*0.02+gh*0.7,{f:"bo",s:gh*0.6,c:TH.ac,a:"center",nc:1,mw:pwd-30*u,min:10*u});
  var lt=Y2+mH*0.02+gh+10*u+0,rh2=Math.min(86*z,(Y2+mH-lt)/Math.max(1,lines.length)),fs=Math.min(40*z,rh2*0.52);
- lines.forEach(function(l,j){var yy=lt+j*rh2+rh2*0.5;sgMetUi(x,"check",rx0+22*u,yy,fs*1.05,TH.dk);sgT(x,l,rx0+60*u,yy+fs*0.34,{f:"ouB",s:fs,c:TH.dk,nc:1,mw:(d.b1&&yy-rh2/2<Y2+mH*0.02+gh+2*Math.min(88*z,mH*0.28)+20*u)?Math.max(60*u,Math.min(gw-70*u,W-2*Math.min(88*z,mH*0.28)-40*u-(rx0+60*u))):gw-70*u,min:20*u});});
+ lines.forEach(function(l,j){var yy=lt+j*rh2+rh2*0.5;sgMetUi(x,"check",rx0+22*u,yy,fs*1.05,TH.dk);sgMetRow(x,l,rx0+60*u,yy,rh2,fs,(d.b1&&yy-rh2/2<Y2+mH*0.02+gh+2*Math.min(88*z,mH*0.28)+20*u)?Math.max(60*u,Math.min(gw-70*u,W-2*Math.min(88*z,mH*0.28)-40*u-(rx0+60*u))):gw-70*u,TH.dk,20*u);});
  if(d.b1){var br=Math.min(88*z,mH*0.28),bcy=Y1+pH+br*1.0;x.save();x.shadowColor="rgba(0,0,0,.35)";x.shadowBlur=14*u;sgBurst(x,W-br*1.0-14*u,bcy,br,TH.hot,14,0.2);x.restore();
   sgWT(x,d.b1,W-br*1.0-14*u,bcy-br*0.55,{f:"is",s:br*0.3,c:"#fff",a:"center",it:true,nc:1,mw:br*1.45,maxL:3,lh:1.0,min:16*u});
   if(d.b2){var yw=br*1.5,yh=br*0.44;sgMetPlq(x,W-br*1.0-14*u-yw/2,bcy+br*0.5,yw,yh,TH.ac,TH.ac,yh*0.2);sgT(x,d.b2,W-br*1.0-14*u,bcy+br*0.5+yh*0.7,{f:"bo",s:yh*0.5,c:TH.dk,a:"center",nc:1,mw:yw-14*u,min:14*u});}}
@@ -11009,7 +11029,7 @@ function sgMetB(x,W,H,d,pal,v){var u=W/1080,k=Math.max(0.8,Math.min(1.25,H/(W*1.
  else if(d.b1){var br=Math.min(Dm*0.22,110*z),bx=Math.min(W-br-12*u,cx+Dm*0.32),by=cy-Dm/2-br*0.5;sgBurst(x,bx,by,br,TH.hot,14,0.2);sgWT(x,d.b1,bx,by-br*0.5,{f:"is",s:br*0.28,c:"#fff",a:"center",it:true,nc:1,mw:br*1.4,maxL:3,lh:1.0,min:14*u});}
  var lines=String(d.lst||"").split("\n").map(function(s){return s.trim();}).filter(Boolean).slice(0,7),lw=W-Dm-60*u-100*u;
  if(lines.length){var gh=Math.min(62*z,rowH*0.12);sgT(x,d.lh||"",60*u,Y2+gh*0.7,{f:"bo",s:gh*0.72,c:TH.ac,nc:1,mw:lw});var lt=Y2+gh+8*u,rh=Math.min(84*z,(bot-lt)/lines.length),fs=Math.min(38*z,rh*0.46);
-  lines.forEach(function(l,j){var yy=lt+j*rh;x.fillStyle="rgba(255,255,255,.12)";sgPath(x,"rect",60*u,yy,lw+10*u,rh-10*u,(rh-10*u)/2);x.fill();x.fillStyle=TH.ac;x.beginPath();x.arc(60*u+(rh-10*u)/2,yy+(rh-10*u)/2,(rh-10*u)*0.32,0,7);x.fill();sgMetUi(x,"check",60*u+(rh-10*u)/2,yy+(rh-10*u)/2,(rh-10*u)*0.46,TH.dk);sgT(x,l,60*u+rh*0.95,yy+(rh-10*u)/2+fs*0.34,{f:"ouB",s:fs,c:"#fff",nc:1,mw:lw-rh*0.9,min:18*u});});}
+  lines.forEach(function(l,j){var yy=lt+j*rh;x.fillStyle="rgba(255,255,255,.12)";sgPath(x,"rect",60*u,yy,lw+10*u,rh-10*u,(rh-10*u)/2);x.fill();x.fillStyle=TH.ac;x.beginPath();x.arc(60*u+(rh-10*u)/2,yy+(rh-10*u)/2,(rh-10*u)*0.32,0,7);x.fill();sgMetUi(x,"check",60*u+(rh-10*u)/2,yy+(rh-10*u)/2,(rh-10*u)*0.46,TH.dk);sgMetRow(x,l,60*u+rh*0.95,yy+(rh-10*u)/2,rh-10*u,fs,lw-rh*0.9,"#fff",18*u);});}
  var fy=H-(d.contact?H*0.2:H*0.1);
  if(d.a1){var bh=H*0.09,by2=bot;x.fillStyle="rgba(0,0,0,.28)";x.fillRect(0,by2,W,bh);[[d.a1,"medal"],[d.a2,"gear"],[d.a3,"people"]].filter(function(a){return a[0];}).forEach(function(a,j,A){var cw=W/A.length,X=j*cw,is=Math.min(bh*0.6,80*z);sgMetUi(x,a[1],X+cw*0.15,by2+bh/2,is,TH.ac,TH.dk);sgWT(x,a[0],X+cw*0.6,by2+bh*0.18,{f:"ouB",s:Math.min(36*z,bh*0.27),c:"#fff",a:"center",nc:1,mw:cw*0.62,maxL:2,lh:1.05,min:18*u});});}
  sgMetFoot(x,W,H,u,z,d,TH,fy,H-fy);}
@@ -11121,13 +11141,13 @@ var SGS={type:null,f:{},P:[],fmt:"statut",round:0,V:[],busy:false};
 +".sg-rl{display:flex;gap:5px;flex-wrap:wrap}.sg-rl button{border:1.5px solid var(--bd);background:var(--bg);color:var(--tx);border-radius:99px;padding:6px 10px;font:inherit;font-size:13px;font-weight:600}.sg-rl button.on{background:var(--ac);border-color:var(--ac);color:#fff}"
 +"input[type=checkbox]{min-width:22px;min-height:22px}label input[type=checkbox]{margin:4px}.sg-big{display:block;margin:0 auto 12px;max-width:100%;max-height:62vh;border-radius:10px;box-shadow:0 4px 18px rgba(0,0,0,.2)}";document.head.appendChild(st);})();
 function sgTy(){for(var i=0;i<SGTY.length;i++)if(SGTY[i][0]===SGS.type)return SGTY[i];return SGTY[0];}
-function sgOpen(){pfLog("sg_debut","");sgFonts(function(){});SGS.fmt="statut";SGS.P=[];SGS.C=null;SGS.auto=false;SGS.pbg=false;SGS.round=0;SGS.V=[];SGS.from=null;SGS.edit=0;SGS.tk=1;
+function sgOpen(){pfLog("sg_debut","");sgFonts(function(){});SGS.mbg=null;SGS.cfBusy=0;SGS.fmt="statut";SGS.P=[];SGS.C=null;SGS.auto=false;SGS.pbg=false;SGS.round=0;SGS.V=[];SGS.from=null;SGS.edit=0;SGS.tk=1;
  /* v436 : « Aller plus vite » (facultatif) : on ouvre directement le dernier type d'affiche utilisé ; « ‹ Retour » ramène au choix du type */
  try{var lt=lsGet("yiri_sg_last",null);if(SET.fast===true&&lt&&SGTY.some(function(t){return t[0]===lt;})){SGS.keep=0;SGS.edit=0;SGS.type=lt;pfLog("sg_type",lt+" rapide");sgLoadF();sgForm();return;}}catch(e){}
  sgTypes();}
 /* v382 : depuis une catégorie (Publicité, Cérémonies) : on arrive directement sur le bon type d'affiche */
 var SGMAP={affiche:["promo","post"],flyer:["promo","a4"],statut:["promo","statut"],mariage:["mariage","statut"],bapteme:["bapteme","statut"],deces:["deces","statut"]};
-function sgFromSv(id){var m=SGMAP[id];pfLog("sg_debut",id);sgFonts(function(){});if(SGS.type!==m[0])SGS.P=[];SGS.type=m[0];SGS.fmt=m[1];SGS.round=0;SGS.V=[];SGS.from=id;SGS.edit=0;sgLoadF();sgForm();}
+function sgFromSv(id){var m=SGMAP[id];SGS.mbg=null;pfLog("sg_debut",id);sgFonts(function(){});if(SGS.type!==m[0])SGS.P=[];SGS.type=m[0];SGS.fmt=m[1];SGS.round=0;SGS.V=[];SGS.from=id;SGS.edit=0;sgLoadF();sgForm();}
 function sgBackFrom(){try{if(LASTCAT){catScreen(LASTCAT);return;}}catch(e){}home();}
 function sgAtelier(){var id=SGS.from||{promo:"affiche",resto:"affiche",mariage:"mariage",bapteme:"bapteme",deces:"deces",event:"affiche",metier:"affiche"}[SGS.type]||"affiche";SGS.wiz=1;openSv(id);}
 function sgTypes(){screen(TT("Affiche en 1 geste"),home);
@@ -11274,12 +11294,12 @@ function sgMetForm(inp){var F=SGS.f,h='<div style="font-weight:800;font-size:16p
  +'<label>'+esc(TT("Slogan en haut à droite (3 lignes)"))+'</label><textarea data-f="sl" rows="3">'+esc(F.sl||"")+'</textarea>'
  +'<label>'+esc(TT("Phrase en bas (2 lignes)"))+'</label><textarea data-f="ft" rows="2">'+esc(F.ft||"")+'</textarea></details>';return h;}
 function sgMetBind(){var q=function(s,f){Array.prototype.forEach.call(app.querySelectorAll(s),f);},F=SGS.f;
- q("#sg_met button",function(b){b.onclick=function(){sgMetFill(F,b.getAttribute("data-m"),F.mode||"form",F.met,F.mode||"form");sgForm();};});
- var cft=app.querySelector("#sg_cft");if(cft)cft.onclick=function(){IA.call("cf_texte",{metier:F.met||"tel",mode:F.mode||"form",lang:(window.I18N&&I18N.lang)||SET.lang||"fr"},function(er,r){if(er){toast(uErr(er));return;}
+ q("#sg_met button",function(b){b.onclick=function(){if(b.getAttribute("data-m")!==F.met)SGS.mbg=null;sgMetFill(F,b.getAttribute("data-m"),F.mode||"form",F.met,F.mode||"form");sgForm();};});
+ var cft=app.querySelector("#sg_cft");if(cft)cft.onclick=function(){if(SGS.cfBusy)return;SGS.cfBusy=1;var m0=F.met,lbl=cft.textContent;cft.disabled=true;cft.textContent=TT("Écriture en cours…");IA.call("cf_texte",{metier:F.met||"tel",mode:F.mode||"form",lang:(window.I18N&&I18N.lang)||SET.lang||"fr"},function(er,r){SGS.cfBusy=0;try{cft.disabled=false;cft.textContent=lbl;}catch(e){}if(er){toast(uErr(er));return;}if(F.met!==m0||SGS.f!==F)return;
   if(!r||!r.liste||!r.liste.length){toast(TT("Pas de réponse, réessaie."));return;}
   F.lst=r.liste.join("\n");if(r.sous)F.s=r.sous;if(r.avantages&&r.avantages.length){F.a1=r.avantages[0]||F.a1;F.a2=r.avantages[1]||F.a2;F.a3=r.avantages[2]||F.a3;}if(r.slogan&&r.slogan.length)F.sl=r.slogan.join("\n");if(r.pied&&r.pied.length)F.ft=r.pied.join("\n");sgForm();toast(TT("Textes écrits. Modifie ce que tu veux."));});};
- var cfi=app.querySelector("#sg_cfi");if(cfi)cfi.onclick=function(){IA.call("cf_image",{metier:F.met||"tel"},function(er,r){if(er){toast(uErr(er));return;}
-  if(!r||!r.image){toast(TT("Le fond n'a pas abouti."));return;}iaLoadImg(r.image,r.mime||"image/jpeg",function(im){if(!im){toast(TT("Image illisible, réessaie."));return;}SGS.mbg=im;sgForm();toast(TT("Fond créé. Appuie sur « Créer mes affiches »."));});});};
+ var cfi=app.querySelector("#sg_cfi");if(cfi)cfi.onclick=function(){if(SGS.cfBusy)return;SGS.cfBusy=1;var m0=F.met,lbl=cfi.textContent;cfi.disabled=true;cfi.textContent=TT("Création en cours…");IA.call("cf_image",{metier:F.met||"tel"},function(er,r){try{cfi.disabled=false;cfi.textContent=lbl;}catch(e){}if(er){SGS.cfBusy=0;toast(uErr(er));return;}if(F.met!==m0||SGS.f!==F){SGS.cfBusy=0;return;}
+  SGS.cfBusy=0;if(!r||!r.image){toast(TT("Le fond n'a pas abouti."));return;}iaLoadImg(r.image,r.mime||"image/jpeg",function(im){if(!im){toast(TT("Image illisible, réessaie."));return;}SGS.mbg=im;sgForm();toast(TT("Fond créé. Appuie sur « Créer mes affiches »."));});});};
  var cfx=app.querySelector("#sg_cfx");if(cfx)cfx.onclick=function(){SGS.mbg=null;sgForm();};
  q("#sg_mf button",function(b){b.onclick=function(){F.mf=b.getAttribute("data-m");sgForm();};});
  q("#sg_mode button",function(b){b.onclick=function(){sgMetFill(F,F.met||"tel",b.getAttribute("data-m"),F.met||"tel",F.mode||"form");sgForm();};});}
@@ -12240,7 +12260,7 @@ function idpTierHtml(){var T=idpTiers(),cur=idpTier(),lab;
    +'<button class="btn full" id="ip_tgo" style="margin-top:8px">'+lab+'</button>';}
 function idpTierGo(){var t=idpTier();
   if(t==="ia"){idpSuitRun({fondOnly:true});return;}
-  if(t==="srv"){if(!IA.live("bg")){IA.wallet&&IA.wallet();return;}idpOnline(null,"photoroom");return;}
+  if(t==="srv"){if(!IA.live("bg")){IA.wallet&&IA.wallet();return;}idpOnline(null,"premium");return;}
   idpOnline(null,SET.idpEco?"fast":"free");}
 /* petite bulle d'information qui disparaît seule */
 function yTip(ic,t,ms){try{var o=document.getElementById("ytip");if(o)o.remove();var e=document.createElement("div");e.id="ytip";e.setAttribute("role","status");
@@ -12786,11 +12806,11 @@ function idpOnline(done,mode){
   idpStat((mode==='fast'?"✨ "+t0:"🌐 "+t0+" "+TT("La première fois, le modèle (quelques Mo) est téléchargé, une seule fois.")));
   function end(ok,c){if(fin)return;fin=true;IDP.err=ok?"":(String((c&&c.message)||c||"délai dépassé").slice(0,80)+(window.AIMOD?" · "+window.AIMOD:""));clearTimeout(stall);clearTimeout(cap);IDP.busy=false;idpStat("");
     if(ok){try{var q=mk(48,64),qg=q.getContext("2d");qg.drawImage(c,0,0,48,64);var qd=qg.getImageData(0,0,48,64).data,qn=0,qi;for(qi=3;qi<qd.length;qi+=4)if(qd[qi]>127)qn++;if(qn<48*64*0.04){ok=false;c=new Error("détourage vide");}}catch(e0){}}
-    if(ok){var h=idpHeadFromAlpha(c);if(h&&!IDP.headFace)IDP.head=h;IDP.cut=c;IDP.cutOn=true;IDP.how=mode==='photoroom'?"srv":"free";if(IDP.suitKind==="fond")IDP.suitOn=false;if(h)idpFit();idpBody();done&&done(true);}
+    if(ok){var h=idpHeadFromAlpha(c);if(h&&!IDP.headFace)IDP.head=h;IDP.cut=c;IDP.cutOn=true;IDP.how=mode==='premium'?"srv":"free";if(IDP.suitKind==="fond")IDP.suitOn=false;if(h)idpFit();idpBody();done&&done(true);}
     else{toast(TT("Le détourage en ligne n'a pas abouti (connexion trop lente ?).")+(IDP.err?" ["+IDP.err+"]":""));idpBody();idpStat("⚠ "+TT("Le détourage n'a pas abouti.")+(IDP.err?" Raison : "+IDP.err+".":"")+" "+TT("Fais une capture de ce message."));done&&done(false);}}
   function arm(){clearTimeout(stall);stall=setTimeout(function(){end(false);},100000);}
   arm();cap=setTimeout(function(){end(false);},240000);
-  (mode==='fast'?mpCutout:mode==='free'?cutFree:mode==='modnet'?aiCutout:mode==='photoroom'?function(i,c,f){cutPremium(i,c,f,'portrait');}:cutBest)(IDP.src,function(r){if(fin)return;try{IDP.rawcut=r._raw||r;IDP.rawcutSrc=IDP.src;var c=idpPost(r,(IDP.hs==null?50:IDP.hs)/50);end(true,c);}catch(e){end(false,e);}},function(e){end(false,e);},function(k,cu,to){arm();if(k==="run"){var st0=document.getElementById("ip_stat");if(st0&&!fin)st0.textContent="⚙️ "+TT("Analyse de la photo…");return;}
+  (mode==='fast'?mpCutout:mode==='free'?cutFree:mode==='modnet'?aiCutout:mode==='premium'?function(i,c,f){cutPremium(i,c,f,'portrait');}:cutBest)(IDP.src,function(r){if(fin)return;try{IDP.rawcut=r._raw||r;IDP.rawcutSrc=IDP.src;var c=idpPost(r,(IDP.hs==null?50:IDP.hs)/50);end(true,c);}catch(e){end(false,e);}},function(e){end(false,e);},function(k,cu,to){arm();if(k==="run"){var st0=document.getElementById("ip_stat");if(st0&&!fin)st0.textContent="⚙️ "+TT("Analyse de la photo…");return;}
     if(to>0){var st=document.getElementById("ip_stat");if(st&&!fin)st.textContent="🌐 "+t0+" "+Math.round(100*cu/to)+" %";}});
 }
 function idpAuto(done){
@@ -14209,7 +14229,7 @@ var IA=(function(){
   /* v466 : paiement par la page de paiement sécurisé : le client choisit son pays puis son opérateur sur le site de paiement */
   function apStore(v){try{if(v)localStorage.setItem("yiri_ap_ref",JSON.stringify(v));else localStorage.removeItem("yiri_ap_ref");}catch(e){}}
   function apStored(){try{var v=JSON.parse(localStorage.getItem("yiri_ap_ref")||"null");if(v&&v.ref&&Date.now()-v.t<1800000)return v;}catch(e){}return null;}
-  /* v467 : nouvelle fonction « alphapay-page » ; si elle n'existe pas encore, on passe par « alphapay-pay » */
+  /* v467 : fonction de paiement par page ; si elle n'existe pas encore, on passe par l'ancienne fonction */
   function apFn(body,signal){var opt=function(){return {method:"POST",headers:{"Content-Type":"application/json","apikey":KEY,"Authorization":"Bearer "+KEY},body:JSON.stringify(body),signal:signal};};
     return fetch(BASE+"/functions/v1/alphapay-page",opt()).then(function(r){if(r.status===404)return fetch(BASE+"/functions/v1/alphapay-pay",opt());return r;});}
   function apVerif(ref,cb){apFn({action:"verifier",ref:ref})

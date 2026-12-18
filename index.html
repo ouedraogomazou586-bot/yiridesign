@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self' data: blob:; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' blob: https://yiridesign.com https://cdn.jsdelivr.net https://browser.sentry-cdn.com; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; media-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' data: blob: https:; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self' data: blob:; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' blob: https://yiridesign.com https://cdn.jsdelivr.net https://browser.sentry-cdn.com https://challenges.cloudflare.com; frame-src 'self' data: blob: https://challenges.cloudflare.com; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; media-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' data: blob: https:; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0f766e">
@@ -1134,7 +1134,7 @@ function brandVal(b){
 var SET_DEF={pays:"",fxMig:0,sonOuv:"0",theme:"auto",ts:100,q:93,wm:false,wmt:"Créé avec YiriDesign",devise:"FCFA",mention:"",ind:"226",tpl:0,fmt:"A4",fit:"contain",vmode:"ad",vfmt:"v",vdur:4,vfx:"zoom",vend:true,vfps:30,vres:720,vtr:0.55,vvol:90,vbr:"auto",vwake:true,marge:0,wmpos:"bas",wmop:35,cols:2,hide:[],datefmt:"num",invPre:"",invNext:1,autosave:true,pin:"",perf:"auto"};var SET=(function(){var o={},sv=lsGet("ac_set",{}),k;for(k in SET_DEF)o[k]=SET_DEF[k];if(sv&&typeof sv==="object")for(k in sv)o[k]=sv[k];return o;})();
 SET.hide=SET.hide||[];if(SET.vfps==null){SET.vfps=30;SET.vres=720;SET.vtr=0.55;SET.vvol=90;SET.vbr="auto";SET.vwake=true;SET.marge=0;SET.wmpos="bas";SET.wmop=35;SET.cols=2;SET.datefmt="num";SET.invPre="";SET.invNext=1;SET.autosave=true;SET.pin="";SET.vmode="ad";SET.vfmt="v";SET.vdur=4;SET.vfx="zoom";SET.vend=true;}
 var UIIMG={st:0,q:[]};function uiImg(cb){if(window.UI_IMG){cb();return;}UIIMG.q.push(cb);if(UIIMG.st)return;UIIMG.st=1;var sc=document.createElement("script");sc.src="ui-img.js?v="+(window.VER||0);sc.onload=function(){var q=UIIMG.q;UIIMG.q=[];q.forEach(function(f){try{f();}catch(e){}});};sc.onerror=function(){UIIMG.st=0;UIIMG.q=[];};document.head.appendChild(sc);}
-var VER=623;function verTxt(){return Math.floor(VER/100)+"."+(VER-380)+".0";}window.addEventListener('online',function(){document.body.classList.remove('off');});window.addEventListener('offline',function(){document.body.classList.add('off');});if(!navigator.onLine)document.addEventListener('DOMContentLoaded',function(){document.body.classList.add('off');});var BACK=null;var CP=0,XP="img";
+var VER=624;function verTxt(){return Math.floor(VER/100)+"."+(VER-380)+".0";}window.addEventListener('online',function(){document.body.classList.remove('off');});window.addEventListener('offline',function(){document.body.classList.add('off');});if(!navigator.onLine)document.addEventListener('DOMContentLoaded',function(){document.body.classList.add('off');});var BACK=null;var CP=0,XP="img";
 function saveSet(){lsSet("ac_set",SET);}
 /* Retour au style simple : les brouillons enregistrés en ambiance « Stylé » repassent une fois en « Sobre » */
 (function(){try{if(SET.fxMig!==29){Object.keys(localStorage).filter(function(k){return k.indexOf("ac_d_")===0;}).forEach(function(k){var o=JSON.parse(localStorage.getItem(k));if(o&&o._st&&(o._st.fx===1||o._st.fx===0)){o._st.fx=3;localStorage.setItem(k,JSON.stringify(o));}});SET.fxMig=29;saveSet();}}catch(e){}})();
@@ -14260,7 +14260,24 @@ var IA=(function(){
   function ads(){try{return play()||window.YIRI_APK_ADS===true;}catch(e){return false;}} /* APK : mêmes services gratuits avec publicité, mais les services payants restent payants et sans publicité */
   function free(k){return ads()&&/^(scan|ocr|bg|pdf|corr[1-4]?|corr_essai|cf_texte|cf_image)$/.test(String(k));}
   function runFree(L,cb){ /* L : [{kind,payload}] ; une seule publicité, puis chaque appel part avec « play » (gratuit, limité par jour) */
-    var res=[],i=0;ad(function(){(function next(){if(i>=L.length){cb(null,res);return;}var x=L[i];exec(x.kind,Object.assign({},x.payload,{play:true}),function(e,j){if(e){cb(e,res);return;}res.push(j);i++;next();});})();});}
+    var res=[],i=0;ad(function(){(function next(){if(i>=L.length){cb(null,res);return;}var x=L[i];tsToken(function(tk){exec(x.kind,Object.assign({},x.payload,{play:true},tk?{ts:tk}:{}),function(e,j){if(e){cb(e,res);return;}res.push(j);i++;next();});});})();});}
+  /* Turnstile (Cloudflare) : preuve « vrai humain » pour chaque appel gratuit. Inactif tant que YIRI_TS_KEY (clé de site, publique) est vide.
+     Invisible le plus souvent ; une case à cocher n'apparaît que si Cloudflare a un doute. Jamais bloquant ici : sans jeton après 12 s, l'appel part quand même (le serveur décide). */
+  var TSW={id:null,p:null,cb:null};
+  function tsKey(){try{return String(window.YIRI_TS_KEY||"");}catch(e){return "";}}
+  function tsLoad(){if(TSW.p)return TSW.p;TSW.p=new Promise(function(ok,ko){if(window.turnstile){ok();return;}var sc=document.createElement("script");sc.src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit";sc.async=true;sc.onload=function(){ok();};sc.onerror=function(){TSW.p=null;ko();};document.head.appendChild(sc);});return TSW.p;}
+  function tsToken(cb){var k=tsKey(),done=false;if(!k||!navigator.onLine){cb("");return;}
+    function fin(t){if(done)return;done=true;TSW.cb=null;var b=document.getElementById("ts_box");if(b)b.style.display="none";cb(t||"");}
+    var tm=setTimeout(function(){fin("");},12000);
+    tsLoad().then(function(){
+      var b=document.getElementById("ts_box");if(!b){b=document.createElement("div");b.id="ts_box";b.style.cssText="position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:95;display:none;background:var(--bg,#fff);padding:8px;border-radius:12px;box-shadow:0 6px 24px rgba(0,0,0,.3)";document.body.appendChild(b);}
+      TSW.cb=function(t){clearTimeout(tm);fin(t);};
+      if(TSW.id===null){TSW.id=turnstile.render(b,{sitekey:k,execution:"execute",appearance:"interaction-only",
+        callback:function(t){if(TSW.cb)TSW.cb(t);},"error-callback":function(){if(TSW.cb)TSW.cb("");},"expired-callback":function(){},
+        "before-interactive-callback":function(){b.style.display="";},"after-interactive-callback":function(){b.style.display="none";}});}
+      else{try{turnstile.reset(TSW.id);}catch(e){}}
+      turnstile.execute(TSW.id);
+    }).catch(function(){clearTimeout(tm);fin("");});}
   /* Publicité récompensée : active seulement dans la version Play, quand le module et l'identifiant de bloc sont présents. Sinon : aucune publicité, le scan gratuit passe directement. */
   function adPlug(){try{return window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins.AdMob||null;}catch(e){return null;}}
   function adOn(){return ads()&&!!window.YIRI_AD_UNIT&&!!adPlug();}
@@ -14286,7 +14303,7 @@ var IA=(function(){
     if(svc){var t=n(svc);return t?TT("De quoi faire :")+" "+t+" · "+TT("valable aussi pour les autres services Yiri Assist"):"";}
     var L=["logo","voix","fond","text"].map(n).filter(Boolean);return L.length?TT("Par exemple :")+" "+L.join(" · "):"";}
   function solde(cb){rpc("ia_solde",{p_device:did()},function(e,v){if(!e&&typeof v==="number")bal=v;cb(e?null:v);});}
-  function msg(code,j){var m={ia_inactive:"Yiri Assist n'est pas disponible pour le moment.",solde_insuffisant:"Crédits insuffisants.",limite_du_jour:"Tes essais gratuits du jour sont terminés (le nombre d'essais est limité chaque jour pour l'aide gratuite). Reviens demain.",service_sature:"Le service est très demandé aujourd'hui. Reviens demain.",fournisseur_non_configure:"Service momentanément indisponible.",service_non_disponible:"Ce service n'est pas encore disponible.",reseau:"Pas de connexion internet.",lent:"Le service met trop de temps ou la connexion a coupé. Réessaie dans un moment. Si des crédits ont été retirés sans résultat, ils te sont rendus automatiquement."};if(!m[code]&&j&&j.debite===false)return "Le service n'a pas abouti. Aucun crédit n'a été retiré.";return m[code]||"Le service a échoué. Tes crédits ont été rendus.";}
+  function msg(code,j){var m={ia_inactive:"Yiri Assist n'est pas disponible pour le moment.",solde_insuffisant:"Crédits insuffisants.",limite_du_jour:"Tes essais gratuits du jour sont terminés (le nombre d'essais est limité chaque jour pour l'aide gratuite). Reviens demain.",service_sature:"Le service est très demandé aujourd'hui. Reviens demain.",verification_robot:"Vérification anti-robot échouée. Réessaie dans un instant.",fournisseur_non_configure:"Service momentanément indisponible.",service_non_disponible:"Ce service n'est pas encore disponible.",reseau:"Pas de connexion internet.",lent:"Le service met trop de temps ou la connexion a coupé. Réessaie dans un moment. Si des crédits ont été retirés sans résultat, ils te sont rendus automatiquement."};if(!m[code]&&j&&j.debite===false)return "Le service n'a pas abouti. Aucun crédit n'a été retiré.";return m[code]||"Le service a échoué. Tes crédits ont été rendus.";}
   function modal(inner){var o=document.createElement("div");o.style.cssText="position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:80;display:flex;align-items:center;justify-content:center;padding:18px";o.innerHTML='<div style="background:var(--bg,#fff);color:var(--tx,#111);border-radius:16px;padding:18px;max-width:420px;width:100%;max-height:90vh;overflow:auto">'+inner+'</div>';document.body.appendChild(o);return o;}
   function redeemUI(box,after){var inp=box.querySelector("#ia_code"),b=box.querySelector("#ia_go"),m=box.querySelector("#ia_msg");if(!b)return;
     b.onclick=function(){var v=(inp.value||"").trim();if(v.length<6){m.textContent="Écris ton code.";return;}b.disabled=true;m.textContent="Vérification…";

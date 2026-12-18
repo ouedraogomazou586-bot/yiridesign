@@ -1134,7 +1134,7 @@ function brandVal(b){
 var SET_DEF={pays:"",fxMig:0,sonOuv:"0",theme:"auto",ts:100,q:93,wm:false,wmt:"Créé avec YiriDesign",devise:"FCFA",mention:"",ind:"226",tpl:0,fmt:"A4",fit:"contain",vmode:"ad",vfmt:"v",vdur:4,vfx:"zoom",vend:true,vfps:30,vres:720,vtr:0.55,vvol:90,vbr:"auto",vwake:true,marge:0,wmpos:"bas",wmop:35,cols:2,hide:[],datefmt:"num",invPre:"",invNext:1,autosave:true,pin:"",perf:"auto"};var SET=(function(){var o={},sv=lsGet("ac_set",{}),k;for(k in SET_DEF)o[k]=SET_DEF[k];if(sv&&typeof sv==="object")for(k in sv)o[k]=sv[k];return o;})();
 SET.hide=SET.hide||[];if(SET.vfps==null){SET.vfps=30;SET.vres=720;SET.vtr=0.55;SET.vvol=90;SET.vbr="auto";SET.vwake=true;SET.marge=0;SET.wmpos="bas";SET.wmop=35;SET.cols=2;SET.datefmt="num";SET.invPre="";SET.invNext=1;SET.autosave=true;SET.pin="";SET.vmode="ad";SET.vfmt="v";SET.vdur=4;SET.vfx="zoom";SET.vend=true;}
 var UIIMG={st:0,q:[]};function uiImg(cb){if(window.UI_IMG){cb();return;}UIIMG.q.push(cb);if(UIIMG.st)return;UIIMG.st=1;var sc=document.createElement("script");sc.src="ui-img.js?v="+(window.VER||0);sc.onload=function(){var q=UIIMG.q;UIIMG.q=[];q.forEach(function(f){try{f();}catch(e){}});};sc.onerror=function(){UIIMG.st=0;UIIMG.q=[];};document.head.appendChild(sc);}
-var VER=622;function verTxt(){return Math.floor(VER/100)+"."+(VER-380)+".0";}window.addEventListener('online',function(){document.body.classList.remove('off');});window.addEventListener('offline',function(){document.body.classList.add('off');});if(!navigator.onLine)document.addEventListener('DOMContentLoaded',function(){document.body.classList.add('off');});var BACK=null;var CP=0,XP="img";
+var VER=623;function verTxt(){return Math.floor(VER/100)+"."+(VER-380)+".0";}window.addEventListener('online',function(){document.body.classList.remove('off');});window.addEventListener('offline',function(){document.body.classList.add('off');});if(!navigator.onLine)document.addEventListener('DOMContentLoaded',function(){document.body.classList.add('off');});var BACK=null;var CP=0,XP="img";
 function saveSet(){lsSet("ac_set",SET);}
 /* Retour au style simple : les brouillons enregistrés en ambiance « Stylé » repassent une fois en « Sobre » */
 (function(){try{if(SET.fxMig!==29){Object.keys(localStorage).filter(function(k){return k.indexOf("ac_d_")===0;}).forEach(function(k){var o=JSON.parse(localStorage.getItem(k));if(o&&o._st&&(o._st.fx===1||o._st.fx===0)){o._st.fx=3;localStorage.setItem(k,JSON.stringify(o));}});SET.fxMig=29;saveSet();}}catch(e){}})();
@@ -7649,7 +7649,7 @@ function scnLeak(q,ed){
   var x0=w,x1=0,y0=h,y1=0;for(i=0;i<4;i++){x0=Math.min(x0,q[i].x);x1=Math.max(x1,q[i].x);y0=Math.min(y0,q[i].y);y1=Math.max(y1,q[i].y);}
   x0=Math.max(0,Math.floor(x0));x1=Math.min(w-1,Math.ceil(x1));y0=Math.max(0,Math.floor(y0));y1=Math.min(h-1,Math.ceil(y1));
   for(y=y0;y<=y1;y+=2)for(x=x0;x<=x1;x+=2)if(inside(x,y)){hist[g[y*w+x]]++;n++;}
-  if(n<30)return 0;var a=0,med=0;for(i=0;i<256;i++){a+=hist[i];if(a>=n/2){med=i;break;}}
+  if(n<30)return 0;var a=0,med=0;for(i=0;i<256;i++){a+=hist[i];if(a>=n*0.7){med=i;break;}} /* niveau du papier : 70e centile (le texte, sombre, tire la médiane vers le bas) */
   var cx=0,cy=0;for(i=0;i<4;i++){cx+=q[i].x;cy+=q[i].y;}cx/=4;cy/=4;
   var off=Math.max(5,Math.min(w,h)*0.035),worst=0,k,t;
   for(k=0;k<4;k++){var A=q[k],B=q[(k+1)%4],dx=B.x-A.x,dy=B.y-A.y,L=Math.hypot(dx,dy)||1,nx=dy/L,ny=-dx/L;
@@ -7679,12 +7679,33 @@ function scnQuadsFromLines(L,ed){
   out.sort(function(a,b){return b.sc-a.sc;});
   return out.slice(0,6);
 }
+/* v-scan : marche de luminosité de chaque bord (médiane juste dedans / juste dehors). Un vrai bord de feuille sépare le papier du fond ;
+   une ligne de texte ou un dégradé d'ombre a presque la même teinte des deux côtés. Renvoie la plus petite marche des bords visibles (-1 si aucun). */
+function scnEdgeStep(g,w,h,q){try{
+  var cx=0,cy=0,k,t,best=1e9,seen=0;for(k=0;k<4;k++){cx+=q[k].x;cy+=q[k].y;}cx/=4;cy/=4;
+  var o1=Math.max(2,Math.min(w,h)*0.012),o2=Math.max(4,Math.min(w,h)*0.035);
+  for(k=0;k<4;k++){var A=q[k],B=q[(k+1)%4],dx=B.x-A.x,dy=B.y-A.y,L=Math.hypot(dx,dy)||1,nx=dy/L,ny=-dx/L,mx=(A.x+B.x)/2,my=(A.y+B.y)/2;
+    if((mx+nx-cx)*(mx-cx)+(my+ny-cy)*(my-cy)<(mx-cx)*(mx-cx)+(my-cy)*(my-cy)){nx=-nx;ny=-ny;}
+    var I=[],O=[];
+    for(t=0.12;t<=0.88;t+=0.02){var bx=A.x+dx*t,by=A.y+dy*t;
+      for(var o=o1;o<=o2;o+=Math.max(1,(o2-o1)/3)){
+        var ox=Math.round(bx+nx*o),oy=Math.round(by+ny*o),ix=Math.round(bx-nx*o),iy=Math.round(by-ny*o);
+        if(ox<1||oy<1||ox>w-2||oy>h-2||ix<1||iy<1||ix>w-2||iy>h-2)continue;
+        O.push(g[oy*w+ox]);I.push(g[iy*w+ix]);}}
+    if(O.length<12)continue;seen++;
+    O.sort(function(a,b){return a-b;});I.sort(function(a,b){return a-b;});
+    var st=Math.abs(I[I.length>>1]-O[O.length>>1]);if(st<best)best=st;}
+  return seen?best:-1;}catch(e){return -1;}}
+var SCNGY={src:null};
+function scnGray(src){if(SCNGY.src===src)return SCNGY;var s=Math.min(1,380/Math.max(src.width,src.height)),w=Math.max(8,Math.round(src.width*s)),h=Math.max(8,Math.round(src.height*s)),t=mk(w,h),x=t.getContext("2d");x.drawImage(src,0,0,w,h);
+  var d=x.getImageData(0,0,w,h).data,g=new Uint8Array(w*h),i;for(i=0;i<w*h;i++)g[i]=d[i*4]*0.299+d[i*4+1]*0.587+d[i*4+2]*0.114;SCNGY={src:src,g:g,w:w,h:h,s:s};return SCNGY;}
+function scnStepOf(src,q){var G=scnGray(src);return scnEdgeStep(G.g,G.w,G.h,q.map(function(p){return {x:p.x*G.s,y:p.y*G.s};}));}
 function scnDetPass(src,weak){
   var ed=scnEdges(src,380,weak),L=scnHoughLines(ed,weak?30:16),cands=scnQuadsFromLines(L,ed),s=ed.s,W0=src.width,H0=src.height,w=ed.w,h=ed.h;
   try{var qa=scnDetectA(src);if(qa){var qs=scnOrder(qa.map(function(p){return {x:p.x*s,y:p.y*s};}));if(scnQuadOk(qs,w,h)){var sup=scnSupport(qs,ed),ms=(sup[0]+sup[1]+sup[2]+sup[3])/4,mn=Math.min.apply(null,sup),ar=scnQArea(qs)/(w*h);
       if(mn>=0.3&&(ar>=0.1||(ms>=0.9&&mn>=0.8)))cands.push({sc:Math.min(1,ar)*ms*ms*(0.5+0.5*mn),q:qs,ar:ar,ms:ms,mn:mn});}}}catch(e){}
   var best=null,i;
-  for(i=0;i<cands.length;i++){var c=cands[i],u=scnUniform(c.q,ed),f=Math.max(0.25,Math.min(1,(u-0.35)/0.4));c.fin=c.sc*(0.4+0.6*f);try{var lk=scnLeak(c.q,ed);if(lk>0.5)c.fin*=Math.max(0.3,1-(lk-0.5)*1.4);c.lk=lk;}catch(e){}if(!best||c.fin>best.fin)best=c;}
+  for(i=0;i<cands.length;i++){var c=cands[i],u=scnUniform(c.q,ed),f=Math.max(0.25,Math.min(1,(u-0.35)/0.4));c.fin=c.sc*(0.4+0.6*f);if(ed.g){var es=scnEdgeStep(ed.g,w,h,c.q);c.es=es;if(es>=0&&es<14)c.fin*=Math.max(0.35,es/14);}try{var lk=scnLeak(c.q,ed);if(lk>0.5)c.fin*=Math.max(0.3,1-(lk-0.5)*1.4);c.lk=lk;}catch(e){}if(!best||c.fin>best.fin)best=c;}
   if(best){var alt=null;for(i=0;i<cands.length;i++){var c2=cands[i];if(c2===best||c2.lk==null||best.lk==null)continue;
       /* un quadrilatère nettement plus grand, dont le bord extérieur n'est plus du papier, vaut mieux qu'une moitié de page coupée au pli */
       if(c2.ar>best.ar*1.3&&c2.fin>=best.fin*0.8&&c2.lk+0.1<best.lk&&(!alt||c2.fin>alt.fin))alt=c2;}
@@ -7836,7 +7857,7 @@ function scnDetect2Old(src){
   if(b&&b.ms>=0.5){var s=b.s,conf=Math.min(1,b.ms*(0.5+0.5*Math.min(1,b.ar/((b.ms>=0.9&&b.mn>=0.8)?0.12:0.3)))),
       res={q:b.q.map(function(p){return {x:Math.max(0,Math.min(W0,p.x/s)),y:Math.max(0,Math.min(H0,p.y/s))};}),conf:conf,ok:true};
     /* quasi toute la photo : le papier est peut-être entouré d'un fond (tissu, table, main) -> repérage par la couleur */
-    var pp=paper();if(pp&&pp.fill>=0.8&&pp.frac<=0.93&&(scnQArea(res.q)/(W0*H0)>0.88&&pp.frac<0.86||pp.cov(res.q)<0.93)&&!(scnQuadScore(src,res.q)>scnQuadScore(src,pp.q)*1.15))return {q:pp.q,conf:0.7,ok:true,paper:true};
+    var pp=paper();if(pp&&pp.fill>=0.8&&pp.frac<=0.93&&(scnQArea(res.q)/(W0*H0)>0.88&&pp.frac<0.86||pp.cov(res.q)<0.93)&&!(scnQuadScore(src,res.q)>scnQuadScore(src,pp.q)*1.15)&&!(b.ms>=0.85&&scnStepOf(src,res.q)>=16&&(function(){var e=scnStepOf(src,pp.q);return e>=0&&e<8;})()))return {q:pp.q,conf:0.7,ok:true,paper:true};
     return res;}
   var pp2=paper();if(pp2)return {q:pp2.q,conf:0.6,ok:true,paper:true};
   var mx=W0*0.03,my=H0*0.03;return {q:[{x:mx,y:my},{x:W0-mx,y:my},{x:W0-mx,y:H0-my},{x:mx,y:H0-my}],conf:0,ok:false};
@@ -7890,8 +7911,28 @@ function scnSolve(A,b){var n=8,i,j,k;for(i=0;i<n;i++){var p=i;for(j=i+1;j<n;j++)
   for(j=i+1;j<n;j++){var f=A[j][i]/(A[i][i]||1e-9);for(k=i;k<n;k++)A[j][k]-=f*A[i][k];b[j]-=f*b[i];}}
   var x=new Array(n);for(i=n-1;i>=0;i--){var s=b[i];for(j=i+1;j<n;j++)s-=A[i][j]*x[j];x[i]=s/(A[i][i]||1e-9);}return x;}
 function scnDist(a,b){return Math.hypot(a.x-b.x,a.y-b.y);}
+/* v-scan : vraie proportion largeur/hauteur de la feuille photographiée de biais (méthode de Zhang & He, focale estimée depuis les 4 coins).
+   Sans elle, une feuille prise en oblique ressort écrasée ou étirée. Proche d'un format connu (A4/A5, carte d'identité, Letter) -> format exact. */
+function scnAspect(q,sw,sh){try{
+  var u0=sw/2,v0=sh/2,m1=[q[0].x,q[0].y,1],m2=[q[1].x,q[1].y,1],m3=[q[3].x,q[3].y,1],m4=[q[2].x,q[2].y,1];
+  function cr(a,b){return [a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];}function dt(a,b){return a[0]*b[0]+a[1]*b[1]+a[2]*b[2];}
+  var c14=cr(m1,m4),k2=dt(c14,m3)/dt(cr(m2,m4),m3),k3=dt(c14,m2)/dt(cr(m3,m4),m2);if(!isFinite(k2)||!isFinite(k3))return null;
+  var n2=[k2*m2[0]-m1[0],k2*m2[1]-m1[1],k2*m2[2]-m1[2]],n3=[k3*m3[0]-m1[0],k3*m3[1]-m1[1],k3*m3[2]-m1[2]],r=null;
+  if(Math.abs(n2[2])>1e-6&&Math.abs(n3[2])>1e-6){
+    var f2=-((n2[0]*n3[0]-(n2[0]*n3[2]+n2[2]*n3[0])*u0+n2[2]*n3[2]*u0*u0)+(n2[1]*n3[1]-(n2[1]*n3[2]+n2[2]*n3[1])*v0+n2[2]*n3[2]*v0*v0))/(n2[2]*n3[2]);
+    var f=Math.sqrt(f2),mx=Math.max(sw,sh);
+    if(f2>0&&f>mx*0.35&&f<mx*4){
+      function qf(n){var a=n[0]-n[2]*u0,b=n[1]-n[2]*v0;return (a*a+b*b)/f2+n[2]*n[2];}
+      r=Math.sqrt(qf(n2)/qf(n3));}}
+  var dw=Math.max(scnDist(q[0],q[1]),scnDist(q[3],q[2])),dh=Math.max(scnDist(q[0],q[3]),scnDist(q[1],q[2])),r0=dw/(dh||1);
+  if(r===null||!isFinite(r)||Math.abs(r/r0-1)>0.3)r=r0; /* estimation douteuse (coins imprécis) : on garde la mesure simple */
+  if(!isFinite(r)||r<0.15||r>7)return null;
+  var std=[Math.SQRT2,1.586,1.294],i;for(i=0;i<std.length;i++){if(Math.abs(r/std[i]-1)<0.045)return std[i];if(Math.abs(r*std[i]-1)<0.045)return 1/std[i];}
+  return r;}catch(e){return null;}}
 function scnWarp(src,q,side){
-  var W=Math.max(scnDist(q[0],q[1]),scnDist(q[3],q[2])),H=Math.max(scnDist(q[0],q[3]),scnDist(q[1],q[2])),k=Math.min(1,side/Math.max(W,H,1));
+  var W=Math.max(scnDist(q[0],q[1]),scnDist(q[3],q[2])),H=Math.max(scnDist(q[0],q[3]),scnDist(q[1],q[2]));
+  var ra=(SET.scnAspect===false)?null:scnAspect(q,src.width,src.height);if(ra){var M0=Math.max(W,H);if(ra>=1){W=M0;H=M0/ra;}else{H=M0;W=M0*ra;}}
+  var k=Math.min(1,side/Math.max(W,H,1));
   W=Math.max(8,Math.round(W*k));H=Math.max(8,Math.round(H*k));
   var dst=[{x:0,y:0},{x:W,y:0},{x:W,y:H},{x:0,y:H}],A=[],b=[],i;
   for(i=0;i<4;i++){var X=dst[i].x,Y=dst[i].y,u=q[i].x,v=q[i].y;A.push([X,Y,1,0,0,0,-u*X,-u*Y]);b.push(u);A.push([0,0,0,X,Y,1,-v*X,-v*Y]);b.push(v);}
@@ -8354,7 +8395,7 @@ function scnGoogle(done,fallback){
     DS.scanDocument({scannerMode:"FULL",resultFormats:"JPEG",pageLimit:20,galleryImportAllowed:true}).then(function(r){
       var u=(r&&r.scannedImages)||[];if(!u.length)return;
       var out=[],k=0;
-      (function nx(){if(k>=u.length){if(out.length)done(out);else fb("Scanner intelligent indisponible, caméra classique");return;}
+      (function nx(){if(k>=u.length){if(out.length){if(out.length<u.length)toast((u.length-out.length)+" "+TT("page(s) non récupérée(s) : refais la prise si besoin."));done(out);}else fb("Scanner intelligent indisponible, caméra classique");return;}
         var src=window.Capacitor.convertFileSrc?window.Capacitor.convertFileSrc(u[k]):u[k];k++;
         fetch(src).then(function(x){return x.blob();}).then(function(b){out.push(new File([b],"page"+k+".jpg",{type:"image/jpeg"}));nx();}).catch(function(){nx();});})();
     }).catch(function(e){var m=String((e&&(e.message||e.code))||e||"").toLowerCase();if(m.indexOf("cancel")>=0||m.indexOf("annul")>=0||m.indexOf("canceled")>=0)return;fb("Scanner intelligent indisponible, caméra classique");});

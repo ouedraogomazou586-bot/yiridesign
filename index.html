@@ -1087,6 +1087,16 @@ function cutPremium(im,cb,fail,mode,chk){
       cb(c);toast("Photo détourée");}catch(e){fail&&fail(e);}});
   });
 }
+/* détourage Cloudflare (gratuit, limité par jour) : même rendu que le Portrait studio ; échec -> l'appelant bascule sur le détourage du téléphone */
+function cutCF(im,cb,fail){
+  if(!im){fail&&fail(new Error("photo absente"));return;}
+  if(!navigator.onLine||!(window.IA&&IA.live("detour"))){fail&&fail(new Error("indisponible"));return;}
+  IA.call("detour",{image:iaShrink(im,1280)},function(er,r){
+    if(er||!r||!r.image){fail&&fail(new Error(typeof er==="string"?er:"réponse vide"));return;}
+    iaLoadImg(r.image,r.mime||"image/png",function(o){if(!o){fail&&fail(new Error("image illisible"));return;}
+      try{var c=mk(o.width,o.height);c.getContext("2d").drawImage(o,0,0);cb(c);}catch(e){fail&&fail(e);}});
+  },function(){fail&&fail(new Error("annulé"));});
+}
 /* v236 : détourage serveur (Premium) d'abord ; s'il échoue (crédits, connexion, erreur), on bascule sur MODNet au lieu d'abandonner. */
 function cutFree(im,cb,fail,prog){/* v271 : MODNet d'abord (plus précis, avec internet) ; détourage rapide intégré en secours ou hors ligne */
   if(navigator.onLine){aiCutout(im,cb,function(e1){mpCutout(im,cb,function(e2){fail&&fail(e2,e1);},prog);},prog);}else{mpCutout(im,cb,function(e1){aiCutout(im,cb,function(e2){fail&&fail(e2,e1);},prog);},prog);}}
@@ -1134,7 +1144,7 @@ function brandVal(b){
 var SET_DEF={pays:"",fxMig:0,sonOuv:"0",theme:"auto",ts:100,q:93,wm:false,wmt:"Créé avec YiriDesign",devise:"FCFA",mention:"",ind:"226",tpl:0,fmt:"A4",fit:"contain",vmode:"ad",vfmt:"v",vdur:4,vfx:"zoom",vend:true,vfps:30,vres:720,vtr:0.55,vvol:90,vbr:"auto",vwake:true,marge:0,wmpos:"bas",wmop:35,cols:2,hide:[],datefmt:"num",invPre:"",invNext:1,autosave:true,pin:"",perf:"auto"};var SET=(function(){var o={},sv=lsGet("ac_set",{}),k;for(k in SET_DEF)o[k]=SET_DEF[k];if(sv&&typeof sv==="object")for(k in sv)o[k]=sv[k];return o;})();
 SET.hide=SET.hide||[];if(SET.vfps==null){SET.vfps=30;SET.vres=720;SET.vtr=0.55;SET.vvol=90;SET.vbr="auto";SET.vwake=true;SET.marge=0;SET.wmpos="bas";SET.wmop=35;SET.cols=2;SET.datefmt="num";SET.invPre="";SET.invNext=1;SET.autosave=true;SET.pin="";SET.vmode="ad";SET.vfmt="v";SET.vdur=4;SET.vfx="zoom";SET.vend=true;}
 var UIIMG={st:0,q:[]};function uiImg(cb){if(window.UI_IMG){cb();return;}UIIMG.q.push(cb);if(UIIMG.st)return;UIIMG.st=1;var sc=document.createElement("script");sc.src="ui-img.js?v="+(window.VER||0);sc.onload=function(){var q=UIIMG.q;UIIMG.q=[];q.forEach(function(f){try{f();}catch(e){}});};sc.onerror=function(){UIIMG.st=0;UIIMG.q=[];};document.head.appendChild(sc);}
-var VER=626;function verTxt(){return Math.floor(VER/100)+"."+(VER-380)+".0";}window.addEventListener('online',function(){document.body.classList.remove('off');});window.addEventListener('offline',function(){document.body.classList.add('off');});if(!navigator.onLine)document.addEventListener('DOMContentLoaded',function(){document.body.classList.add('off');});var BACK=null;var CP=0,XP="img";
+var VER=627;function verTxt(){return Math.floor(VER/100)+"."+(VER-380)+".0";}window.addEventListener('online',function(){document.body.classList.remove('off');});window.addEventListener('offline',function(){document.body.classList.add('off');});if(!navigator.onLine)document.addEventListener('DOMContentLoaded',function(){document.body.classList.add('off');});var BACK=null;var CP=0,XP="img";
 function saveSet(){lsSet("ac_set",SET);}
 /* Retour au style simple : les brouillons enregistrés en ambiance « Stylé » repassent une fois en « Sobre » */
 (function(){try{if(SET.fxMig!==29){Object.keys(localStorage).filter(function(k){return k.indexOf("ac_d_")===0;}).forEach(function(k){var o=JSON.parse(localStorage.getItem(k));if(o&&o._st&&(o._st.fx===1||o._st.fx===0)){o._st.fx=3;localStorage.setItem(k,JSON.stringify(o));}});SET.fxMig=29;saveSet();}}catch(e){}})();
@@ -12189,15 +12199,15 @@ function idpSuitKey(){return [IDP.zoom,IDP.ox,IDP.oy].map(function(v){return Mat
 function idpSuitShown(){return !!(IDP.suitOn&&IDP.suit&&IDP.suitKey===idpSuitKey());}
 function idpSuitHtml(seg){if(!IDP.src)return "";var live=false;try{live=!!IA.live("costume");}catch(e){}
   var shown=idpSuitShown(),stale=!!(IDP.suitOn&&IDP.suit&&!shown),ref=!!IDP.sref;
-  return '<details class="more" id="ip_su"'+(IDP.suitOpen?' open':'')+'><summary>👔 '+TT("Costume")+(function(){try{var pr=live?IA.price("costume"):(ref&&IA.live("app_costume")?IA.price("app_costume"):0);return pr?' ('+pr+' '+TT("crédits")+')':'';}catch(e){return '';}})()+'</summary>'
+  return '<details class="more" id="ip_su"'+(IDP.suitOpen!==false?' open':'')+'><summary>👔 '+TT("Costume")+(function(){try{var pr=live?IA.price("costume"):(ref&&IA.live("app_costume")?IA.price("app_costume"):0);return pr?' ('+pr+' '+TT("crédits")+')':'';}catch(e){return '';}})()+'</summary>'
    +'<label>'+TT("Tenue modèle (facultatif)")+'</label>'
    +(live?seg("ip_sm",[["tete",TT("Avec une personne")],["sans",TT("Costume seul")]],idpSuitMode())
    +'<div class="hint k" style="margin-top:4px">'+(idpSuitMode()==="sans"?TT("Costume seul : photo du costume sans personne (cintre, mannequin ou à plat)."):TT("Avec une personne : photo d'une personne en costume."))+' '+TT("Yiri Assist t'habille avec ce costume, ton visage ne change pas.")+'</div>':'')
    +(ref?'<img id="ip_sri" alt="" src="'+IDP.sref.toDataURL("image/jpeg",0.6)+'" style="display:block;max-width:100%;max-height:120px;border-radius:10px;margin:4px 0 6px">':'')
-   +'<div class="row" style="gap:8px"><button class="btn sec full" id="ip_sb" style="flex:1">'+TT("Photos gratuites")+'</button><button class="btn sec full" id="ip_sp" style="flex:1">'+TT("Mon téléphone")+'</button></div>'
+   +'<button class="btn full" id="ip_sphone" style="margin-top:4px">📱 '+TT("Choisir un costume depuis mon téléphone")+'</button><button class="btn sec full" id="ip_sb" style="margin-top:6px">'+TT("Photos gratuites")+'</button>'
    +(ref?'<button class="btn sec full" id="ip_sx" style="margin-top:8px">'+TT("Retirer la tenue modèle")+'</button><div class="hint k">'+TT(live?"Yiri Assist met ce costume sur ta photo.":"Ta tête remplace celle de la photo modèle, le costume reste intact. Gratuit, sans Yiri Assist.")+'</div>'
         :(live?'<label>'+TT("Couleur du costume")+'</label>'+seg("ip_sc",SUITC.map(function(c){return [c[0],TT(c[1])];}),IDP.scol||"marine")
-          +'<label>'+TT("Cravate")+'</label>'+seg("ip_st",[["1",TT("Avec cravate")],["0",TT("Sans cravate")]],IDP.stie==="0"?"0":"1"):'<div class="hint k">'+TT("Choisis une photo de costume : ta tête remplacera la sienne.")+'</div>'))
+          +'<label>'+TT("Cravate")+'</label>'+seg("ip_st",[["1",TT("Avec cravate")],["0",TT("Sans cravate")]],IDP.stie==="0"?"0":"1"):'<div class="hint k">'+TT("Choisis une photo d'une personne en costume, de face, tête entière et haut du costume visibles : ta tête remplacera la sienne. Ton visage n'est jamais modifié. Gratuit.")+'</div>'))
    +(live&&idpTier()==="ia"?'<div class="hint k">✨ '+TT("Formule Yiri Assist : le fond est aussi refait avec la couleur choisie.")+'</div>':'')
    +((ref||live)?'<button class="btn full" id="ip_sgo" style="margin-top:10px">👔 '+TT(ref?"Mettre le costume de la photo":"Mettre le costume")+'</button>':'')
    +(shown&&IDP.suitKind!=="fond"?'<button class="btn sec full" id="ip_soff" style="margin-top:8px">'+TT("Retirer le costume")+'</button>':'')
@@ -12319,7 +12329,10 @@ function idpSuitSwap(){var S0=IDP.sref;if(!S0)return;IDP.suitOn=false;
       /* fond : si le fond est déjà remplacé, on détoure aussi la photo modèle pour garder un fond uni */
       if(IDP.cutOn){try{cutFree(S,function(cv){if(cv&&cv.width){var al=mk(S.width,S.height);al.getContext("2d").drawImage(cv,0,0,S.width,S.height);attempt(al,0);}else attempt(null,0);},function(){attempt(null,0);});}catch(e){attempt(null,0);}}
       else attempt(null,0);});}
-  if(!IDP.cut){toast(TT("Détourage en cours…"));idpOnline(function(ok){if(ok&&IDP.cut)go();else toast(TT("Le costume n'a pas abouti."));},"modnet");}else go();}
+  function local(){if(IDP.cut){go();return;}idpOnline(function(ok){if(ok&&IDP.cut)go();else toast(TT("Le costume n'a pas abouti."));},"modnet");}
+  /* contour de la tête le plus net possible : détourage Cloudflare (gratuit) si disponible, sinon celui du téléphone */
+  var cfOk=false;try{cfOk=navigator.onLine&&IA.live("detour");}catch(e){}
+  if(IDP.how!=="cf"&&cfOk){toast(TT("Détourage précis de ta tête…"));idpOnline(function(ok){if(ok&&IDP.cut)go();else local();},"cf");}else local();}
 /* ===== v483 : bascule « avec une personne » / « costume seul » ===== */
 function idpSuitMode(){return IDP.smode==="sans"?"sans":"tete";}
 var SUITQ={tete:[["Homme costume","homme d'affaires portrait costume"],["Femme tailleur","femme d'affaires portrait tailleur"],["Costume africain","homme africain costume portrait"],["Tenue traditionnelle","homme africain tenue traditionnelle portrait"]],
@@ -12364,7 +12377,7 @@ function idpSuitRun(opt){opt=opt||{};IDP.suitOn=false;var g=idpGeom(),H=900,W=Ma
 function idpSuitBind(sgm,$){var su=$("ip_su");if(!su)return;su.addEventListener("toggle",function(){IDP.suitOpen=su.open;});
   if($("ip_sc"))sgm("ip_sc","scol");if($("ip_sm"))sgm("ip_sm","smode");if($("ip_st"))sgm("ip_st","stie");
   $("ip_sb").onclick=function(){var lv=false;try{lv=!!IA.live("costume");}catch(e){}var Q=SUITQ[lv?idpSuitMode():"tete"];pxOpen(Q[0][1],function(im){idpSuitRef(im,function(c){IDP.sref=c;IDP.suitOpen=true;idpBody();toast(TT("Tenue modèle choisie"));});},{cats:Q});};
-  $("ip_sp").onclick=function(){var f=document.createElement("input");f.type="file";f.accept="image/*";f.onchange=function(){var fl=f.files&&f.files[0];if(!fl)return;var u=URL.createObjectURL(fl),im=new Image();im.onload=function(){URL.revokeObjectURL(u);idpSuitRef(im,function(c){IDP.sref=c;IDP.suitOpen=true;idpBody();toast(TT("Tenue modèle choisie"));});};im.onerror=function(){toast("Image illisible");};im.src=u;};f.click();};
+  $("ip_sphone").onclick=function(){var f=document.createElement("input");f.type="file";f.accept="image/*";f.onchange=function(){var fl=f.files&&f.files[0];if(!fl)return;var u=URL.createObjectURL(fl),im=new Image();im.onload=function(){URL.revokeObjectURL(u);idpSuitRef(im,function(c){IDP.sref=c;IDP.suitOpen=true;idpBody();toast(TT("Tenue modèle choisie"));});};im.onerror=function(){toast("Image illisible");};im.src=u;};f.click();};
   var sx=$("ip_sx");if(sx)sx.onclick=function(){IDP.sref=null;idpBody();};
   var sgo=$("ip_sgo");if(sgo)sgo.onclick=function(){var live=false;try{live=!!IA.live("costume");}catch(e){}if(live)idpSuitRun();else if(IDP.sref)idpSuitSwap();};
   var so=$("ip_soff");if(so)so.onclick=function(){IDP.suitOn=false;idpBody();toast(TT("Costume retiré"));};}
@@ -12884,11 +12897,12 @@ function idpOnline(done,mode){
   idpStat((mode==='fast'?"✨ "+t0:"🌐 "+t0+" "+TT("La première fois, le modèle (quelques Mo) est téléchargé, une seule fois.")));
   function end(ok,c){if(fin)return;fin=true;IDP.err=ok?"":(String((c&&c.message)||c||"délai dépassé").slice(0,80)+(window.AIMOD?" · "+window.AIMOD:""));clearTimeout(stall);clearTimeout(cap);IDP.busy=false;idpStat("");
     if(ok){try{var q=mk(48,64),qg=q.getContext("2d");qg.drawImage(c,0,0,48,64);var qd=qg.getImageData(0,0,48,64).data,qn=0,qi;for(qi=3;qi<qd.length;qi+=4)if(qd[qi]>127)qn++;if(qn<48*64*0.04){ok=false;c=new Error("détourage vide");}}catch(e0){}}
-    if(ok){var h=idpHeadFromAlpha(c);if(h&&!IDP.headFace)IDP.head=h;IDP.cut=c;IDP.cutOn=true;IDP.how=mode==='premium'?"srv":"free";if(IDP.suitKind==="fond")IDP.suitOn=false;if(h)idpFit();idpBody();done&&done(true);}
+    if(ok){var h=idpHeadFromAlpha(c);if(h&&!IDP.headFace)IDP.head=h;IDP.cut=c;IDP.cutOn=true;IDP.how=mode==='premium'?"srv":mode==='cf'?"cf":"free";if(IDP.suitKind==="fond")IDP.suitOn=false;if(h)idpFit();idpBody();done&&done(true);}
+    else if(mode==='cf'){idpBody();done&&done(false);} /* détourage Cloudflare : échec silencieux, l'appelant bascule sur le détourage du téléphone */
     else{toast(TT("Le détourage en ligne n'a pas abouti (connexion trop lente ?).")+(IDP.err?" ["+IDP.err+"]":""));idpBody();idpStat("⚠ "+TT("Le détourage n'a pas abouti.")+(IDP.err?" Raison : "+IDP.err+".":"")+" "+TT("Fais une capture de ce message."));done&&done(false);}}
   function arm(){clearTimeout(stall);stall=setTimeout(function(){end(false);},100000);}
   arm();cap=setTimeout(function(){end(false);},240000);
-  (mode==='fast'?mpCutout:mode==='free'?cutFree:mode==='modnet'?aiCutout:mode==='premium'?function(i,c,f){cutPremium(i,c,f,'portrait');}:cutBest)(IDP.src,function(r){if(fin)return;try{IDP.rawcut=r._raw||r;IDP.rawcutSrc=IDP.src;var c=idpPost(r,(IDP.hs==null?50:IDP.hs)/50);end(true,c);}catch(e){end(false,e);}},function(e){end(false,e);},function(k,cu,to){arm();if(k==="run"){var st0=document.getElementById("ip_stat");if(st0&&!fin)st0.textContent="⚙️ "+TT("Analyse de la photo…");return;}
+  (mode==='fast'?mpCutout:mode==='free'?cutFree:mode==='modnet'?aiCutout:mode==='cf'?cutCF:mode==='premium'?function(i,c,f){cutPremium(i,c,f,'portrait');}:cutBest)(IDP.src,function(r){if(fin)return;try{IDP.rawcut=r._raw||r;IDP.rawcutSrc=IDP.src;var c=idpPost(r,(IDP.hs==null?50:IDP.hs)/50);end(true,c);}catch(e){end(false,e);}},function(e){end(false,e);},function(k,cu,to){arm();if(k==="run"){var st0=document.getElementById("ip_stat");if(st0&&!fin)st0.textContent="⚙️ "+TT("Analyse de la photo…");return;}
     if(to>0){var st=document.getElementById("ip_stat");if(st&&!fin)st.textContent="🌐 "+t0+" "+Math.round(100*cu/to)+" %";}});
 }
 function idpAuto(done){
@@ -14260,7 +14274,7 @@ var IA=(function(){
   function did(){var x="";try{x=localStorage.getItem("ac_did")||"";if(!x){x="d"+Date.now().toString(36)+Math.random().toString(36).slice(2,8);localStorage.setItem("ac_did",x);}}catch(e){}return x;}
   function play(){try{return window.YIRI_PLAY===true||localStorage.getItem("yiri_play")==="1";}catch(e){return window.YIRI_PLAY===true;}}
   function ads(){try{return play()||window.YIRI_APK_ADS===true;}catch(e){return false;}} /* APK : mêmes services gratuits avec publicité, mais les services payants restent payants et sans publicité */
-  function free(k){k=String(k);/* Portrait studio : gratuit pour tous (limité par jour) tant qu'aucun prix n'est fixé dans l'administration */if(k==="studio"&&!((d&&d.v&&d.v.prix&&d.v.prix.studio)>0))return true;return ads()&&/^(scan|ocr|bg|pdf|corr[1-4]?|corr_essai|cf_texte|cf_image|studio)$/.test(k);}
+  function free(k){k=String(k);/* Portrait studio : gratuit pour tous (limité par jour) tant qu'aucun prix n'est fixé dans l'administration */if((k==="studio"||k==="detour")&&!((d&&d.v&&d.v.prix&&d.v.prix[k])>0))return true;return ads()&&/^(scan|ocr|bg|pdf|corr[1-4]?|corr_essai|cf_texte|cf_image|studio|detour)$/.test(k);}
   function runFree(L,cb){ /* L : [{kind,payload}] ; une seule publicité, puis chaque appel part avec « play » (gratuit, limité par jour) */
     var res=[],i=0;ad(function(){(function next(){if(i>=L.length){cb(null,res);return;}var x=L[i];tsToken(function(tk){exec(x.kind,Object.assign({},x.payload,{play:true},tk?{ts:tk}:{}),function(e,j){if(e){cb(e,res);return;}res.push(j);i++;next();});});})();});}
   /* Turnstile (Cloudflare) : preuve « vrai humain » pour chaque appel gratuit. Inactif tant que YIRI_TS_KEY (clé de site, publique) est vide.

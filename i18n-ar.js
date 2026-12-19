@@ -23,3 +23,5 @@ Object.assign(window.I18N_P.ar,{"Voix standard · femme · gratuite": "صوت ق
 Object.assign(window.I18N_P.ar,{"Création du fond de ta vidéo…":"جارٍ إنشاء خلفية الفيديو…"});
 
 Object.assign(window.I18N_P.ar,{"Photo un peu floue : rapproche-toi et attends la mise au point.": "الصورة غير واضحة: اقترب وانتظر التركيز.", "Photo sombre : place la page sous une meilleure lumière.": "الصورة داكنة: ضع الصفحة في إضاءة أفضل.", "Un bord de la page semble coupé : recule un peu.": "يبدو أن حافة الصفحة مقطوعة: ابتعد قليلاً.", "Reflet sur la page : incline légèrement le document.": "انعكاس على الصفحة: أمل المستند قليلاً."});
+
+Object.assign(window.I18N_P.ar,{"Proposer un message (gratuit)": "اقتراح رسالة (مجاني)", "Créer un fond réaliste de la fête (gratuit)": "إنشاء خلفية واقعية للمناسبة (مجاني)", "Message proposé. Modifie-le si tu veux.": "تم اقتراح رسالة. عدّلها إن شئت.", "Fond créé.": "تم إنشاء الخلفية."});

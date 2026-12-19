@@ -23,3 +23,5 @@ Object.assign(window.I18N_P.pt,{"Voix standard · femme · gratuite": "Voz padr�
 Object.assign(window.I18N_P.pt,{"Création du fond de ta vidéo…":"Criando o fundo do seu vídeo…"});
 
 Object.assign(window.I18N_P.pt,{"Photo un peu floue : rapproche-toi et attends la mise au point.": "Foto desfocada: aproxime-se e espere o foco.", "Photo sombre : place la page sous une meilleure lumière.": "Foto escura: coloque a página com melhor luz.", "Un bord de la page semble coupé : recule un peu.": "Uma borda da página parece cortada: afaste-se um pouco.", "Reflet sur la page : incline légèrement le document.": "Reflexo na página: incline um pouco o documento."});
+
+Object.assign(window.I18N_P.pt,{"Proposer un message (gratuit)": "Sugerir uma mensagem (grátis)", "Créer un fond réaliste de la fête (gratuit)": "Criar um fundo realista da festa (grátis)", "Message proposé. Modifie-le si tu veux.": "Mensagem sugerida. Edite se quiser.", "Fond créé.": "Fundo criado."});

@@ -21,3 +21,5 @@ Object.assign(window.I18N_P.ar,{"Rythme de la voix": "سرعة الصوت", "Len
 Object.assign(window.I18N_P.ar,{"Voix standard · femme · gratuite": "صوت قياسي · نسائي · مجاني", "Voix standard · homme · gratuite": "صوت قياسي · رجالي · مجاني", "Voix standard : 35 secondes au maximum (environ 420 caractères).": "الصوت القياسي: 35 ثانية كحد أقصى (نحو 420 حرفًا).", "Texte trop long : 35 secondes au maximum (environ 420 caractères).": "النص طويل جدًا: 35 ثانية كحد أقصى (نحو 420 حرفًا).", "Écris d'abord le texte à lire.": "اكتب أولًا النص المراد قراءته.", "Service momentanément indisponible.": "الخدمة غير متاحة مؤقتًا."});
 
 Object.assign(window.I18N_P.ar,{"Création du fond de ta vidéo…":"جارٍ إنشاء خلفية الفيديو…"});
+
+Object.assign(window.I18N_P.ar,{"Photo un peu floue : rapproche-toi et attends la mise au point.": "الصورة غير واضحة: اقترب وانتظر التركيز.", "Photo sombre : place la page sous une meilleure lumière.": "الصورة داكنة: ضع الصفحة في إضاءة أفضل.", "Un bord de la page semble coupé : recule un peu.": "يبدو أن حافة الصفحة مقطوعة: ابتعد قليلاً.", "Reflet sur la page : incline légèrement le document.": "انعكاس على الصفحة: أمل المستند قليلاً."});

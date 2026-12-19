@@ -1105,7 +1105,7 @@ function cutWhy(e){var m=String((e&&(e.message||e))||"").slice(0,70);return m;}
 function smartCutout(im,cb,fail,mode){if(!im){toast("Ajoute d'abord une photo.");fail&&fail();return;}cutBest(im,cb,function(e2,e1){
   var a=cutWhy(e2),b=cutWhy(e1);
   if(/personne non d/i.test(a)||/personne non d/i.test(b))toast(TT("Personne non détectée sur la photo : essaie une photo de face, bien éclairée."));
-  else toast(TT("Détourage impossible. Vérifie internet puis réessaie.")+" ["+(a||"?")+(b&&b!==a?" / "+b:"")+"]");
+  else toast(TT("Détourage impossible. Vérifie internet puis réessaie."));
   fail&&fail(e2,e1);},undefined,mode);}
 function smartCutout2(im,cb,fail){smartCutout(im,cb,fail,"portrait");}
 var PHLOADING=false;
@@ -1144,7 +1144,7 @@ function brandVal(b){
 var SET_DEF={pays:"",fxMig:0,sonOuv:"0",theme:"auto",ts:100,q:93,wm:false,wmt:"Créé avec YiriDesign",devise:"FCFA",mention:"",ind:"226",tpl:0,fmt:"A4",fit:"contain",vmode:"ad",vfmt:"v",vdur:4,vfx:"zoom",vend:true,vfps:30,vres:720,vtr:0.55,vvol:90,vbr:"auto",vwake:true,marge:0,wmpos:"bas",wmop:35,cols:2,hide:[],datefmt:"num",invPre:"",invNext:1,autosave:true,pin:"",perf:"auto"};var SET=(function(){var o={},sv=lsGet("ac_set",{}),k;for(k in SET_DEF)o[k]=SET_DEF[k];if(sv&&typeof sv==="object")for(k in sv)o[k]=sv[k];return o;})();
 SET.hide=SET.hide||[];if(SET.vfps==null){SET.vfps=30;SET.vres=720;SET.vtr=0.55;SET.vvol=90;SET.vbr="auto";SET.vwake=true;SET.marge=0;SET.wmpos="bas";SET.wmop=35;SET.cols=2;SET.datefmt="num";SET.invPre="";SET.invNext=1;SET.autosave=true;SET.pin="";SET.vmode="ad";SET.vfmt="v";SET.vdur=4;SET.vfx="zoom";SET.vend=true;}
 var UIIMG={st:0,q:[]};function uiImg(cb){if(window.UI_IMG){cb();return;}UIIMG.q.push(cb);if(UIIMG.st)return;UIIMG.st=1;var sc=document.createElement("script");sc.src="ui-img.js?v="+(window.VER||0);sc.onload=function(){var q=UIIMG.q;UIIMG.q=[];q.forEach(function(f){try{f();}catch(e){}});};sc.onerror=function(){UIIMG.st=0;UIIMG.q=[];};document.head.appendChild(sc);}
-var VER=641;function verTxt(){return Math.floor(VER/100)+"."+(VER-380)+".0";}window.addEventListener('online',function(){document.body.classList.remove('off');});window.addEventListener('offline',function(){document.body.classList.add('off');});if(!navigator.onLine)document.addEventListener('DOMContentLoaded',function(){document.body.classList.add('off');});var BACK=null;var CP=0,XP="img";
+var VER=642;function verTxt(){return Math.floor(VER/100)+"."+(VER-380)+".0";}window.addEventListener('online',function(){document.body.classList.remove('off');});window.addEventListener('offline',function(){document.body.classList.add('off');});if(!navigator.onLine)document.addEventListener('DOMContentLoaded',function(){document.body.classList.add('off');});var BACK=null;var CP=0,XP="img";
 function saveSet(){lsSet("ac_set",SET);}
 /* Retour au style simple : les brouillons enregistrés en ambiance « Stylé » repassent une fois en « Sobre » */
 (function(){try{if(SET.fxMig!==29){Object.keys(localStorage).filter(function(k){return k.indexOf("ac_d_")===0;}).forEach(function(k){var o=JSON.parse(localStorage.getItem(k));if(o&&o._st&&(o._st.fx===1||o._st.fx===0)){o._st.fx=3;localStorage.setItem(k,JSON.stringify(o));}});SET.fxMig=29;saveSet();}}catch(e){}})();
@@ -12946,7 +12946,7 @@ function idpOnline(done,mode){
     if(ok){try{var q=mk(48,64),qg=q.getContext("2d");qg.drawImage(c,0,0,48,64);var qd=qg.getImageData(0,0,48,64).data,qn=0,qi;for(qi=3;qi<qd.length;qi+=4)if(qd[qi]>127)qn++;if(qn<48*64*0.04){ok=false;c=new Error("détourage vide");}}catch(e0){}}
     if(ok){var h=idpHeadFromAlpha(c);if(h&&!IDP.headFace)IDP.head=h;IDP.cut=c;IDP.cutOn=true;IDP.how=mode==='premium'?"srv":mode==='cf'?"cf":"free";if(IDP.suitKind==="fond")IDP.suitOn=false;if(h)idpFit();idpBody();done&&done(true);}
     else if(mode==='cf'){idpBody();done&&done(false);} /* détourage Cloudflare : échec silencieux, l'appelant bascule sur le détourage du téléphone */
-    else{toast(TT("Le détourage en ligne n'a pas abouti (connexion trop lente ?).")+(IDP.err?" ["+IDP.err+"]":""));idpBody();idpStat("⚠ "+TT("Le détourage n'a pas abouti.")+(IDP.err?" Raison : "+IDP.err+".":"")+" "+TT("Fais une capture de ce message."));done&&done(false);}}
+    else{toast(TT("Le détourage en ligne n'a pas abouti (connexion trop lente ?)."));idpBody();idpStat("⚠ "+TT("Le détourage n'a pas abouti."));done&&done(false);}}
   function arm(){clearTimeout(stall);stall=setTimeout(function(){end(false);},100000);}
   arm();cap=setTimeout(function(){end(false);},240000);
   (mode==='fast'?mpCutout:mode==='free'?cutFree:mode==='modnet'?aiCutout:mode==='cf'?cutCF:mode==='premium'?function(i,c,f){cutPremium(i,c,f,'portrait');}:cutBest)(IDP.src,function(r){if(fin)return;try{IDP.rawcut=r._raw||r;IDP.rawcutSrc=IDP.src;var c=idpPost(r,(IDP.hs==null?50:IDP.hs)/50);end(true,c);}catch(e){end(false,e);}},function(e){end(false,e);},function(k,cu,to){arm();if(k==="run"){var st0=document.getElementById("ip_stat");if(st0&&!fin)st0.textContent="⚙️ "+TT("Analyse de la photo…");return;}
@@ -14347,7 +14347,7 @@ var IA=(function(){
   function ad(cb){if(!adOn()){if(window.YIRI_APK_ADS){try{toastL("Pub : "+(!window.YIRI_AD_UNIT?"identifiant absent":(!adPlug()?"module absent":"inactive")),15000);}catch(e){}}cb(true);return;}var A=adPlug(),done=false;function fin(v){if(done)return;done=true;cb(v);}
     setTimeout(function(){if(!done&&window.YIRI_APK_ADS){try{toastL("Pub : délai dépassé",15000);}catch(e){}}fin(true);},20000);
     try{var ini=window.YIRI_AD_INI||(window.YIRI_AD_INI=Promise.resolve(A.initialize?A.initialize({}):0).catch(function(){}));
-      ini.then(function(){return A.prepareRewardVideoAd({adId:window.YIRI_AD_UNIT});}).then(function(){return A.showRewardVideoAd();}).then(function(){fin(true);}).catch(function(x){try{var ds="";try{ds=(x&&x.message)||(typeof x==="string"?x:JSON.stringify(x))||"";if(x&&x.code!=null)ds+=" [code "+x.code+"]";}catch(z){ds=String(x);}window.YIRI_AD_ERR=ds;console.log("pub: "+ds);if(window.YIRI_APK_ADS)toastL(TT("Publicité momentanément indisponible. Ton export continue.")+" ["+String(ds).slice(0,70)+"]",9000);}catch(y){}fin(true);});}catch(e){fin(true);}}
+      ini.then(function(){return A.prepareRewardVideoAd({adId:window.YIRI_AD_UNIT});}).then(function(){return A.showRewardVideoAd();}).then(function(){fin(true);}).catch(function(x){try{var ds="";try{ds=(x&&x.message)||(typeof x==="string"?x:JSON.stringify(x))||"";if(x&&x.code!=null)ds+=" [code "+x.code+"]";}catch(z){ds=String(x);}window.YIRI_AD_ERR=ds;console.log("pub: "+ds);if(window.YIRI_APK_ADS)toastL(TT("Publicité momentanément indisponible. Ton export continue."),5000);}catch(y){}fin(true);});}catch(e){fin(true);}}
   function live(k){if(k&&play()&&!free(k))return false;/* version Play : seuls les services gratuits avec pub restent, plus aucune option Yiri Assist payante */return !!(d&&d.v&&d.v.actif===true&&Date.now()-(d.t||0)<7*86400000)&&(!k||price(k)>0||free(k)||(/_essai$/.test(k)&&d.v.prix&&d.v.prix[k]===0));}
   var IMG_PAUSE=["logo","fond","retouche","costume","app_costume","studio_ia"];/* pause : images IA, facturation non activée. Vider cette liste pour réactiver. */
   function prem(k){try{return !!(d&&d.v&&d.v.prix&&d.v.prix[k]>0&&IMG_PAUSE.indexOf(k)<0);}catch(e){return false;}} /* service premium = service payant (prix > 0) : jamais de publicité */
@@ -16184,7 +16184,7 @@ var LOG=(function(){
     document.getElementById("lg_st").onclick=function(){SET.statsOff=st();saveSet();screenLog();};
     var nt=document.getElementById("ttl"),tp=0,tt=null;if(nt)nt.onclick=function(){if(!document.getElementById("lg_st"))return;tp++;clearTimeout(tt);tt=setTimeout(function(){tp=0;},1500);if(tp>=5){tp=0;if(SET.dev){SET.dev=false;saveSet();toast("Mode développeur désactivé");screenLog();return;}devCheck(function(ok){if(!ok)return;SET.dev=true;saveSet();toast("Mode développeur activé");screenLog();});}};
     var lse=document.getElementById("lg_se");if(lse)lse.onclick=function(){if(!navigator.onLine){toast(TT("Il faut internet pour ce test."));return;}
-      if(window.Sentry&&Sentry.captureMessage){try{Sentry.captureMessage("Test YiriDesign v"+VER,"error");toast(TT("Erreur test envoyée : regarde dans le suivi des erreurs dans 1 minute."));}catch(e){toast(TT("Suivi des erreurs")+" : "+e.message);}}
+      if(window.Sentry&&Sentry.captureMessage){try{Sentry.captureMessage("Test YiriDesign v"+VER,"error");toast(TT("Erreur test envoyée : regarde dans le suivi des erreurs dans 1 minute."));}catch(e){toast(TT("Une erreur est survenue. Réessaie."));}}
       else toast(TT("Le suivi des erreurs n'est pas encore chargé : attends 10 secondes avec internet, puis réessaie."));};
     document.getElementById("lg_rp").onclick=function(){sendReport();};gB("lg_js",function(){dl(new Blob([json()],{type:"application/json"}),"journal_yiridesign.json");});
     gB("lg_cs",function(){dl(new Blob(["﻿"+csv()],{type:"text/csv"}),"journal_yiridesign.csv");});

@@ -29,3 +29,5 @@ Object.assign(window.I18N_P.zh,{"Proposer un message (gratuit)": "建议一条�
 Object.assign(window.I18N_P.zh,{"Proposer une phrase (gratuit)": "建议一句话（免费）", "Proposer une phrase d'hommage (gratuit)": "建议一句悼念语（免费）", "Neutre": "中立", "Chrétien": "基督教", "Musulman": "穆斯林", "Appuie sur la phrase que tu veux :": "点按你想要的句子：", "Phrase choisie. Modifie-la si tu veux.": "已选择句子，可自行修改。", "Phrase avant le prénom (facultatif)": "名字前的一句话（可选）", "Formule d'hommage (facultatif)": "悼念语（可选）", "Ex : Joyeux anniversaire à": "例：生日快乐，", "Ex : Que son âme repose en paix": "例：愿他安息"});
 
 Object.assign(window.I18N_P.zh,{"hier":"昨天","il y a":"前"});
+
+Object.assign(window.I18N_P.zh,{"Commence par ton pays": "先选择你的国家", "Avant de créer, ouvre Paramètres › Général › Pays et région. Choisis ton pays : le drapeau, l'indicatif, la devise, la date et les fêtes de tes affiches seront justes.": "创建之前，请打开 设置 › 常规 › 国家和地区，选择你的国家：这样设计中的国旗、区号、货币、日期和节日才会正确。", "📍 Avant de commencer : ouvre « Pays et région » et renseigne ton pays. Tes affiches, factures et fêtes seront alors à ton pays (drapeau, indicatif, devise, dates).": "开始之前：打开“国家和地区”并填写你的国家。这样海报、发票和节日都会符合你的国家（国旗、区号、货币、日期）。"});

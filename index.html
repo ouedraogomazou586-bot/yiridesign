@@ -1161,7 +1161,7 @@ applyTheme();
 var CUR=null, DATA={}, ST={pal:0,font:0,tpl:0,photo:null,logo:true,sym:0}, TAB="c", PRE=[];
 var app=document.getElementById("app"), ttl=document.getElementById("ttl"), backB=document.getElementById("back");
 function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];});}
-function toast(m){var t=document.createElement("div");t.className="toast";t.textContent=m;document.body.appendChild(t);setTimeout(function(){t.remove();},2600);}
+function toast(m){m=String(m==null?"":m);if(/\(?\blignes? ?\d|\bline \d|\w+Error\b|\[object|undefined|<anonymous>|\.js\b|\bat [^ ]+:\d+|@https?:|\bstack\b|\bnull\b|\bNaN\b/i.test(m)||m.length>400)m=TT("Une erreur est survenue. Réessaie.");var t=document.createElement("div");t.className="toast";t.textContent=m;document.body.appendChild(t);setTimeout(function(){t.remove();},2600);}
 
 /* ============ Outils de dessin ============ */
 /* ---- Ambiances : Sobre / Stylé / Luxe ---- */
@@ -4097,7 +4097,7 @@ function apkCheck(){try{if(!(window.NAT&&NAT.is())||!APKV||!navigator.onLine)ret
   document.getElementById("apk_x").onclick=function(){try{sessionStorage.setItem("apk_skip",String(j.v));}catch(e){}b.remove();};}).catch(function(){});}
 setTimeout(apkCheck,6000);
 /* v393 : les erreurs techniques ne sont jamais montrées telles quelles */
-function uErr(m){m=String((m&&m.message)||m||"").trim();if(!m||m.length>140||/[A-Za-z]+Error|undefined|null|NaN|Cannot|Failed|fetch|JSON|Unexpected|propert|function|is not|\bat\b|https?:|status|\bapi\b|\bkey\b|token|supabase|pixabay|pexels|gemini|google|cloudflare|deepgram|kokoro|azure|whisper|llama|photoroom|fournisseur|openai|\bcf_|modnet|onnx|wasm|quota|\b(HTTP|code) ?\d{3}\b/i.test(m))return TT("Une erreur est survenue. Réessaie.");return m;}
+function uErr(m){m=String((m&&m.message)||m||"").trim();if(!m||m.length>140||/[A-Za-z]+Error|undefined|null|NaN|Cannot|Failed|fetch|JSON|\blignes? ?\d|\bline \d|\.js\b|<anonymous>|Unexpected|propert|function|is not|\bat\b|https?:|status|\bapi\b|\bkey\b|token|supabase|pixabay|pexels|gemini|google|cloudflare|deepgram|kokoro|azure|whisper|llama|photoroom|fournisseur|openai|\bcf_|modnet|onnx|wasm|quota|\b(HTTP|code) ?\d{3}\b/i.test(m))return TT("Une erreur est survenue. Réessaie.");return m;}
 /* v393 : bouton « Installer sur l'écran d'accueil » */
 var BIP=null,INSTQ=/[?&]install=1/.test(location.search);
 window.addEventListener("beforeinstallprompt",function(e){e.preventDefault();BIP=e;try{localStorage.removeItem("yiri_inst");}catch(x){}instPaint();});

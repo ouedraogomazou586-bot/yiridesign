@@ -35,10 +35,11 @@ jobs:
           test $(stat -c%s $D/blaze_face_short_range.tflite) -gt 100000
       - name: Modèle de détourage ultra-fin (facultatif)
         if: ${{ github.event.inputs.fin == 'oui' }}
+        env:
+          R: ${{ github.event.inputs.depot_fin }}
+          F: ${{ github.event.inputs.fichier_fin }}
         run: |
           set -e
-          R="${{ github.event.inputs.depot_fin }}"
-          F="${{ github.event.inputs.fichier_fin }}"
           echo "== Fiche du modèle =="
           curl -fsSL "https://huggingface.co/api/models/$R" -o info.json
           python3 - <<'PY'

@@ -37,3 +37,5 @@ Object.assign(window.I18N_P.es,{"Outils gratuits pour ton document": "Herramient
 Object.assign(window.I18N_P.es,{"Lumière et ombre": "Luz y sombra", "Ombre au sol": "Sombra en el suelo", "Ombre à gauche": "Sombra a la izquierda", "Ombre à droite": "Sombra a la derecha", "Lumière de côté": "Luz lateral", "Aucune": "Ninguna", "Gauche": "Izquierda", "Droite": "Derecha", "Liseré lumineux autour de la personne": "Brillo alrededor de la persona", "Assombrir les bords": "Oscurecer los bordes", "Luminosité de la personne": "Luminosidad de la persona"});
 
 Object.assign(window.I18N_P.es,{"Montage naturel (bords doux, couleurs du décor)": "Montaje natural (bordes suaves, colores del decorado)"});
+
+Object.assign(window.I18N_P.es,{"Décors créés par Yiri Assist (gratuit)": "Decorados creados por Yiri Assist (gratis)", "Le décor est créé sans ta photo : ton visage reste exactement celui de la photo. Quelques essais gratuits par jour.": "El decorado se crea sin tu foto: tu rostro queda exactamente como en la foto. Algunos intentos gratis al día.", "Studio gris": "Estudio gris", "Studio chaud": "Estudio cálido", "Jardin": "Jardín"});

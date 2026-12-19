@@ -37,3 +37,5 @@ Object.assign(window.I18N_P.zh,{"Outils gratuits pour ton document": "文档免�
 Object.assign(window.I18N_P.zh,{"Lumière et ombre": "光线与阴影", "Ombre au sol": "地面阴影", "Ombre à gauche": "阴影在左", "Ombre à droite": "阴影在右", "Lumière de côté": "侧光", "Aucune": "无", "Gauche": "左", "Droite": "右", "Liseré lumineux autour de la personne": "人物周围的光晕", "Assombrir les bords": "压暗边缘", "Luminosité de la personne": "人物亮度"});
 
 Object.assign(window.I18N_P.zh,{"Montage naturel (bords doux, couleurs du décor)": "自然合成（柔和边缘，匹配背景色彩）"});
+
+Object.assign(window.I18N_P.zh,{"Décors créés par Yiri Assist (gratuit)": "Yiri Assist 创建的场景（免费）", "Le décor est créé sans ta photo : ton visage reste exactement celui de la photo. Quelques essais gratuits par jour.": "场景不使用你的照片生成：你的脸与照片中完全一致。每天有几次免费尝试。", "Studio gris": "灰色影棚", "Studio chaud": "暖色影棚", "Jardin": "花园"});

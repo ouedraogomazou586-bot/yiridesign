@@ -37,3 +37,5 @@ Object.assign(window.I18N_P.ar,{"Outils gratuits pour ton document": "أدوات
 Object.assign(window.I18N_P.ar,{"Lumière et ombre": "الضوء والظل", "Ombre au sol": "ظل على الأرض", "Ombre à gauche": "ظل إلى اليسار", "Ombre à droite": "ظل إلى اليمين", "Lumière de côté": "ضوء جانبي", "Aucune": "بدون", "Gauche": "يسار", "Droite": "يمين", "Liseré lumineux autour de la personne": "توهج حول الشخص", "Assombrir les bords": "تعتيم الحواف", "Luminosité de la personne": "سطوع الشخص"});
 
 Object.assign(window.I18N_P.ar,{"Montage naturel (bords doux, couleurs du décor)": "دمج طبيعي (حواف ناعمة وألوان الخلفية)"});
+
+Object.assign(window.I18N_P.ar,{"Décors créés par Yiri Assist (gratuit)": "خلفيات أنشأها Yiri Assist (مجانًا)", "Le décor est créé sans ta photo : ton visage reste exactement celui de la photo. Quelques essais gratuits par jour.": "تُنشأ الخلفية دون صورتك: يبقى وجهك تمامًا كما في الصورة. بضع محاولات مجانية في اليوم.", "Studio gris": "استوديو رمادي", "Studio chaud": "استوديو دافئ", "Jardin": "حديقة"});

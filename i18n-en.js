@@ -37,3 +37,5 @@ Object.assign(window.I18N_P.en,{"Outils gratuits pour ton document": "Free tools
 Object.assign(window.I18N_P.en,{"Lumière et ombre": "Light and shadow", "Ombre au sol": "Floor shadow", "Ombre à gauche": "Shadow on the left", "Ombre à droite": "Shadow on the right", "Lumière de côté": "Side light", "Aucune": "None", "Gauche": "Left", "Droite": "Right", "Liseré lumineux autour de la personne": "Glow around the person", "Assombrir les bords": "Darken the edges", "Luminosité de la personne": "Brightness of the person"});
 
 Object.assign(window.I18N_P.en,{"Montage naturel (bords doux, couleurs du décor)": "Natural blend (soft edges, colours from the scene)"});
+
+Object.assign(window.I18N_P.en,{"Décors créés par Yiri Assist (gratuit)": "Scenes created by Yiri Assist (free)", "Le décor est créé sans ta photo : ton visage reste exactement celui de la photo. Quelques essais gratuits par jour.": "The scene is created without your photo: your face stays exactly as in the photo. A few free tries per day.", "Studio gris": "Grey studio", "Studio chaud": "Warm studio", "Jardin": "Garden"});

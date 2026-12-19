@@ -25,3 +25,5 @@ Object.assign(window.I18N_P.zh,{"Création du fond de ta vidéo…":"正在制�
 Object.assign(window.I18N_P.zh,{"Photo un peu floue : rapproche-toi et attends la mise au point.": "照片有点模糊：靠近一点并等待对焦。", "Photo sombre : place la page sous une meilleure lumière.": "照片太暗：请把页面放到更亮的地方。", "Un bord de la page semble coupé : recule un peu.": "页面边缘似乎被截掉：请稍微后退。", "Reflet sur la page : incline légèrement le document.": "页面有反光：请稍微倾斜文件。"});
 
 Object.assign(window.I18N_P.zh,{"Proposer un message (gratuit)": "建议一条祝福语（免费）", "Créer un fond réaliste de la fête (gratuit)": "生成节日写实背景（免费）", "Message proposé. Modifie-le si tu veux.": "已建议祝福语，可自行修改。", "Fond créé.": "背景已生成。"});
+
+Object.assign(window.I18N_P.zh,{"Proposer une phrase (gratuit)": "建议一句话（免费）", "Proposer une phrase d'hommage (gratuit)": "建议一句悼念语（免费）", "Neutre": "中立", "Chrétien": "基督教", "Musulman": "穆斯林", "Appuie sur la phrase que tu veux :": "点按你想要的句子：", "Phrase choisie. Modifie-la si tu veux.": "已选择句子，可自行修改。", "Phrase avant le prénom (facultatif)": "名字前的一句话（可选）", "Formule d'hommage (facultatif)": "悼念语（可选）", "Ex : Joyeux anniversaire à": "例：生日快乐，", "Ex : Que son âme repose en paix": "例：愿他安息"});

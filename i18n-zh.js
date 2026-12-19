@@ -21,3 +21,5 @@ Object.assign(window.I18N_P.zh,{"Rythme de la voix": "语音节奏", "Lent": "�
 Object.assign(window.I18N_P.zh,{"Voix standard · femme · gratuite": "标准语音 · 女声 · 免费", "Voix standard · homme · gratuite": "标准语音 · 男声 · 免费", "Voix standard : 35 secondes au maximum (environ 420 caractères).": "标准语音：最长 35 秒（约 420 个字符）。", "Texte trop long : 35 secondes au maximum (environ 420 caractères).": "文本太长：最长 35 秒（约 420 个字符）。", "Écris d'abord le texte à lire.": "请先写下要朗读的文字。", "Service momentanément indisponible.": "服务暂时不可用。"});
 
 Object.assign(window.I18N_P.zh,{"Création du fond de ta vidéo…":"正在制作视频背景…"});
+
+Object.assign(window.I18N_P.zh,{"Photo un peu floue : rapproche-toi et attends la mise au point.": "照片有点模糊：靠近一点并等待对焦。", "Photo sombre : place la page sous une meilleure lumière.": "照片太暗：请把页面放到更亮的地方。", "Un bord de la page semble coupé : recule un peu.": "页面边缘似乎被截掉：请稍微后退。", "Reflet sur la page : incline légèrement le document.": "页面有反光：请稍微倾斜文件。"});

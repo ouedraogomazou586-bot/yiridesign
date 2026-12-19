@@ -1144,7 +1144,7 @@ function brandVal(b){
 var SET_DEF={pays:"",fxMig:0,sonOuv:"0",theme:"auto",ts:100,q:93,wm:false,wmt:"Créé avec YiriDesign",devise:"FCFA",mention:"",ind:"226",tpl:0,fmt:"A4",fit:"contain",vmode:"ad",vfmt:"v",vdur:4,vfx:"zoom",vend:true,vfps:30,vres:720,vtr:0.55,vvol:90,vbr:"auto",vwake:true,marge:0,wmpos:"bas",wmop:35,cols:2,hide:[],datefmt:"num",invPre:"",invNext:1,autosave:true,pin:"",perf:"auto"};var SET=(function(){var o={},sv=lsGet("ac_set",{}),k;for(k in SET_DEF)o[k]=SET_DEF[k];if(sv&&typeof sv==="object")for(k in sv)o[k]=sv[k];return o;})();
 SET.hide=SET.hide||[];if(SET.vfps==null){SET.vfps=30;SET.vres=720;SET.vtr=0.55;SET.vvol=90;SET.vbr="auto";SET.vwake=true;SET.marge=0;SET.wmpos="bas";SET.wmop=35;SET.cols=2;SET.datefmt="num";SET.invPre="";SET.invNext=1;SET.autosave=true;SET.pin="";SET.vmode="ad";SET.vfmt="v";SET.vdur=4;SET.vfx="zoom";SET.vend=true;}
 var UIIMG={st:0,q:[]};function uiImg(cb){if(window.UI_IMG){cb();return;}UIIMG.q.push(cb);if(UIIMG.st)return;UIIMG.st=1;var sc=document.createElement("script");sc.src="ui-img.js?v="+(window.VER||0);sc.onload=function(){var q=UIIMG.q;UIIMG.q=[];q.forEach(function(f){try{f();}catch(e){}});};sc.onerror=function(){UIIMG.st=0;UIIMG.q=[];};document.head.appendChild(sc);}
-var VER=630;function verTxt(){return Math.floor(VER/100)+"."+(VER-380)+".0";}window.addEventListener('online',function(){document.body.classList.remove('off');});window.addEventListener('offline',function(){document.body.classList.add('off');});if(!navigator.onLine)document.addEventListener('DOMContentLoaded',function(){document.body.classList.add('off');});var BACK=null;var CP=0,XP="img";
+var VER=631;function verTxt(){return Math.floor(VER/100)+"."+(VER-380)+".0";}window.addEventListener('online',function(){document.body.classList.remove('off');});window.addEventListener('offline',function(){document.body.classList.add('off');});if(!navigator.onLine)document.addEventListener('DOMContentLoaded',function(){document.body.classList.add('off');});var BACK=null;var CP=0,XP="img";
 function saveSet(){lsSet("ac_set",SET);}
 /* Retour au style simple : les brouillons enregistrés en ambiance « Stylé » repassent une fois en « Sobre » */
 (function(){try{if(SET.fxMig!==29){Object.keys(localStorage).filter(function(k){return k.indexOf("ac_d_")===0;}).forEach(function(k){var o=JSON.parse(localStorage.getItem(k));if(o&&o._st&&(o._st.fx===1||o._st.fx===0)){o._st.fx=3;localStorage.setItem(k,JSON.stringify(o));}});SET.fxMig=29;saveSet();}}catch(e){}})();
@@ -15480,7 +15480,7 @@ function txtB(id,key){var e=document.getElementById(id);if(!e)return;e.addEventL
 function chkB(id,key){var e=document.getElementById(id);if(!e)return;e.onchange=function(){SET[key]=e.checked;saveSet();};}
 function chkH(id,label,on){return '<div class="chk"><input type="checkbox" id="'+id+'"'+(on?" checked":"")+'><label for="'+id+'" style="margin:0;color:var(--tx)">'+label+'</label></div>';}
 var SETM=[["loc","📍","Pays et région","Pays du drapeau, indicatif, devise, format de la date"],["fet","🎉","Fêtes et événements","Rappels, son des vidéos, aperçu animé"],["ban","📢","Bande publicitaire","Animée, fixe ou masquée sur l'accueil"],["pht","🖼","Retouche des photos","Automatique : naturelle, forte ou désactivée"],["app","🎨","Apparence","Thème clair ou sombre, taille du texte"],["cre","✏️","Création","Étapes guidées ou onglets, modèle par défaut, indicatif, date"],["fac","🧾","Factures et devis","Devise et mentions de paiement"],["exp","📤","Export","Qualité des images et mention en bas"],["don","💾","Mes données","Sauvegarder, restaurer, effacer"],["ntf","🔔","Notifications","Nouveautés et promos sur ton téléphone"],["adv","⚙️","Paramètres avancés","Vidéo, PDF, numérotation, sécurité, maintenance"],["apr","ℹ️","À propos","Version de l'application"]];
-var ADVM=[["vid","🎬","Vidéo : qualité","Résolution, images par seconde, poids, volume"],["vdf","🎞","Vidéo : valeurs par défaut","Type, format, durée, effet"],["pdf","📄","PDF et images","Marge, mention, brouillons"],["num","🔢","Numérotation des factures","Préfixe et prochain numéro"],["acc","🏠","Accueil","Colonnes et services affichés"],["sec","🔒","Sécurité","Code de verrouillage"],["mai","🛠","Maintenance","Mise à jour, état du téléphone, réinitialiser"]];
+var ADVM=[["vid","🎬","Vidéo : qualité","Résolution, images par seconde, poids, volume"],["vdf","🎞","Vidéo : valeurs par défaut","Type, format, durée, effet"],["pdf","📄","PDF et images","Marge, mention, brouillons"],["num","🔢","Numérotation des factures","Préfixe et prochain numéro"],["acc","🏠","Accueil","Colonnes et services affichés"],["sec","🔒","Sécurité","Code de verrouillage"],["mai","🛠","Maintenance","Mise à jour, état du téléphone, réinitialiser"],["dia","🩺","Diagnostic","Version, stockage, connexion, état des services"],["pri","🔒","Confidentialité et légal","Statistiques anonymes, rapport, politique, conditions"]];
 /* Index des réglages (pour la recherche dans les paramètres) : [intitulé, page, liste S/A, mots-clés] */
 var SETIDX=[
  ["Pays du drapeau des fêtes","loc","S","pays drapeau pays burkina fete"],["Rappel avant chaque fête","fet","S","rappel fete evenement notification tabaski noel"],["Son des vidéos de fête","fet","S","son video fete ditanye musique"],["Aperçu animé des fêtes","fet","S","animation apercu fete batterie"],
@@ -15498,7 +15498,9 @@ var SETIDX=[
  ["Numérotation des factures","num","A","prefixe numero facture"],
  ["Colonnes de l'accueil","acc","A","affichage accueil colonnes services masquer"],
  ["Code de verrouillage","sec","A","pin mot de passe securite"],
- ["Forcer la mise à jour","mai","A","maintenance update version"],["Réinitialiser les réglages","mai","A","maintenance reset"]
+ ["Forcer la mise à jour","mai","A","maintenance update version"],["Réinitialiser les réglages","mai","A","maintenance reset"],
+ ["Diagnostic technique : version, stockage, connexion","dia","A","diagnostic rapport technique erreur stockage memoire connexion version support"],["Copier le rapport technique","dia","A","diagnostic copier rapport support"],
+ ["Statistiques anonymes (activer ou couper)","pri","A","statistiques anonymes confidentialite donnees vie privee couper"],["Envoyer un rapport","pri","A","rapport signaler probleme bug support contact"],["Politique de confidentialité","pri","A","confidentialite vie privee donnees politique legal"],["Conditions d'utilisation et de vente","pri","A","conditions cgu cgv legal vente remboursement"],["Effacer mes données","pri","A","supprimer effacer donnees rgpd droit"]
 ];
 function setSearch(list){
   var h='<input type="search" id="ss_in" placeholder="🔍 Rechercher un réglage…" autocomplete="off" style="font-size:16px;padding:12px;margin-bottom:10px;width:100%;box-sizing:border-box"><div id="ss_out" class="menu" style="display:none"></div>';return h;}
@@ -15515,7 +15517,7 @@ function setSearchBind(kind){
   });
 }
 /* v478 : paramètres regroupés en 7 familles */
-var SETFAM=[["loc","📍","Pays et région","Pays du drapeau, indicatif, devise, date",["loc"]],["gen","🎨","Apparence","Langue, thème, taille du texte, bouton Retour, son d'ouverture",["app"]],["cre","✏️","Création","Étapes ou onglets, mise en page et photo par défaut",["cre"]],["med","🖼","Photos et vidéo","Retouche des photos, qualité et valeurs par défaut des vidéos",["pht","vid","vdf"]],["fet","🎉","Fêtes et événements","Rappels, son des vidéos, aperçu animé",["fet"]],["doc","🧾","Documents et export","Factures et devis, numérotation, PDF, qualité d'export",["fac","num","pdf","exp"]],["acc","🏠","Accueil","Bande publicitaire, colonnes et services affichés",["ban","acc"]],["sec","🔒","Données et sécurité","Notifications, sauvegarde, code de verrouillage, maintenance",["ntf","don","sec","mai"]],["apr","ℹ️","À propos","Version de l'application",["apr"]]];
+var SETFAM=[["gen","⚙️","Général","Pays et région, apparence, notifications",["loc","app","ntf"]],["cre","✏️","Création","Mode de création, fêtes et événements",["cre","fet"]],["med","🖼","Photos et vidéo","Retouche des photos, qualité et valeurs par défaut des vidéos",["pht","vid","vdf"]],["doc","🧾","Documents et facturation","Factures, numérotation, PDF, qualité d'export",["fac","num","pdf","exp"]],["acc","🏠","Page d'accueil","Bande publicitaire, colonnes et services affichés",["ban","acc"]],["don","💾","Données et sauvegarde","Sauvegarder, restaurer, effacer",["don"]],["pri","🔒","Confidentialité et légal","Statistiques anonymes, rapport, politique, conditions",["pri"]],["sec","🛡","Sécurité","Code de verrouillage",["sec"]],["sys","🛠","Système et diagnostic","Maintenance, mise à jour, diagnostic technique",["mai","dia"]],["apr","ℹ️","À propos","Version de l'application",["apr"]]];
 var SETALL=SETM.concat(ADVM);
 function settings(){
   screen("Paramètres",null);
@@ -15532,6 +15534,34 @@ function settingsFam(id){
   menuBind(function(k){setPage(k,back,SETALL);});
 }
 function settingsAdv(){settings();}
+function diagRun(){
+  var box=document.getElementById("dg_box"),R=[];
+  function add(a,b){R.push([a,b]);}
+  function show(){if(!box)return;box.innerHTML=R.map(function(x){return esc(TT(x[0]))+' : <b>'+esc(String(x[1]))+'</b>';}).join("<br>");}
+  var sa=false;try{sa=window.matchMedia("(display-mode: standalone)").matches||navigator.standalone===true;}catch(e){}
+  var nat=false;try{nat=NAT.is();}catch(e){}
+  add("Version",verTxt());
+  add("Mode",nat?TT("Application Android"):(sa?TT("Application installée"):TT("Navigateur")));
+  try{add("Langue",(window.I18N&&I18N.cur&&I18N.cur())||"fr");}catch(e){}
+  var cn=navigator.connection&&navigator.connection.effectiveType?" ("+navigator.connection.effectiveType+")":"";
+  add("Connexion",(navigator.onLine!==false?TT("en ligne"):TT("hors ligne"))+cn);
+  add("Hors connexion",(navigator.serviceWorker&&navigator.serviceWorker.controller)?TT("actif"):TT("inactif"));
+  add("Écran",window.innerWidth+"×"+window.innerHeight+" @"+(window.devicePixelRatio||1));
+  var tot=0;try{for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);tot+=(k.length+(localStorage.getItem(k)||"").length)*2;}}catch(e){}
+  add("Données locales",tot>=1048576?(tot/1048576).toFixed(1)+" Mo":Math.round(tot/1024)+" Ko");
+  try{add("Fiches",BRS.length);}catch(e){}
+  try{var mm=vidMime();add("Format vidéo",mm?(mm.indexOf("mp4")>=0?"MP4":"WebM"):TT("non pris en charge"));}catch(e){}
+  try{var dg=IA.diag();add("Services Yiri Assist",!dg.has?(dg.online?TT("réglages non reçus"):TT("hors ligne")):!dg.actif?TT("éteints"):TT("disponibles"));}catch(e){}
+  show();
+  if(navigator.storage&&navigator.storage.estimate)navigator.storage.estimate().then(function(e){add("Stockage utilisé",Math.round((e.usage||0)/1048576)+" Mo / "+Math.round((e.quota||0)/1048576)+" Mo");show();}).catch(function(){});
+  if(window.caches&&caches.keys)caches.keys().then(function(ks){var v=ks.filter(function(x){return /^yiri-v/.test(x);}).join(", ");if(v){add("Cache",v);show();}}).catch(function(){});
+  function texte(){return "YiriDesign · "+R.map(function(x){return x[0]+": "+x[1];}).join(" · ");}
+  var cp=document.getElementById("dg_cp"),rp=document.getElementById("dg_rp");
+  if(cp)cp.onclick=function(){var t=texte();function ok(){toast(TT("Rapport copié ✓"));}
+    function ko(){try{var ta=document.createElement("textarea");ta.value=t;ta.style.cssText="position:fixed;opacity:0";document.body.appendChild(ta);ta.select();var r=document.execCommand("copy");ta.remove();if(r)ok();else toast(TT("Copie impossible"));}catch(e){toast(TT("Copie impossible"));}}
+    if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(ok,ko);else ko();};
+  if(rp)rp.onclick=function(){LOG.sendReport();};
+}
 function famOf(k){var r=null;SETFAM.forEach(function(f){if(f[4].indexOf(k)>=0)r=f;});return r;}
 function setPage(k,back,list){
   try{var fm=famOf(k);if(fm&&(back===settings||back===settingsAdv)&&fm[4].length>1)back=function(){settingsFam(fm[0]);};list=SETALL;}catch(e){}
@@ -15636,6 +15666,19 @@ function setPage(k,back,list){
     bind=function(){
       document.getElementById("a_pinset").onclick=function(){var v=document.getElementById("a_pin").value;if(!/^[0-9]{4}$/.test(v)){toast("Le code doit avoir 4 chiffres");return;}hashPin(v,function(hh){SET.pin=hh;saveSet();document.getElementById("a_pin").value="";toast("Code enregistré");});};
       document.getElementById("a_pinoff").onclick=function(){SET.pin="";saveSet();toast("Code retiré");};};
+  }else if(k==="pri"){
+    h+='<div class="note" style="margin-top:4px">'+esc(TT("Tes créations, photos, factures et fiches restent sur ton téléphone. Aucune donnée n'est vendue."))+'</div><div class="menu"><button class="btn full" id="pv_st"></button><button class="btn sec full" id="pv_rp">📨 '+esc(TT("Envoyer un rapport"))+'</button><button class="btn sec full" id="pv_pp">🔒 '+esc(TT("Politique de confidentialité"))+'</button><button class="btn sec full" id="pv_cg">📄 '+esc(TT("Conditions d'utilisation et de vente"))+'</button><button class="btn sec full" id="pv_dt">🗑 '+esc(TT("Gérer et effacer mes données"))+'</button></div>';
+    bind=function(){var st=document.getElementById("pv_st");
+      function lab(){st.textContent=LOG.stats()?"📊 "+TT("Statistiques anonymes : activées (toucher pour couper)"):"📊 "+TT("Statistiques anonymes : coupées (toucher pour activer)");}
+      lab();st.onclick=function(){LOG.setStats(!LOG.stats());lab();toast(TT("Enregistré"));};
+      function lg(){return(window.I18N&&I18N.cur&&I18N.cur()!=="fr")?"#en":"#fr";}
+      document.getElementById("pv_rp").onclick=function(){LOG.sendReport();};
+      document.getElementById("pv_pp").onclick=function(){window.open(APP_LINK+"confidentialite.html"+lg(),"_blank");};
+      document.getElementById("pv_cg").onclick=function(){window.open(APP_LINK+"conditions.html"+lg(),"_blank");};
+      document.getElementById("pv_dt").onclick=function(){setPage("don",back,SETALL);};};
+  }else if(k==="dia"){
+    h+='<div class="note" style="margin-top:4px" id="dg_box">…</div><div class="menu"><button class="btn full" id="dg_cp">📋 '+esc(TT("Copier le rapport technique"))+'</button><button class="btn sec full" id="dg_rp">📨 '+esc(TT("Envoyer un rapport"))+'</button></div><div class="hint">'+esc(TT("Le rapport ne contient ni tes fiches, ni tes photos, ni ton identifiant d'appareil."))+'</div>';
+    bind=diagRun;
   }else if(k==="mai"){
     h+='<div class="note" style="margin-top:4px" id="a_info">…</div><div class="menu"><button class="btn full" id="a_upd">🔄 Mettre à jour l\'application</button>'+(SET.dev?'<button class="btn full" id="a_rp">📨 Envoyer un rapport</button><button class="btn sec full" id="a_log">📒 Journal d\'activité</button>':'')+(SET.dev?'<button class="btn sec full" id="a_bt">🧪 Tester le bouton Retour</button><div class="hint">Montre si ton téléphone envoie bien le signal « Retour » à l\'application (aide à comprendre pourquoi « Quitter l\'application ? » ne s\'affiche pas).</div>':'')+'<div class="hint">À utiliser si la nouvelle version de l\'application n\'apparaît pas. Tes données ne sont pas effacées.</div><button class="btn sec full" id="a_rs">↩ Réinitialiser les réglages (garder mes fiches et brouillons)</button></div>';
     bind=bindMaint;
@@ -16088,7 +16131,7 @@ var LOG=(function(){
     gB("lg_cs",function(){dl(new Blob(["﻿"+csv()],{type:"text/csv"}),"journal_yiridesign.csv");});
     gB("lg_cl",function(){yAsk("Effacer tout le journal ?",function(){L=[];try{localStorage.removeItem(KEY);}catch(e){}screenLog();});});
   }
-  return {init:init,add:add,sync:sync,ask:ask,screen:screenLog,sendReport:sendReport,csv:csv,json:json,get:function(){return L;}};
+  return {stats:st,setStats:function(v){SET.statsOff=!v;saveSet();},init:init,add:add,sync:sync,ask:ask,screen:screenLog,sendReport:sendReport,csv:csv,json:json,get:function(){return L;}};
 })();
 LOG.init();
 /* réglages à distance (v140) : interrupteurs et message aux utilisateurs, lus depuis Supabase ; copie gardée pour le hors ligne */

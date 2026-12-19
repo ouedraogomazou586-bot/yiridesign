@@ -27,3 +27,5 @@ Object.assign(window.I18N_P.pt,{"Photo un peu floue : rapproche-toi et attends l
 Object.assign(window.I18N_P.pt,{"Proposer un message (gratuit)": "Sugerir uma mensagem (grátis)", "Créer un fond réaliste de la fête (gratuit)": "Criar um fundo realista da festa (grátis)", "Message proposé. Modifie-le si tu veux.": "Mensagem sugerida. Edite se quiser.", "Fond créé.": "Fundo criado."});
 
 Object.assign(window.I18N_P.pt,{"Proposer une phrase (gratuit)": "Sugerir uma frase (grátis)", "Proposer une phrase d'hommage (gratuit)": "Sugerir uma frase de homenagem (grátis)", "Neutre": "Neutro", "Chrétien": "Cristão", "Musulman": "Muçulmano", "Appuie sur la phrase que tu veux :": "Toque na frase que quiser:", "Phrase choisie. Modifie-la si tu veux.": "Frase escolhida. Edite se quiser.", "Phrase avant le prénom (facultatif)": "Frase antes do nome (opcional)", "Formule d'hommage (facultatif)": "Frase de homenagem (opcional)", "Ex : Joyeux anniversaire à": "Ex.: Feliz aniversário a", "Ex : Que son âme repose en paix": "Ex.: Que sua alma descanse em paz"});
+
+Object.assign(window.I18N_P.pt,{"hier":"ontem","il y a":"há"});
